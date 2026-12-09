@@ -131,8 +131,8 @@ fn test_is_blob_name() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_add_white_bg() {
     let t = TestContext::new().await;
-    let bytes0 = include_bytes!("../../test-data/image/logo.png").as_slice();
-    let bytes1 = include_bytes!("../../test-data/image/avatar900x900.png").as_slice();
+    let bytes0 = include_bytes!("../../assets/test-data/image/logo.png").as_slice();
+    let bytes1 = include_bytes!("../../assets/test-data/image/avatar900x900.png").as_slice();
     for (bytes, color) in [
         (bytes0, [255u8, 255, 255, 255]),
         (bytes1, [253u8, 198, 0, 255]),
@@ -168,7 +168,7 @@ async fn test_selfavatar_outside_blobdir() {
 
     let t = TestContext::new().await;
     let avatar_src = t.dir.path().join("avatar.jpg");
-    let avatar_bytes = include_bytes!("../../test-data/image/avatar1000x1000.jpg");
+    let avatar_bytes = include_bytes!("../../assets/test-data/image/avatar1000x1000.jpg");
     fs::write(&avatar_src, avatar_bytes).await.unwrap();
     t.set_config(Config::Selfavatar, Some(avatar_src.to_str().unwrap()))
         .await
@@ -262,7 +262,7 @@ async fn test_selfavatar_copy_without_recode() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_recode_image_1() {
-    let bytes = include_bytes!("../../test-data/image/avatar1000x1000.jpg");
+    let bytes = include_bytes!("../../assets/test-data/image/avatar1000x1000.jpg");
     SendImageCheckMediaquality {
         viewtype: Viewtype::Image,
         media_quality_config: "0",
@@ -298,7 +298,7 @@ async fn test_recode_image_1() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_recode_image_2() {
     // The "-rotated" files are rotated by 270 degrees using the Exif metadata
-    let bytes = include_bytes!("../../test-data/image/rectangle2000x1800-rotated.jpg");
+    let bytes = include_bytes!("../../assets/test-data/image/rectangle2000x1800-rotated.jpg");
     let img_rotated = SendImageCheckMediaquality {
         viewtype: Viewtype::Image,
         media_quality_config: "0",
@@ -340,7 +340,7 @@ async fn test_recode_image_2() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_recode_image_vflipped() {
-    let bytes = include_bytes!("../../test-data/image/rectangle200x180-vflipped.jpg");
+    let bytes = include_bytes!("../../assets/test-data/image/rectangle200x180-vflipped.jpg");
     let img_rotated = SendImageCheckMediaquality {
         viewtype: Viewtype::Image,
         media_quality_config: "0",
@@ -364,7 +364,7 @@ async fn test_recode_image_vflipped() {
 async fn test_recode_image_bad_exif() {
     // `exiftool` reports for this file "Bad offset for IFD0 XResolution", still Exif must be
     // detected and removed.
-    let bytes = include_bytes!("../../test-data/image/1000x1000-bad-exif.jpg");
+    let bytes = include_bytes!("../../assets/test-data/image/1000x1000-bad-exif.jpg");
     SendImageCheckMediaquality {
         viewtype: Viewtype::Image,
         media_quality_config: "0",
@@ -384,7 +384,7 @@ async fn test_recode_image_bad_exif() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_recode_image_balanced_png() {
-    let bytes = include_bytes!("../../test-data/image/screenshot.png");
+    let bytes = include_bytes!("../../assets/test-data/image/screenshot.png");
 
     SendImageCheckMediaquality {
         viewtype: Viewtype::Image,
@@ -466,7 +466,7 @@ async fn test_recode_image_balanced_png() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_sticker_with_exif() {
-    let bytes = include_bytes!("../../test-data/image/logo-exif.png");
+    let bytes = include_bytes!("../../assets/test-data/image/logo-exif.png");
     SendImageCheckMediaquality {
         viewtype: Viewtype::Sticker,
         bytes,
@@ -490,7 +490,7 @@ async fn test_sticker_with_exif() {
 /// by dropping alpha channel.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_recode_image_rgba_png_to_jpeg() {
-    let bytes = include_bytes!("../../test-data/image/screenshot-rgba.png");
+    let bytes = include_bytes!("../../assets/test-data/image/screenshot-rgba.png");
 
     SendImageCheckMediaquality {
         viewtype: Viewtype::Image,
@@ -510,7 +510,7 @@ async fn test_recode_image_rgba_png_to_jpeg() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_recode_image_huge_jpg() {
-    let bytes = include_bytes!("../../test-data/image/screenshot-2560x1440.jpg");
+    let bytes = include_bytes!("../../assets/test-data/image/screenshot-2560x1440.jpg");
     SendImageCheckMediaquality {
         viewtype: Viewtype::Image,
         media_quality_config: "0",
@@ -690,7 +690,7 @@ fn assert_extension(context: &TestContext, msg: Message, extension: &str) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_send_big_gif_as_image() -> Result<()> {
-    let bytes = include_bytes!("../../test-data/image/screenshot.gif");
+    let bytes = include_bytes!("../../assets/test-data/image/screenshot.gif");
     let (width, height) = (1920u32, 1080u32);
     let alice = TestContext::new_alice().await;
     let bob = TestContext::new_bob().await;
@@ -725,7 +725,7 @@ async fn test_send_big_gif_as_image() -> Result<()> {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_send_gif_as_sticker() -> Result<()> {
-    let bytes = include_bytes!("../../test-data/image/image100x50.gif");
+    let bytes = include_bytes!("../../assets/test-data/image/image100x50.gif");
     let alice = &TestContext::new_alice().await;
     let file = alice.get_blobdir().join("file").with_extension("gif");
     fs::write(&file, &bytes)
@@ -743,7 +743,7 @@ async fn test_send_gif_as_sticker() -> Result<()> {
 /// Tests that animated WebP is sent without reencoding.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_send_animated_webp_as_image() -> Result<()> {
-    let bytes = include_bytes!("../../test-data/image/animated.webp");
+    let bytes = include_bytes!("../../assets/test-data/image/animated.webp");
     assert!(
         bytes.len() > constants::WORSE_IMAGE_SIZE as usize,
         "Animated WebP should be large enough to trigger reencoding"
@@ -788,7 +788,7 @@ async fn test_recode_animated_webp_avatar() -> Result<()> {
     let t = &tcm.alice().await;
 
     let avatar_src = t.dir.path().join("avatar.webp");
-    let avatar_bytes = include_bytes!("../../test-data/image/animated.webp");
+    let avatar_bytes = include_bytes!("../../assets/test-data/image/animated.webp");
     fs::write(&avatar_src, avatar_bytes).await.unwrap();
 
     t.set_config(Config::Selfavatar, Some(avatar_src.to_str().unwrap()))
@@ -892,7 +892,7 @@ async fn test_create_and_deduplicate_from_bytes() -> Result<()> {
 async fn test_recode_without_downscaling() -> Result<()> {
     let t = &TestContext::new().await;
 
-    let image = include_bytes!("../../test-data/image/screenshot120x120.jpg");
+    let image = include_bytes!("../../assets/test-data/image/screenshot120x120.jpg");
     const { assert!(120 < constants::WORSE_AVATAR_SIZE) };
 
     for is_avatar in [true, false] {

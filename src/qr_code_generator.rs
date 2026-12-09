@@ -586,7 +586,7 @@ mod tests {
         ));
 
         let file = alice.dir.path().join("avatar.png");
-        tokio::fs::write(&file, include_bytes!("../test-data/image/avatar64x64.png")).await?;
+        tokio::fs::write(&file, include_bytes!("../assets/test-data/image/avatar64x64.png")).await?;
         alice
             .set_config(Config::Selfavatar, Some(file.to_str().unwrap()))
             .await?;
@@ -649,7 +649,7 @@ mod tests {
         ));
 
         let file = alice.dir.path().join("avatar.png");
-        tokio::fs::write(&file, include_bytes!("../test-data/image/avatar64x64.png")).await?;
+        tokio::fs::write(&file, include_bytes!("../assets/test-data/image/avatar64x64.png")).await?;
         alice
             .set_config(Config::Selfavatar, Some(file.to_str().unwrap()))
             .await?;

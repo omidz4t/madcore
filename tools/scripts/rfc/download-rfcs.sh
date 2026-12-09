@@ -8,8 +8,10 @@
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$DIR/../.." && pwd)"
-cd "$DIR"
+ROOT="$(cd "$DIR/../../.." && pwd)"
+OUT_DIR="$ROOT/docs/rfc"
+mkdir -p "$OUT_DIR"
+cd "$OUT_DIR"
 
 fetch_one() {
   local n="$1"
@@ -67,7 +69,7 @@ else
   mapfile -t nums < <(discover_rfcs)
 fi
 
-echo "Downloading ${#nums[@]} RFCs into $DIR..."
+echo "Downloading ${#nums[@]} RFCs into $OUT_DIR..."
 
 failed=()
 for n in "${nums[@]}"; do
@@ -84,3 +86,7 @@ if ((${#failed[@]})); then
 fi
 
 echo "Done (${#nums[@]} RFCs)."
+
+if [[ -x "$DIR/generate-rfc-map.py" ]]; then
+  python3 "$DIR/generate-rfc-map.py"
+fi

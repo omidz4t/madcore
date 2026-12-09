@@ -3,7 +3,9 @@
 Plain-text copies of all 54 IETF RFCs referenced across the `madcore` codebase (`src/`, `crates/`, `docs/`, `sdk/`).
 Use these for offline reference and implementation work; canonical specs remain on the IETF site.
 
-**Regenerate / update:** `./download-rfcs.sh` (from this directory).
+**Regenerate / update:** `./tools/scripts/rfc/download-rfcs.sh` (downloads RFCs and refreshes [rfcs.yml](rfcs.yml)).
+
+**File mapping:** [rfcs.yml](rfcs.yml) lists every file and line number in `madcore` referencing each RFC.
 
 **Canonical index:** [IETF Datatracker](https://datatracker.ietf.org/)
 

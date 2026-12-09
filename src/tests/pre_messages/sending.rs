@@ -336,7 +336,7 @@ async fn test_render_webxdc_status_update_object_range() -> Result<()> {
         instance.set_file_from_bytes(
             &t,
             "minimal.xdc",
-            include_bytes!("../../../test-data/webxdc/minimal.xdc"),
+            include_bytes!("../../../assets/test-data/webxdc/minimal.xdc"),
         )?;
         let instance_msg_id = send_msg(&t, chat_id, &mut instance).await?;
         assert_eq!(instance.viewtype, Viewtype::Webxdc);

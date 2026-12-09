@@ -641,7 +641,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_quote_div() {
-        let input = include_str!("../test-data/message/gmx-quote-body.eml");
+        let input = include_str!("../assets/test-data/message/gmx-quote-body.eml");
         let dehtml = dehtml(input).unwrap();
         let SimplifiedText {
             text,
@@ -659,7 +659,7 @@ mod tests {
 
     #[test]
     fn test_spaces() {
-        let input = include_str!("../test-data/spaces.html");
+        let input = include_str!("../assets/test-data/spaces.html");
         let txt = dehtml(input).unwrap();
         assert_eq!(
             txt.text,

@@ -10,17 +10,17 @@ use crate::{receive_imf::receive_imf, test_utils::TestContext};
 #[test]
 fn test_parse_receive_headers() {
     // Test `parse_receive_headers()` with some more-or-less random emails from the test-data
-    let raw = include_bytes!("../../test-data/message/mail_with_cc.txt");
+    let raw = include_bytes!("../../assets/test-data/message/mail_with_cc.txt");
     let expected = "Hop: From: localhost; By: hq5.merlinux.eu; Date: Sat, 14 Sep 2019 17:00:22 +0000\n\
              Hop: From: hq5.merlinux.eu; By: hq5.merlinux.eu; Date: Sat, 14 Sep 2019 17:00:25 +0000";
     check_parse_receive_headers(raw, expected);
 
-    let raw = include_bytes!("../../test-data/message/wrong-html.eml");
+    let raw = include_bytes!("../../assets/test-data/message/wrong-html.eml");
     let expected = "Hop: From: oxbsltgw18.schlund.de; By: mrelayeu.kundenserver.de; Date: Thu, 6 Aug 2020 16:40:31 +0000\n\
              Hop: From: mout.kundenserver.de; By: dd37930.kasserver.com; Date: Thu, 6 Aug 2020 16:40:32 +0000";
     check_parse_receive_headers(raw, expected);
 
-    let raw = include_bytes!("../../test-data/message/posteo_ndn.eml");
+    let raw = include_bytes!("../../assets/test-data/message/posteo_ndn.eml");
     let expected = "Hop: By: mout01.posteo.de; Date: Tue, 9 Jun 2020 18:44:22 +0000\n\
              Hop: From: mout01.posteo.de; By: mx04.posteo.de; Date: Tue, 9 Jun 2020 18:44:22 +0000\n\
              Hop: From: mx04.posteo.de; By: mailin06.posteo.de; Date: Tue, 9 Jun 2020 18:44:23 +0000\n\
@@ -38,7 +38,7 @@ fn check_parse_receive_headers(raw: &[u8], expected: &str) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_parse_receive_headers_integration() {
-    let raw = include_bytes!("../../test-data/message/encrypted_with_received_headers.eml");
+    let raw = include_bytes!("../../assets/test-data/message/encrypted_with_received_headers.eml");
     let expected = "State: Fresh, Encrypted
 
 Database ID: X
@@ -359,12 +359,12 @@ fn test_get_filemeta() {
     assert_eq!(w, 900);
     assert_eq!(h, 900);
 
-    let data = include_bytes!("../../test-data/image/avatar1000x1000.jpg");
+    let data = include_bytes!("../../assets/test-data/image/avatar1000x1000.jpg");
     let (w, h) = get_filemeta(data).unwrap();
     assert_eq!(w, 1000);
     assert_eq!(h, 1000);
 
-    let data = include_bytes!("../../test-data/image/image100x50.gif");
+    let data = include_bytes!("../../assets/test-data/image/image100x50.gif");
     let (w, h) = get_filemeta(data).unwrap();
     assert_eq!(w, 100);
     assert_eq!(h, 50);

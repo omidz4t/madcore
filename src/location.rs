@@ -1031,7 +1031,7 @@ Content-Disposition: attachment; filename="location.kml"
 
         // Send image without text.
         let file_name = "image.png";
-        let bytes = include_bytes!("../test-data/image/logo.png");
+        let bytes = include_bytes!("../assets/test-data/image/logo.png");
         let file = alice.get_blobdir().join(file_name);
         tokio::fs::write(&file, bytes).await?;
         let mut msg = Message::new(Viewtype::Image);

@@ -1120,7 +1120,7 @@ mod tests {
         let mut tcm = TestContextManager::new();
         let context = &tcm.unconfigured().await;
 
-        let backup_path = Path::new("test-data/core-1.86.0-backup.tar");
+        let backup_path = Path::new("assets/test-data/core-1.86.0-backup.tar");
         imex(context, ImexMode::ImportBackup, backup_path, None).await?;
 
         Ok(())

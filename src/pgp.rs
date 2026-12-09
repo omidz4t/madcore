@@ -472,7 +472,7 @@ pub(crate) fn merge_openpgp_certificates_preverified(
     // We prefer User IDs marked as primary,
     // but will select non-primary otherwise
     // because sometimes keys have no primary User ID,
-    // such as Alice's key in `test-data/key/alice-secret.asc`.
+    // such as Alice's key in `assets/test-data/key/alice-secret.asc`.
     let best_user: Option<SignedUser> = old_users
         .into_iter()
         .chain(new_users)

@@ -27,7 +27,7 @@ async fn send_webxdc_instance(t: &TestContext, chat_id: ChatId) -> Result<Messag
     let mut instance = create_webxdc_instance(
         t,
         "minimal.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     let instance_msg_id = send_msg(t, chat_id, &mut instance).await?;
     assert_eq!(instance.viewtype, Viewtype::Webxdc);
@@ -62,7 +62,7 @@ async fn test_send_invalid_webxdc() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "invalid-no-zip-but-7z.xdc",
-        include_bytes!("../../test-data/webxdc/invalid-no-zip-but-7z.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/invalid-no-zip-but-7z.xdc"),
     )?;
     let instance_id = send_msg(&t, chat_id, &mut instance).await?;
     assert_eq!(instance.viewtype, Viewtype::File);
@@ -74,7 +74,7 @@ async fn test_send_invalid_webxdc() -> Result<()> {
     instance.set_file_from_bytes(
         &t,
         "invalid2.xdc",
-        include_bytes!("../../test-data/webxdc/invalid-no-zip-but-7z.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/invalid-no-zip-but-7z.xdc"),
     )?;
     assert!(send_msg(&t, chat_id, &mut instance).await.is_err());
     t.assert_warn("cannot be opened as zip-file").await;
@@ -90,7 +90,7 @@ async fn test_set_draft_invalid_webxdc() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "invalid-no-zip-but-7z.xdc",
-        include_bytes!("../../test-data/webxdc/invalid-no-zip-but-7z.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/invalid-no-zip-but-7z.xdc"),
     )?;
 
     // draft should not fail
@@ -108,7 +108,7 @@ async fn test_send_special_webxdc_format() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "chess.xdc",
-        include_bytes!("../../test-data/webxdc/chess.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/chess.xdc"),
     )?;
     let instance_id = send_msg(&t, chat_id, &mut instance).await?;
     let instance = Message::load_from_db(&t, instance_id).await?;
@@ -222,7 +222,7 @@ async fn test_receive_webxdc_instance() -> Result<()> {
     test_utils::receive_encrypted_imf(
         alice,
         bob,
-        include_bytes!("../../test-data/message/webxdc_bad_mime_type.eml"),
+        include_bytes!("../../assets/test-data/message/webxdc_bad_mime_type.eml"),
     )
     .await?;
     let instance = alice.get_last_msg().await;
@@ -232,7 +232,7 @@ async fn test_receive_webxdc_instance() -> Result<()> {
     test_utils::receive_encrypted_imf(
         alice,
         bob,
-        include_bytes!("../../test-data/message/webxdc_bad_extension.eml"),
+        include_bytes!("../../assets/test-data/message/webxdc_bad_extension.eml"),
     )
     .await?;
     let instance = alice.get_last_msg().await;
@@ -368,7 +368,7 @@ async fn test_delete_webxdc_draft() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "minimal.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     chat_id.set_draft(&t, Some(&mut instance)).await?;
     let instance = chat_id.get_draft(&t).await?.unwrap();
@@ -819,7 +819,7 @@ async fn test_render_webxdc_status_update_object() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "minimal.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     chat_id.set_draft(&t, Some(&mut instance)).await?;
     let (first, last) = (StatusUpdateSerial(1), StatusUpdateSerial::MAX);
@@ -964,7 +964,7 @@ async fn test_draft_and_send_webxdc_status_update() -> Result<()> {
     let mut alice_instance = create_webxdc_instance(
         &alice,
         "minimal.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     alice_chat_id
         .set_draft(&alice, Some(&mut alice_instance))
@@ -1056,7 +1056,7 @@ async fn test_get_webxdc_png_icon() -> Result<()> {
     let mut instance = create_webxdc_instance(
         alice,
         "with-png-icon.xdc",
-        include_bytes!("../../test-data/webxdc/with-png-icon.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-png-icon.xdc"),
     )?;
     send_msg(alice, chat_id, &mut instance).await?;
     let buf = instance.get_webxdc_blob(alice, "icon.png").await?;
@@ -1073,7 +1073,7 @@ async fn test_get_webxdc_jpeg_icon() -> Result<()> {
     let mut instance = create_webxdc_instance(
         alice,
         "with-jpg-icon.xdc",
-        include_bytes!("../../test-data/webxdc/with-jpg-icon.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-jpg-icon.xdc"),
     )?;
     send_msg(alice, chat_id, &mut instance).await?;
     let buf = instance.get_webxdc_blob(alice, "icon.jpg").await?;
@@ -1091,7 +1091,7 @@ async fn test_get_webxdc_broken_png_icon() -> Result<()> {
     let mut instance = create_webxdc_instance(
         alice,
         "with-broken-png-icon.xdc",
-        include_bytes!("../../test-data/webxdc/with-broken-png-icon.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-broken-png-icon.xdc"),
     )?;
     send_msg(alice, chat_id, &mut instance).await?;
     let default_icon = instance.get_webxdc_blob(alice, "icon.png").await?;
@@ -1113,7 +1113,7 @@ async fn test_get_webxdc_too_large_png_icon() -> Result<()> {
     let mut instance = create_webxdc_instance(
         alice,
         "with-too-large-png-icon.xdc",
-        include_bytes!("../../test-data/webxdc/with-too-large-png-icon.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-too-large-png-icon.xdc"),
     )?;
     send_msg(alice, chat_id, &mut instance).await?;
     let default_icon = instance.get_webxdc_blob(alice, "icon.png").await?;
@@ -1154,7 +1154,7 @@ async fn test_get_webxdc_blob_with_subdirs() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "some-files.xdc",
-        include_bytes!("../../test-data/webxdc/some-files.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/some-files.xdc"),
     )?;
     chat_id.set_draft(&t, Some(&mut instance)).await?;
 
@@ -1251,7 +1251,7 @@ async fn test_webxdc_min_api_too_large() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "with-min-api-1001.xdc",
-        include_bytes!("../../test-data/webxdc/with-min-api-1001.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-min-api-1001.xdc"),
     )?;
     send_msg(&t, chat_id, &mut instance).await?;
 
@@ -1277,7 +1277,7 @@ async fn test_get_webxdc_info() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "with-manifest-empty-name.xdc",
-        include_bytes!("../../test-data/webxdc/with-manifest-empty-name.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-manifest-empty-name.xdc"),
     )?;
     chat_id.set_draft(&t, Some(&mut instance)).await?;
     let info = instance.get_webxdc_info(&t).await?;
@@ -1287,7 +1287,7 @@ async fn test_get_webxdc_info() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "with-manifest-no-name.xdc",
-        include_bytes!("../../test-data/webxdc/with-manifest-no-name.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-manifest-no-name.xdc"),
     )?;
     chat_id.set_draft(&t, Some(&mut instance)).await?;
     let info = instance.get_webxdc_info(&t).await?;
@@ -1297,7 +1297,7 @@ async fn test_get_webxdc_info() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "with-minimal-manifest.xdc",
-        include_bytes!("../../test-data/webxdc/with-minimal-manifest.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-minimal-manifest.xdc"),
     )?;
     chat_id.set_draft(&t, Some(&mut instance)).await?;
     let info = instance.get_webxdc_info(&t).await?;
@@ -1307,7 +1307,7 @@ async fn test_get_webxdc_info() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "with-manifest-and-png-icon.xdc",
-        include_bytes!("../../test-data/webxdc/with-manifest-and-png-icon.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-manifest-and-png-icon.xdc"),
     )?;
     chat_id.set_draft(&t, Some(&mut instance)).await?;
     let info = instance.get_webxdc_info(&t).await?;
@@ -1317,7 +1317,7 @@ async fn test_get_webxdc_info() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "with-png-icon.xdc",
-        include_bytes!("../../test-data/webxdc/with-png-icon.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-png-icon.xdc"),
     )?;
     chat_id.set_draft(&t, Some(&mut instance)).await?;
     let info = instance.get_webxdc_info(&t).await?;
@@ -1327,7 +1327,7 @@ async fn test_get_webxdc_info() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "with-jpg-icon.xdc",
-        include_bytes!("../../test-data/webxdc/with-jpg-icon.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-jpg-icon.xdc"),
     )?;
     chat_id.set_draft(&t, Some(&mut instance)).await?;
     let info = instance.get_webxdc_info(&t).await?;
@@ -1617,9 +1617,9 @@ async fn test_webxdc_no_internet_access() -> Result<()> {
                 t,
                 "foo.xdc",
                 if internet_xdc {
-                    include_bytes!("../../test-data/webxdc/request-internet-access.xdc")
+                    include_bytes!("../../assets/test-data/webxdc/request-internet-access.xdc")
                 } else {
-                    include_bytes!("../../test-data/webxdc/minimal.xdc")
+                    include_bytes!("../../assets/test-data/webxdc/minimal.xdc")
                 },
             )?;
             let instance_id = send_msg(t, chat_id, &mut instance).await?;
@@ -1644,7 +1644,7 @@ async fn test_webxdc_chatlist_summary() -> Result<()> {
     let mut instance = create_webxdc_instance(
         &t,
         "with-minimal-manifest.xdc",
-        include_bytes!("../../test-data/webxdc/with-minimal-manifest.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/with-minimal-manifest.xdc"),
     )?;
     send_msg(&t, chat_id, &mut instance).await?;
 
@@ -1666,7 +1666,7 @@ async fn test_webxdc_and_text() -> Result<()> {
     let mut alice_instance = create_webxdc_instance(
         &alice,
         "minimal.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     alice_instance.set_text("user added text".to_string());
     send_msg(&alice, alice_chat.id, &mut alice_instance).await?;
@@ -2548,7 +2548,7 @@ async fn test_self_addr_consistency() -> Result<()> {
     let mut instance = create_webxdc_instance(
         alice,
         "minimal.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     alice_chat.set_draft(alice, Some(&mut instance)).await?;
     let mut instance = alice_chat.get_draft(alice).await?.unwrap();

@@ -67,7 +67,7 @@ async fn test_set_selfavatar() -> Result<()> {
     let mut tcm = TestContextManager::new();
     let context = tcm.alice().await;
     let file = context.dir.path().join("avatar.jpg");
-    let bytes = include_bytes!("../../test-data/image/avatar1000x1000.jpg");
+    let bytes = include_bytes!("../../assets/test-data/image/avatar1000x1000.jpg");
     tokio::fs::write(&file, bytes).await?;
     context.evtracker.clear_events();
     context
@@ -157,7 +157,7 @@ async fn test_sync() -> Result<()> {
 
     assert!(alice0.get_config(Config::Selfavatar).await?.is_none());
     let file = alice0.dir.path().join("avatar.png");
-    let bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+    let bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
     tokio::fs::write(&file, bytes).await?;
     alice0
         .set_config(Config::Selfavatar, Some(file.to_str().unwrap()))

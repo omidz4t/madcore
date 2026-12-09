@@ -97,7 +97,7 @@ async fn test_receive_pre_message() -> Result<()> {
         alice,
         alice_group_id,
         Viewtype::Webxdc,
-        include_bytes!("../../../test-data/webxdc/timetracking-v0.10.1.xdc"),
+        include_bytes!("../../../assets/test-data/webxdc/timetracking-v0.10.1.xdc"),
     )
     .await?;
     let msg = bob.recv_msg(&pre_message).await;
@@ -144,7 +144,7 @@ async fn test_receive_webxdc() -> Result<()> {
         alice,
         alice_group_id,
         Viewtype::Webxdc,
-        include_bytes!("../../../test-data/webxdc/timetracking-v0.10.1.xdc"),
+        include_bytes!("../../../assets/test-data/webxdc/timetracking-v0.10.1.xdc"),
     )
     .await?;
     let msg = bob.recv_msg(&pre_msg).await;
@@ -284,7 +284,7 @@ async fn test_lost_pre_msg() -> Result<()> {
     let bob = &tcm.bob().await;
     let alice_chat_id = alice.create_group_with_members("foos", &[bob]).await;
 
-    let file_bytes = include_bytes!("../../../test-data/image/screenshot.gif");
+    let file_bytes = include_bytes!("../../../assets/test-data/image/screenshot.gif");
     let mut msg = Message::new(Viewtype::Image);
     msg.set_file_from_bytes(alice, "a.jpg", file_bytes)?;
     msg.set_text("populate".to_string());
@@ -312,7 +312,7 @@ async fn pre_msg_mdn_before_sending_full(text: &str) -> Result<()> {
     let bob = &tcm.bob().await;
     let alice_chat_id = alice.create_group_with_members("group", &[bob]).await;
 
-    let file_bytes = include_bytes!("../../../test-data/image/screenshot.gif");
+    let file_bytes = include_bytes!("../../../assets/test-data/image/screenshot.gif");
     let mut msg = Message::new(Viewtype::Image);
     msg.set_file_from_bytes(alice, "a.jpg", file_bytes)?;
     msg.set_text(text.to_string());
@@ -360,7 +360,7 @@ async fn test_post_msg_bad_sender() -> Result<()> {
     let chat_id_alice = alice
         .create_group_with_members("group", &[bob, fiona])
         .await;
-    let file_bytes = include_bytes!("../../../test-data/image/screenshot.gif");
+    let file_bytes = include_bytes!("../../../assets/test-data/image/screenshot.gif");
 
     let mut msg_alice = Message::new(Viewtype::Image);
     msg_alice.set_file_from_bytes(alice, "a.jpg", file_bytes)?;
@@ -399,7 +399,7 @@ async fn test_lost_pre_msg_vs_new_member() -> Result<()> {
     let chat_id_alice = alice
         .create_group_with_members("group", &[bob, fiona])
         .await;
-    let file_bytes = include_bytes!("../../../test-data/image/screenshot.gif");
+    let file_bytes = include_bytes!("../../../assets/test-data/image/screenshot.gif");
 
     let mut msg_alice = Message::new(Viewtype::Image);
     msg_alice.set_file_from_bytes(alice, "a.jpg", file_bytes)?;
@@ -640,7 +640,7 @@ async fn test_webxdc_updates_in_post_message_after_pre_message() -> Result<()> {
     unrelated_xdc.set_file_from_bytes(
         alice,
         "first.xdc",
-        include_bytes!("../../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     send_msg(alice, alice_chat_id, &mut unrelated_xdc).await?;
     let bob_unrelated_webxdc = bob.recv_msg(&alice.pop_sent_msg().await).await;

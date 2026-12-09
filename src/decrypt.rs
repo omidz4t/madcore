@@ -560,7 +560,7 @@ mod tests {
         // "Mixed Up" mail as received when sending an encrypted
         // message using Delta Chat Desktop via ProtonMail IMAP/SMTP
         // Bridge.
-        let mixed_up_mime = include_bytes!("../test-data/message/protonmail-mixed-up.eml");
+        let mixed_up_mime = include_bytes!("../assets/test-data/message/protonmail-mixed-up.eml");
         let mail = mailparse::parse_mail(mixed_up_mime)?;
         assert!(get_autocrypt_mime(&mail).is_none());
         assert!(get_mixed_up_mime(&mail).is_some());
@@ -571,7 +571,7 @@ mod tests {
         // It added `X-Enigmail-Info: Fixed broken PGP/MIME message`
         // header although the repairing is done by the built-in
         // OpenPGP support, not Enigmail.
-        let repaired_mime = include_bytes!("../test-data/message/protonmail-repaired.eml");
+        let repaired_mime = include_bytes!("../assets/test-data/message/protonmail-repaired.eml");
         let mail = mailparse::parse_mail(repaired_mime)?;
         assert!(get_autocrypt_mime(&mail).is_some());
         assert!(get_mixed_up_mime(&mail).is_none());
@@ -579,7 +579,7 @@ mod tests {
 
         // Another form of "Mixed Up" mail created by Google Workspace,
         // where original message is turned into attachment to empty plaintext message.
-        let attachment_mime = include_bytes!("../test-data/message/google-workspace-mixed-up.eml");
+        let attachment_mime = include_bytes!("../assets/test-data/message/google-workspace-mixed-up.eml");
         let mail = mailparse::parse_mail(attachment_mime)?;
         assert!(get_autocrypt_mime(&mail).is_none());
         assert!(get_mixed_up_mime(&mail).is_none());
@@ -608,7 +608,7 @@ mod tests {
     async fn test_mixed_up_mime_long() -> Result<()> {
         // Long "mixed-up" mail as received when sending an encrypted message using Delta Chat
         // Desktop via MS Exchange (actually made with TB though).
-        let mixed_up_mime = include_bytes!("../test-data/message/mixed-up-long.eml");
+        let mixed_up_mime = include_bytes!("../assets/test-data/message/mixed-up-long.eml");
 
         let bob = TestContext::new_bob().await;
         let mail = mailparse::parse_mail(mixed_up_mime)?;

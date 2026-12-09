@@ -1158,7 +1158,7 @@ async fn test_lookup_id_by_addr_recent_ext(accept_unencrypted_chat: bool) -> Res
     let bob = &tcm.bob().await;
     bob.allow_unencrypted().await?;
 
-    let raw = include_bytes!("../../test-data/message/thunderbird_with_autocrypt.eml");
+    let raw = include_bytes!("../../assets/test-data/message/thunderbird_with_autocrypt.eml");
     assert!(std::str::from_utf8(raw)?.contains("Date: Thu, 24 Nov 2022 20:05:57 +0100"));
     let received_msg = receive_imf(bob, raw, false).await?.unwrap();
     received_msg.chat_id.accept(bob).await?;
@@ -1241,7 +1241,7 @@ async fn test_make_n_import_vcard() -> Result<()> {
     )
     .await?;
     let avatar_path = bob.dir.path().join("avatar.png");
-    let avatar_bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+    let avatar_bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
     let avatar_base64 = base64::engine::general_purpose::STANDARD.encode(avatar_bytes);
     tokio::fs::write(&avatar_path, avatar_bytes).await?;
     bob.set_config(Config::Selfavatar, Some(avatar_path.to_str().unwrap()))
@@ -1362,7 +1362,7 @@ async fn test_import_vcard_key_change() -> Result<()> {
     bob1.set_config(Config::Displayname, Some("New Bob"))
         .await?;
     let avatar_path = bob1.dir.path().join("avatar.png");
-    let avatar_bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+    let avatar_bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
     tokio::fs::write(&avatar_path, avatar_bytes).await?;
     bob1.set_config(Config::Selfavatar, Some(avatar_path.to_str().unwrap()))
         .await?;

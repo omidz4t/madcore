@@ -461,7 +461,7 @@ mod tests {
         assert_summary_texts(&msg, ctx, "🎵 foo.mp3 \u{2013} bla bla").await; // file name and text added for audio
 
         let mut msg = Message::new(Viewtype::File);
-        let bytes = include_bytes!("../test-data/webxdc/with-minimal-manifest.xdc");
+        let bytes = include_bytes!("../assets/test-data/webxdc/with-minimal-manifest.xdc");
         msg.set_file_from_bytes(ctx, "foo.xdc", bytes).unwrap();
         chat_id.set_draft(ctx, Some(&mut msg)).await.unwrap();
         assert_eq!(msg.viewtype, Viewtype::Webxdc);

@@ -51,10 +51,10 @@ use crate::transport::add_pseudo_transport;
 pub const E2EE_INFO_MSGS: usize = 1;
 
 #[allow(non_upper_case_globals)]
-pub const AVATAR_900x900_BYTES: &[u8] = include_bytes!("../test-data/image/avatar900x900.png");
+pub const AVATAR_900x900_BYTES: &[u8] = include_bytes!("../assets/test-data/image/avatar900x900.png");
 
 #[allow(non_upper_case_globals)]
-pub const AVATAR_64x64_BYTES: &[u8] = include_bytes!("../test-data/image/avatar64x64.png");
+pub const AVATAR_64x64_BYTES: &[u8] = include_bytes!("../assets/test-data/image/avatar64x64.png");
 
 /// The filename of [`AVATAR_64x64_BYTES`],
 /// after it has been saved
@@ -1091,7 +1091,7 @@ ORDER BY id"
     }
 
     pub async fn golden_test_chat(&self, chat_id: ChatId, filename: &str) {
-        let filename = Path::new("test-data/golden/").join(filename);
+        let filename = Path::new("assets/test-data/golden/").join(filename);
 
         let actual = self.display_chat(chat_id).await;
 
@@ -1580,49 +1580,49 @@ impl SentMessage<'_> {
 ///
 /// The keypair was created using the crate::key::tests::gen_key test.
 pub fn alice_keypair() -> SignedSecretKey {
-    key::SignedSecretKey::from_asc(include_str!("../test-data/key/alice-secret.asc")).unwrap()
+    key::SignedSecretKey::from_asc(include_str!("../assets/test-data/key/alice-secret.asc")).unwrap()
 }
 
 /// Load a pre-generated keypair for bob@example.net from disk.
 ///
 /// Like [alice_keypair] but a different key and identity.
 pub fn bob_keypair() -> SignedSecretKey {
-    key::SignedSecretKey::from_asc(include_str!("../test-data/key/bob-secret.asc")).unwrap()
+    key::SignedSecretKey::from_asc(include_str!("../assets/test-data/key/bob-secret.asc")).unwrap()
 }
 
 /// Load a pre-generated keypair for charlie@example.net from disk.
 ///
 /// Like [alice_keypair] but a different key and identity.
 pub fn charlie_keypair() -> SignedSecretKey {
-    key::SignedSecretKey::from_asc(include_str!("../test-data/key/charlie-secret.asc")).unwrap()
+    key::SignedSecretKey::from_asc(include_str!("../assets/test-data/key/charlie-secret.asc")).unwrap()
 }
 
 /// Load a pre-generated keypair for dom@example.net from disk.
 ///
 /// Like [alice_keypair] but a different key and identity.
 pub fn dom_keypair() -> SignedSecretKey {
-    key::SignedSecretKey::from_asc(include_str!("../test-data/key/dom-secret.asc")).unwrap()
+    key::SignedSecretKey::from_asc(include_str!("../assets/test-data/key/dom-secret.asc")).unwrap()
 }
 
 /// Load a pre-generated keypair for elena@example.net from disk.
 ///
 /// Like [alice_keypair] but a different key and identity.
 pub fn elena_keypair() -> SignedSecretKey {
-    key::SignedSecretKey::from_asc(include_str!("../test-data/key/elena-secret.asc")).unwrap()
+    key::SignedSecretKey::from_asc(include_str!("../assets/test-data/key/elena-secret.asc")).unwrap()
 }
 
 /// Load a pre-generated keypair for fiona@example.net from disk.
 ///
 /// Like [alice_keypair] but a different key and identity.
 pub fn fiona_keypair() -> SignedSecretKey {
-    key::SignedSecretKey::from_asc(include_str!("../test-data/key/fiona-secret.asc")).unwrap()
+    key::SignedSecretKey::from_asc(include_str!("../assets/test-data/key/fiona-secret.asc")).unwrap()
 }
 
 /// Loads a pre-generated v6 PQC keypair from disk.
 ///
 /// Like [alice_keypair] but a different key and identity.
 pub fn pqc_keypair() -> SignedSecretKey {
-    key::SignedSecretKey::from_asc(include_str!("../test-data/key/pqc-secret.asc")).unwrap()
+    key::SignedSecretKey::from_asc(include_str!("../assets/test-data/key/pqc-secret.asc")).unwrap()
 }
 
 /// Utility to help wait for and retrieve events.

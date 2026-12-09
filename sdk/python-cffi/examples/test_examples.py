@@ -7,7 +7,7 @@ import pytest
 def datadir():
     """The py.path.local object of the test-data/ directory."""
     for path in reversed(py.path.local(__file__).parts()):
-        datadir = path.join("test-data")
+        datadir = path.join("assets", "test-data")
         if datadir.isdir():
             return datadir
     pytest.skip("test-data directory not found")

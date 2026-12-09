@@ -21,7 +21,7 @@ async fn test_can_communicate() {
         .set_file_from_bytes(
             alice,
             "minimal.xdc",
-            include_bytes!("../../test-data/webxdc/minimal.xdc"),
+            include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
         )
         .unwrap();
 
@@ -185,7 +185,7 @@ async fn test_duplicated_out_of_order_advertisement() -> Result<()> {
     instance.set_file_from_bytes(
         alice,
         "minimal.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
 
     send_msg(alice, alice_chat.id, &mut instance).await?;
@@ -248,7 +248,7 @@ async fn test_can_reconnect() {
         .set_file_from_bytes(
             alice,
             "minimal.xdc",
-            include_bytes!("../../test-data/webxdc/minimal.xdc"),
+            include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
         )
         .unwrap();
 
@@ -432,7 +432,7 @@ async fn test_parallel_connect() {
         .set_file_from_bytes(
             alice,
             "minimal.xdc",
-            include_bytes!("../../test-data/webxdc/minimal.xdc"),
+            include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
         )
         .unwrap();
     connect_alice_bob(alice, chat, &mut instance, bob).await
@@ -451,7 +451,7 @@ async fn test_webxdc_resend() {
         .set_file_from_bytes(
             alice,
             "minimal.xdc",
-            include_bytes!("../../test-data/webxdc/minimal.xdc"),
+            include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
         )
         .unwrap();
 
@@ -607,7 +607,7 @@ async fn test_broadcast_subscriber_advertisement() -> Result<()> {
     instance.set_file_from_bytes(
         alice,
         "minimal.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     send_msg(alice, alice_chat_id, &mut instance).await?;
     let bob_webxdc = bob.recv_msg(&alice.pop_sent_msg().await).await;

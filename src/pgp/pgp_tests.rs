@@ -213,7 +213,7 @@ async fn test_decrypt_signed_no_key() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_decrypt_unsigned() {
     let decrypt_keyring = vec![KEYS.bob_secret.clone()];
-    let ctext_unsigned = include_bytes!("../../test-data/message/ctext_unsigned.asc");
+    let ctext_unsigned = include_bytes!("../../assets/test-data/message/ctext_unsigned.asc");
     let (_msg, valid_signatures, content) =
         pk_decrypt_and_validate(ctext_unsigned, &decrypt_keyring, &[])
             .await

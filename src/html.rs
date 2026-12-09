@@ -395,7 +395,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_htmlparse_plain_unspecified() {
         let t = TestContext::new().await;
-        let raw = include_bytes!("../test-data/message/text_plain_unspecified.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_plain_unspecified.eml");
         let (parser, _) = HtmlMsgParser::from_bytes(&t.ctx, raw).unwrap();
         assert_eq!(
             parser.html,
@@ -413,7 +413,7 @@ This message does not have Content-Type nor Subject.<br/>
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_htmlparse_plain_iso88591() {
         let t = TestContext::new().await;
-        let raw = include_bytes!("../test-data/message/text_plain_iso88591.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_plain_iso88591.eml");
         let (parser, _) = HtmlMsgParser::from_bytes(&t.ctx, raw).unwrap();
         assert_eq!(
             parser.html,
@@ -431,7 +431,7 @@ message with a non-UTF-8 encoding: äöüßÄÖÜ<br/>
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_htmlparse_plain_flowed() {
         let t = TestContext::new().await;
-        let raw = include_bytes!("../test-data/message/text_plain_flowed.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_plain_flowed.eml");
         let (parser, _) = HtmlMsgParser::from_bytes(&t.ctx, raw).unwrap();
         assert!(parser.plain.unwrap().flowed);
         assert_eq!(
@@ -453,7 +453,7 @@ and will be wrapped as usual.<br/>
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_htmlparse_alt_plain() {
         let t = TestContext::new().await;
-        let raw = include_bytes!("../test-data/message/text_alt_plain.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_alt_plain.eml");
         let (parser, _) = HtmlMsgParser::from_bytes(&t.ctx, raw).unwrap();
         assert_eq!(
             parser.html,
@@ -473,7 +473,7 @@ test some special html-characters as &lt; &gt; and &amp; but also &quot; and &#x
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_htmlparse_plain_escaped_footer() {
         let t = TestContext::new().await;
-        let raw = include_bytes!("../test-data/message/text_plain_escaped_footer.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_plain_escaped_footer.eml");
         let (parser, _) = HtmlMsgParser::from_bytes(&t.ctx, raw).unwrap();
         assert_eq!(
             parser.html,
@@ -492,7 +492,7 @@ test some special html-characters as &lt; &gt; and &amp; but also &quot; and &#x
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_htmlparse_html() {
         let t = TestContext::new().await;
-        let raw = include_bytes!("../test-data/message/text_html.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_html.eml");
         let (parser, _) = HtmlMsgParser::from_bytes(&t.ctx, raw).unwrap();
 
         // on windows, `\r\n` linends are returned from mimeparser,
@@ -510,7 +510,7 @@ test some special html-characters as &lt; &gt; and &amp; but also &quot; and &#x
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_htmlparse_alt_html() {
         let t = TestContext::new().await;
-        let raw = include_bytes!("../test-data/message/text_alt_html.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_alt_html.eml");
         let (parser, _) = HtmlMsgParser::from_bytes(&t.ctx, raw).unwrap();
         assert_eq!(
             parser.html.replace('\r', ""), // see comment in test_htmlparse_html()
@@ -524,7 +524,7 @@ test some special html-characters as &lt; &gt; and &amp; but also &quot; and &#x
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_htmlparse_alt_plain_html() {
         let t = TestContext::new().await;
-        let raw = include_bytes!("../test-data/message/text_alt_plain_html.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_alt_plain_html.eml");
         let (parser, _) = HtmlMsgParser::from_bytes(&t.ctx, raw).unwrap();
         assert_eq!(
             parser.html.replace('\r', ""), // see comment in test_htmlparse_html()
@@ -542,7 +542,7 @@ test some special html-characters as &lt; &gt; and &amp; but also &quot; and &#x
         // load raw mime html-data with related image-part (cid:)
         // and make sure, Content-Id has angle-brackets that are removed correctly.
         let t = TestContext::new().await;
-        let raw = include_bytes!("../test-data/message/apple_cid_jpg.eml");
+        let raw = include_bytes!("../assets/test-data/message/apple_cid_jpg.eml");
         let test = String::from_utf8_lossy(raw);
         assert!(test.contains("Content-Id: <8AE052EF-BC90-486F-BB78-58D3590308EC@fritz.box>"));
         assert!(test.contains("cid:8AE052EF-BC90-486F-BB78-58D3590308EC@fritz.box"));
@@ -569,7 +569,7 @@ test some special html-characters as &lt; &gt; and &amp; but also &quot; and &#x
         let mut tcm = TestContextManager::new();
         let alice = &tcm.alice().await;
         let bob = &tcm.bob().await;
-        let raw = include_bytes!("../test-data/message/text_alt_plain_html.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_alt_plain_html.eml");
         let received = receive_encrypted_imf(alice, bob, raw).await?;
         let msg = Message::load_from_db(alice, received.msg_ids[0]).await?;
         assert_ne!(msg.get_from_id(), ContactId::SELF);
@@ -636,7 +636,7 @@ test some special html-characters as &lt; &gt; and &amp; but also &quot; and &#x
         let alice = &tcm.alice().await;
         let bob = &tcm.bob().await;
         // Alice receives a non-delta html-message
-        let raw = include_bytes!("../test-data/message/text_alt_plain_html.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_alt_plain_html.eml");
         let received = receive_encrypted_imf(alice, bob, raw).await?;
         let msg = Message::load_from_db(alice, received.msg_ids[0]).await?;
 
@@ -663,7 +663,7 @@ test some special html-characters as &lt; &gt; and &amp; but also &quot; and &#x
         // Alice receives a non-delta html-message
         let alice = &tcm.alice().await;
         let bob = &tcm.bob().await;
-        let raw = include_bytes!("../test-data/message/text_alt_plain_html.eml");
+        let raw = include_bytes!("../assets/test-data/message/text_alt_plain_html.eml");
         let received = receive_encrypted_imf(alice, bob, raw).await.unwrap();
         let msg = Message::load_from_db(alice, received.msg_ids[0])
             .await
@@ -729,7 +729,7 @@ test some special html-characters as &lt; &gt; and &amp; but also &quot; and &#x
         let received = receive_encrypted_imf(
             alice,
             bob,
-            include_bytes!("../test-data/message/cp1252-html.eml"),
+            include_bytes!("../assets/test-data/message/cp1252-html.eml"),
         )
         .await?;
         let msg = Message::load_from_db(alice, received.msg_ids[0]).await?;

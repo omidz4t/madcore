@@ -151,7 +151,7 @@ mod tests {
         let t = TestContext::new_alice().await;
         t.set_config_bool(Config::BccSelf, false).await?;
 
-        let bytes = include_bytes!("../../test-data/webxdc/minimal.xdc");
+        let bytes = include_bytes!("../../assets/test-data/webxdc/minimal.xdc");
         let file = t.get_blobdir().join("maps.xdc");
         tokio::fs::write(&file, bytes).await.unwrap();
         t.set_webxdc_integration(file.to_str().unwrap()).await?;
@@ -178,7 +178,7 @@ mod tests {
         }
 
         // set default integration
-        let bytes = include_bytes!("../../test-data/webxdc/with-manifest-and-png-icon.xdc");
+        let bytes = include_bytes!("../../assets/test-data/webxdc/with-manifest-and-png-icon.xdc");
         let file = t.get_blobdir().join("maps.xdc");
         tokio::fs::write(&file, bytes).await.unwrap();
         t.set_webxdc_integration(file.to_str().unwrap()).await?;
@@ -189,7 +189,7 @@ mod tests {
         msg.set_file_from_bytes(
             &t,
             "mapstest.xdc",
-            include_bytes!("../../test-data/webxdc/mapstest-integration-unset.xdc"),
+            include_bytes!("../../assets/test-data/webxdc/mapstest-integration-unset.xdc"),
         )?;
         t.send_msg(self_chat.id, &mut msg).await;
         assert_integration(&t, "with some icon").await?; // still the default integration
@@ -199,7 +199,7 @@ mod tests {
         msg.set_file_from_bytes(
             &t,
             "mapstest.xdc",
-            include_bytes!("../../test-data/webxdc/mapstest-integration-set.xdc"),
+            include_bytes!("../../assets/test-data/webxdc/mapstest-integration-set.xdc"),
         )?;
         let sent = t.send_msg(self_chat.id, &mut msg).await;
         let info = msg.get_webxdc_info(&t).await?;

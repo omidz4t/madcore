@@ -258,7 +258,7 @@ mod test_chatlist_events {
         bob.evtracker.clear_events();
         // set alice avatar then receive messagefrom her with bob
         let file = alice.dir.path().join("avatar.png");
-        let bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+        let bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
         tokio::fs::write(&file, bytes).await?;
         alice
             .set_config(Config::Selfavatar, Some(file.to_str().unwrap()))
@@ -371,7 +371,7 @@ mod test_chatlist_events {
 
         alice.evtracker.clear_events();
         let file = alice.dir.path().join("avatar.png");
-        let bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+        let bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
         tokio::fs::write(&file, bytes).await?;
         chat::set_chat_profile_image(&alice, chat, file.to_str().unwrap()).await?;
         wait_for_chatlist_specific_item(&alice, chat).await;

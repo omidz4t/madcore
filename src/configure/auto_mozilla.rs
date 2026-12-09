@@ -274,7 +274,7 @@ mod tests {
 
     #[test]
     fn test_parse_outlook_autoconfig() {
-        let xml_raw = include_str!("../../test-data/autoconfig/outlook.com.xml");
+        let xml_raw = include_str!("../../assets/test-data/autoconfig/outlook.com.xml");
         let res = parse_serverparams("example@outlook.com", xml_raw).expect("XML parsing failed");
         assert_eq!(res[0].protocol, Protocol::Imap);
         assert_eq!(res[0].hostname, "outlook.office365.com");
@@ -286,7 +286,7 @@ mod tests {
 
     #[test]
     fn test_parse_lakenet_autoconfig() {
-        let xml_raw = include_str!("../../test-data/autoconfig/lakenet.ch.xml");
+        let xml_raw = include_str!("../../assets/test-data/autoconfig/lakenet.ch.xml");
         let res =
             parse_xml_with_address("example@lakenet.ch", xml_raw).expect("XML parsing failed");
 

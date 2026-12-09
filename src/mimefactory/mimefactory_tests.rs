@@ -682,7 +682,7 @@ async fn test_no_unencrypted_selfavatar() -> anyhow::Result<()> {
     let chat = t.create_chat_with_contact("bob", "bob@example.org").await;
 
     let file = t.dir.path().join("avatar.png");
-    let bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+    let bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
     tokio::fs::write(&file, bytes).await?;
     t.set_config(Config::Selfavatar, Some(file.to_str().unwrap()))
         .await?;

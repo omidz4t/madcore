@@ -312,7 +312,7 @@ async fn test_mdn_without_message_reference() -> Result<()> {
     receive_encrypted_imf(
         &alice,
         &TestContext::new_bob().await,
-        include_bytes!("../../test-data/message/mdn_without_message_reference.eml"),
+        include_bytes!("../../assets/test-data/message/mdn_without_message_reference.eml"),
     )
     .await?;
 
@@ -538,7 +538,7 @@ async fn test_parse_ndn_tiscali() {
         "alice@tiscali.it",
         "shenauithz@testrun.org",
         "Mr.un2NYERi1RM.lbQ5F9q-QyJ@tiscali.it",
-        include_bytes!("../../test-data/message/tiscali_ndn.eml"),
+        include_bytes!("../../assets/test-data/message/tiscali_ndn.eml"),
         Some(msg),
     )
     .await;
@@ -553,7 +553,7 @@ async fn test_parse_ndn_testrun() {
         "alice@testrun.org",
         "hcksocnsofoejx@five.chat",
         "Mr.A7pTA5IgrUA.q4bP41vAJOp@testrun.org",
-        include_bytes!("../../test-data/message/testrun_ndn.eml"),
+        include_bytes!("../../assets/test-data/message/testrun_ndn.eml"),
         Some(msg),
     )
     .await;
@@ -567,7 +567,7 @@ async fn test_parse_ndn_yahoo() {
         "alice@yahoo.com",
         "haeclirth.sinoenrat@yahoo.com",
         "1680295672.3657931.1591783872936@mail.yahoo.com",
-        include_bytes!("../../test-data/message/yahoo_ndn.eml"),
+        include_bytes!("../../assets/test-data/message/yahoo_ndn.eml"),
         Some(msg),
     )
     .await;
@@ -581,7 +581,7 @@ async fn test_parse_ndn_gmail() {
             "alice@gmail.com",
             "assidhfaaspocwaeofi@gmail.com",
             "CABXKi8zruXJc_6e4Dr087H5wE7sLp+u250o0N2q5DdjF_r-8wg@mail.gmail.com",
-            include_bytes!("../../test-data/message/gmail_ndn.eml"),
+            include_bytes!("../../assets/test-data/message/gmail_ndn.eml"),
             Some("Delivery Status Notification (Failure) – ** Die Adresse wurde nicht gefunden **\n\nIhre Nachricht wurde nicht an assidhfaaspocwaeofi@gmail.com zugestellt, weil die Adresse nicht gefunden wurde oder keine E-Mails empfangen kann.\n\nHier erfahren Sie mehr: https://support.google.com/mail/?p=NoSuchUser\n\nAntwort:\n\n550 5.1.1 The email account that you tried to reach does not exist. Please try double-checking the recipient\'s email address for typos or unnecessary spaces. Learn more at https://support.google.com/mail/?p=NoSuchUser i18sor6261697wrs.38 - gsmtp"),
         )
         .await;
@@ -595,7 +595,7 @@ async fn test_parse_ndn_gmx() {
         "alice@gmx.com",
         "snaerituhaeirns@gmail.com",
         "9c9c2a32-056b-3592-c372-d7e8f0bd4bc2@gmx.de",
-        include_bytes!("../../test-data/message/gmx_ndn.eml"),
+        include_bytes!("../../assets/test-data/message/gmx_ndn.eml"),
         Some(msg),
     )
     .await;
@@ -609,7 +609,7 @@ async fn test_parse_ndn_posteo() {
         "alice@posteo.org",
         "hanerthaertidiuea@gmx.de",
         "04422840-f884-3e37-5778-8192fe22d8e1@posteo.de",
-        include_bytes!("../../test-data/message/posteo_ndn.eml"),
+        include_bytes!("../../assets/test-data/message/posteo_ndn.eml"),
         Some(msg),
     )
     .await;
@@ -623,7 +623,7 @@ async fn test_parse_ndn_testrun_2() {
         "alice@example.org",
         "bob@example.org",
         "Mr.5xqflwt0YFv.IXDFfHauvWx@testrun.org",
-        include_bytes!("../../test-data/message/testrun_ndn_2.eml"),
+        include_bytes!("../../assets/test-data/message/testrun_ndn_2.eml"),
         Some(msg),
     )
     .await;
@@ -638,7 +638,7 @@ async fn test_parse_ndn_with_attachment() {
         "alice@example.org",
         "bob@example.net",
         "Mr.I6Da6dXcTel.TroC5J3uSDH@example.org",
-        include_bytes!("../../test-data/message/ndn_with_attachment.eml"),
+        include_bytes!("../../assets/test-data/message/ndn_with_attachment.eml"),
         Some(msg),
     )
     .await;
@@ -653,7 +653,7 @@ async fn test_parse_dsn_relayed() {
         "anon_1@posteo.de",
         "anon_2@gmx.at",
         "8b7b1a9d0c8cc588c7bcac47f5687634@posteo.de",
-        include_bytes!("../../test-data/message/dsn_relayed.eml"),
+        include_bytes!("../../assets/test-data/message/dsn_relayed.eml"),
         None,
     )
     .await;
@@ -723,7 +723,7 @@ async fn test_resend_after_ndn() -> Result<()> {
             "alice@testrun.org",
             "hcksocnsofoejx@five.chat",
             "Mr.A7pTA5IgrUA.q4bP41vAJOp@testrun.org",
-            include_bytes!("../../test-data/message/testrun_ndn.eml"),
+            include_bytes!("../../assets/test-data/message/testrun_ndn.eml"),
             Some("Undelivered Mail Returned to Sender – This is the mail system at host hq5.merlinux.eu.\n\nI\'m sorry to have to inform you that your message could not\nbe delivered to one or more recipients. It\'s attached below.\n\nFor further assistance, please send mail to postmaster.\n\nIf you do so, please include this problem report. You can\ndelete your own text from the attached returned message.\n\n                   The mail system\n\n<hcksocnsofoejx@five.chat>: host mail.five.chat[195.62.125.103] said: 550 5.1.1\n    <hcksocnsofoejx@five.chat>: Recipient address rejected: User unknown in\n    virtual mailbox table (in reply to RCPT TO command)"),
         )
         .await;
@@ -779,7 +779,7 @@ async fn test_parse_ndn_group_msg() -> Result<()> {
     let chats = Chatlist::try_load(&t, 0, None, None).await?;
     let msg_id = chats.get_msg_id(0)?.unwrap();
 
-    let raw = include_bytes!("../../test-data/message/gmail_ndn_group.eml");
+    let raw = include_bytes!("../../assets/test-data/message/gmail_ndn_group.eml");
     receive_imf(&t, raw, false).await?;
 
     let msg = Message::load_from_db(&t, msg_id).await?;
@@ -820,7 +820,7 @@ async fn test_concat_multiple_ndns() -> Result<()> {
     let chats = Chatlist::try_load(&t, 0, None, None).await?;
     let msg_id = chats.get_msg_id(0)?.unwrap();
 
-    let raw = include_str!("../../test-data/message/posteo_ndn.eml");
+    let raw = include_str!("../../assets/test-data/message/posteo_ndn.eml");
     let raw = raw.replace(
         "Message-ID: <04422840-f884-3e37-5778-8192fe22d8e1@posteo.de>",
         &format!("Message-ID: <{mid}>"),
@@ -878,7 +878,7 @@ async fn test_html_only_mail() {
     let msg = encrypt_and_load_imf(
         t,
         bob,
-        include_bytes!("../../test-data/message/wrong-html.eml"),
+        include_bytes!("../../assets/test-data/message/wrong-html.eml"),
     )
     .await;
     assert_eq!(
@@ -1319,7 +1319,7 @@ async fn test_dhl_mailing_list() -> Result<()> {
 
     receive_imf(
         &t,
-        include_bytes!("../../test-data/message/mailinglist_dhl.eml"),
+        include_bytes!("../../assets/test-data/message/mailinglist_dhl.eml"),
         false,
     )
     .await
@@ -1345,7 +1345,7 @@ async fn test_dpd_mailing_list() -> Result<()> {
 
     receive_imf(
         &t,
-        include_bytes!("../../test-data/message/mailinglist_dpd.eml"),
+        include_bytes!("../../assets/test-data/message/mailinglist_dpd.eml"),
         false,
     )
     .await
@@ -1371,7 +1371,7 @@ async fn test_xt_local_mailing_list() -> Result<()> {
 
     receive_imf(
         &t,
-        include_bytes!("../../test-data/message/mailinglist_xt_local_microsoft.eml"),
+        include_bytes!("../../assets/test-data/message/mailinglist_xt_local_microsoft.eml"),
         false,
     )
     .await?;
@@ -1384,7 +1384,7 @@ async fn test_xt_local_mailing_list() -> Result<()> {
 
     receive_imf(
         &t,
-        include_bytes!("../../test-data/message/mailinglist_xt_local_spiegel.eml"),
+        include_bytes!("../../assets/test-data/message/mailinglist_xt_local_spiegel.eml"),
         false,
     )
     .await?;
@@ -1405,7 +1405,7 @@ async fn test_xing_mailing_list() -> Result<()> {
 
     receive_imf(
         &t,
-        include_bytes!("../../test-data/message/mailinglist_xing.eml"),
+        include_bytes!("../../assets/test-data/message/mailinglist_xing.eml"),
         false,
     )
     .await?;
@@ -1428,7 +1428,7 @@ async fn test_ttline_mailing_list() -> Result<()> {
 
     receive_imf(
         &t,
-        include_bytes!("../../test-data/message/mailinglist_ttline.eml"),
+        include_bytes!("../../assets/test-data/message/mailinglist_ttline.eml"),
         false,
     )
     .await?;
@@ -1454,7 +1454,7 @@ async fn test_mailing_list_with_mimepart_footer() {
     // (otherwise every second mail might be the same footer)
     receive_imf(
         &t,
-        include_bytes!("../../test-data/message/mailinglist_with_mimepart_footer.eml"),
+        include_bytes!("../../assets/test-data/message/mailinglist_with_mimepart_footer.eml"),
         false,
     )
     .await
@@ -1477,7 +1477,7 @@ async fn test_mailing_list_with_mimepart_footer_signed() {
 
     receive_imf(
         &t,
-        include_bytes!("../../test-data/message/mailinglist_with_mimepart_footer_signed.eml"),
+        include_bytes!("../../assets/test-data/message/mailinglist_with_mimepart_footer_signed.eml"),
         false,
     )
     .await
@@ -1541,7 +1541,7 @@ async fn test_mailing_list_chat_message() {
 
     receive_imf(
         &t,
-        include_bytes!("../../test-data/message/mailinglist_chat_message.eml"),
+        include_bytes!("../../assets/test-data/message/mailinglist_chat_message.eml"),
         false,
     )
     .await
@@ -1565,7 +1565,7 @@ async fn test_mailing_list_bot() {
 
     receive_imf(
         &t,
-        include_bytes!("../../test-data/message/mailinglist_chat_message.eml"),
+        include_bytes!("../../assets/test-data/message/mailinglist_chat_message.eml"),
         false,
     )
     .await
@@ -1629,7 +1629,7 @@ async fn test_pdf_filename_simple() {
     let msg = encrypt_and_load_imf(
         t,
         bob,
-        include_bytes!("../../test-data/message/pdf_filename_simple.eml"),
+        include_bytes!("../../assets/test-data/message/pdf_filename_simple.eml"),
     )
     .await;
     assert_eq!(msg.viewtype, Viewtype::File);
@@ -1652,7 +1652,7 @@ async fn test_pdf_filename_continuation() {
     let msg = encrypt_and_load_imf(
         t,
         bob,
-        include_bytes!("../../test-data/message/pdf_filename_continuation.eml"),
+        include_bytes!("../../assets/test-data/message/pdf_filename_continuation.eml"),
     )
     .await;
     assert_eq!(msg.viewtype, Viewtype::File);
@@ -1681,7 +1681,7 @@ async fn test_many_images() {
     let msg = encrypt_and_load_imf(
         t,
         bob,
-        include_bytes!("../../test-data/message/many_images_amazon_via_apple_mail.eml"),
+        include_bytes!("../../assets/test-data/message/many_images_amazon_via_apple_mail.eml"),
     )
     .await;
     assert_eq!(msg.viewtype, Viewtype::Image);
@@ -2782,7 +2782,7 @@ async fn test_gmx_forwarded_msg() -> Result<()> {
     let msg = encrypt_and_load_imf(
         t,
         t,
-        include_bytes!("../../test-data/message/gmx-forward.eml"),
+        include_bytes!("../../assets/test-data/message/gmx-forward.eml"),
     )
     .await;
     assert!(msg.has_html());
@@ -2936,7 +2936,7 @@ async fn test_rfc1847_encapsulation() -> Result<()> {
     bob.add_or_lookup_contact_id(alice).await;
 
     // Alice sends a message to Bob using Thunderbird.
-    let raw = include_bytes!("../../test-data/message/rfc1847_encapsulation.eml");
+    let raw = include_bytes!("../../assets/test-data/message/rfc1847_encapsulation.eml");
 
     let msg = load_imf_email(bob, raw).await;
     assert!(msg.get_showpadlock());
@@ -2948,7 +2948,7 @@ async fn test_rfc1847_encapsulation() -> Result<()> {
 async fn test_invalid_to_address() -> Result<()> {
     let alice = TestContext::new_alice().await;
 
-    let mime = include_bytes!("../../test-data/message/invalid_email_to.eml");
+    let mime = include_bytes!("../../assets/test-data/message/invalid_email_to.eml");
 
     // receive_imf should not fail on this mail with invalid To: field
     receive_imf(&alice, mime, false).await?;
@@ -3178,7 +3178,7 @@ async fn test_gossip_sender_in_to_header() -> Result<()> {
     let bob = &tcm.bob().await;
 
     let imf_raw =
-        include_bytes!("../../test-data/message/verification-gossip-also-sent-to-from.eml");
+        include_bytes!("../../assets/test-data/message/verification-gossip-also-sent-to-from.eml");
 
     // The regression test is that receive_imf() doesn't panic:
     let msg = receive_imf(bob, imf_raw, false).await?.unwrap();
@@ -3391,7 +3391,7 @@ async fn test_outgoing_undecryptable() -> Result<()> {
     alice.configure_addr("alice@example.org").await;
     alice.allow_unencrypted().await?;
 
-    let raw = include_bytes!("../../test-data/message/thunderbird_with_autocrypt.eml");
+    let raw = include_bytes!("../../assets/test-data/message/thunderbird_with_autocrypt.eml");
     receive_imf(alice, raw, false).await?;
 
     // Undecryptable message does not even create a contact.
@@ -3410,7 +3410,7 @@ async fn test_outgoing_undecryptable() -> Result<()> {
             .starts_with("⚠️ It seems you are using Delta Chat on multiple devices that cannot decrypt each other's outgoing messages. To fix this, on the older device use \"Settings / Add Second Device\" and follow the instructions. (Error:")
     );
 
-    let raw = include_bytes!("../../test-data/message/thunderbird_encrypted_signed.eml");
+    let raw = include_bytes!("../../assets/test-data/message/thunderbird_encrypted_signed.eml");
     receive_imf(alice, raw, false).await?;
 
     let bob_contact_id =
@@ -3429,7 +3429,7 @@ async fn test_outgoing_undecryptable() -> Result<()> {
 async fn test_thunderbird_autocrypt() -> Result<()> {
     let t = TestContext::new_bob().await;
 
-    let raw = include_bytes!("../../test-data/message/thunderbird_with_autocrypt.eml");
+    let raw = include_bytes!("../../assets/test-data/message/thunderbird_with_autocrypt.eml");
     let received_msg = receive_imf(&t, raw, false).await?.unwrap();
 
     assert_eq!(received_msg.msg_ids.len(), 1);
@@ -3455,7 +3455,7 @@ async fn test_issuer_fingerprint() -> Result<()> {
 
     let alice_contact_id = bob.add_or_lookup_contact_id(alice).await;
 
-    let raw = include_bytes!("../../test-data/message/encrypted-signed.eml");
+    let raw = include_bytes!("../../assets/test-data/message/encrypted-signed.eml");
     let received_msg = receive_imf(bob, raw, false).await?.unwrap();
 
     assert_eq!(received_msg.msg_ids.len(), 1);
@@ -3482,7 +3482,7 @@ async fn test_prefer_encrypt_mutual_if_encrypted() -> Result<()> {
     // At the time of the writing (2025-04-30, introduction of key-contacts)
     // signature checking does not work without the Autocrypt header.
     let raw =
-        include_bytes!("../../test-data/message/thunderbird_encrypted_signed_with_pubkey.eml");
+        include_bytes!("../../assets/test-data/message/thunderbird_encrypted_signed_with_pubkey.eml");
     let received_msg = receive_imf(&t, raw, false).await?.unwrap();
 
     // Attached key does not appear as an attachment,
@@ -3503,7 +3503,7 @@ async fn test_prefer_encrypt_mutual_if_encrypted() -> Result<()> {
     // the key by the issuer fingerprint
     // which is present in the detached signature,
     // but this is not done yet.
-    let raw = include_bytes!("../../test-data/message/thunderbird_encrypted_signed.eml");
+    let raw = include_bytes!("../../assets/test-data/message/thunderbird_encrypted_signed.eml");
     let received_msg = receive_imf(&t, raw, false).await?.unwrap();
     assert!(received_msg.chat_id.is_trash());
     t.assert_warn("Fetched unencrypted message, ignoring").await;
@@ -3517,7 +3517,7 @@ async fn test_prefer_encrypt_mutual_if_encrypted() -> Result<()> {
 async fn test_forged_from_and_no_valid_signatures() -> Result<()> {
     let mut tcm = TestContextManager::new();
     let t = &tcm.bob().await;
-    let raw = include_bytes!("../../test-data/message/thunderbird_encrypted_signed.eml");
+    let raw = include_bytes!("../../assets/test-data/message/thunderbird_encrypted_signed.eml");
     let received_msg = receive_imf(t, raw, false).await?.unwrap();
     assert!(received_msg.chat_id.is_trash());
     t.assert_warn("Fetched unencrypted message, ignoring").await;
@@ -3539,7 +3539,7 @@ async fn test_thunderbird_autocrypt_unencrypted() -> Result<()> {
 
     // Thunderbird message with Autocrypt header and a signature,
     // but not encrypted.
-    let raw = include_bytes!("../../test-data/message/thunderbird_with_autocrypt_unencrypted.eml");
+    let raw = include_bytes!("../../assets/test-data/message/thunderbird_with_autocrypt_unencrypted.eml");
     let received_msg = receive_imf(bob, raw, false).await?.unwrap();
 
     assert_eq!(received_msg.msg_ids.len(), 1);
@@ -3552,7 +3552,7 @@ async fn test_thunderbird_autocrypt_unencrypted() -> Result<()> {
     let alice_contact = Contact::get_by_id(bob, alice_id).await?;
     assert!(!alice_contact.is_key_contact());
 
-    let raw = include_bytes!("../../test-data/message/thunderbird_signed_unencrypted.eml");
+    let raw = include_bytes!("../../assets/test-data/message/thunderbird_signed_unencrypted.eml");
     let received_msg = receive_imf(bob, raw, false).await?.unwrap();
 
     assert_eq!(received_msg.msg_ids.len(), 1);
@@ -3575,7 +3575,7 @@ async fn test_thunderbird_unsigned() -> Result<()> {
     let alice = TestContext::new_alice().await;
 
     // Alice receives an unsigned message from Bob.
-    let raw = include_bytes!("../../test-data/message/thunderbird_encrypted_unsigned.eml");
+    let raw = include_bytes!("../../assets/test-data/message/thunderbird_encrypted_unsigned.eml");
     let received = receive_imf(&alice, raw, false).await?.unwrap();
     assert!(received.chat_id.is_trash());
     alice
@@ -3595,7 +3595,7 @@ async fn test_thunderbird_unsigned_with_unencrypted_subject() -> Result<()> {
     bob.allow_unencrypted().await.unwrap();
 
     let raw = include_bytes!(
-        "../../test-data/message/thunderbird_encrypted_unsigned_with_unencrypted_subject.eml"
+        "../../assets/test-data/message/thunderbird_encrypted_unsigned_with_unencrypted_subject.eml"
     );
     receive_imf(&bob, raw, false).await?;
 
@@ -3613,7 +3613,7 @@ async fn test_thunderbird_unsigned_with_unencrypted_subject() -> Result<()> {
 async fn test_messed_up_message_id() -> Result<()> {
     let t = TestContext::new_bob().await;
 
-    let raw = include_bytes!("../../test-data/message/messed_up_message_id.eml");
+    let raw = include_bytes!("../../assets/test-data/message/messed_up_message_id.eml");
     let msg = load_imf_email(&t, raw).await;
     assert_eq!(
         msg.rfc724_mid,
@@ -3629,7 +3629,7 @@ async fn test_big_forwarded_with_big_attachment() -> Result<()> {
     let alice = &tcm.alice().await;
     let bob = &tcm.bob().await;
 
-    let raw = include_bytes!("../../test-data/message/big_forwarded_with_big_attachment.eml");
+    let raw = include_bytes!("../../assets/test-data/message/big_forwarded_with_big_attachment.eml");
     let rcvd = test_utils::receive_encrypted_imf(bob, alice, raw).await?;
     assert_eq!(rcvd.msg_ids.len(), 3);
 
@@ -4553,7 +4553,7 @@ async fn test_pre_msg_group_consistency() -> Result<()> {
     alice.pop_sent_msg().await;
 
     // Pre-message adds the new member.
-    let file_bytes = include_bytes!("../../test-data/image/screenshot.gif");
+    let file_bytes = include_bytes!("../../assets/test-data/image/screenshot.gif");
     let mut msg = Message::new(Viewtype::Image);
     msg.set_file_from_bytes(alice, "a.jpg", file_bytes)?;
     let full_msg = alice.send_msg(alice_chat_id, &mut msg).await;
@@ -4833,7 +4833,7 @@ async fn test_list_from() -> Result<()> {
     let t = &TestContext::new_alice().await;
     t.allow_unencrypted().await?;
 
-    let raw = include_bytes!("../../test-data/message/list-from.eml");
+    let raw = include_bytes!("../../assets/test-data/message/list-from.eml");
     let received = receive_imf(t, raw, false).await?.unwrap();
     let msg = Message::load_from_db(t, *received.msg_ids.last().unwrap()).await?;
     assert_eq!(msg.get_override_sender_name().unwrap(), "ÖAMTC");
@@ -5143,7 +5143,7 @@ async fn test_recv_outgoing_msg_no_intended_recipient_fingerprint() -> Result<()
     let alice = &tcm.alice().await;
 
     let payload = include_bytes!(
-        "../../test-data/message/alice_to_bob_no_intended_recipient_fingerprint.eml"
+        "../../assets/test-data/message/alice_to_bob_no_intended_recipient_fingerprint.eml"
     );
 
     // Alice does not have Bob's key.
@@ -5414,7 +5414,7 @@ async fn test_group_introduction_no_gossip() -> Result<()> {
 
     let received = receive_imf(
         bob,
-        include_bytes!("../../test-data/message/group-introduction-no-gossip.eml"),
+        include_bytes!("../../assets/test-data/message/group-introduction-no-gossip.eml"),
         false,
     )
     .await
@@ -5486,7 +5486,7 @@ async fn test_encrypted_adhoc_group_message() -> Result<()> {
     // but without a group ID.
     let received = receive_imf(
         bob,
-        include_bytes!("../../test-data/message/encrypted-group-without-id.eml"),
+        include_bytes!("../../assets/test-data/message/encrypted-group-without-id.eml"),
         false,
     )
     .await?
@@ -5612,7 +5612,7 @@ async fn test_calendar_alternative() -> Result<()> {
     let mut tcm = TestContextManager::new();
     let t = &tcm.alice().await;
     let bob = &tcm.bob().await;
-    let raw = include_bytes!("../../test-data/message/calendar-alternative.eml");
+    let raw = include_bytes!("../../assets/test-data/message/calendar-alternative.eml");
     let msg = receive_encrypted_imf(t, bob, raw).await?;
     assert_eq!(msg.msg_ids.len(), 1);
 
@@ -5661,7 +5661,7 @@ async fn test_mark_message_as_delivered_only_after_sent_out_fully() -> Result<()
     alice.set_config_bool(Config::BccSelf, true).await?;
     let alice_chat_id = alice.create_chat_id(bob).await;
 
-    let file_bytes = include_bytes!("../../test-data/image/screenshot.gif");
+    let file_bytes = include_bytes!("../../assets/test-data/image/screenshot.gif");
     let mut msg = Message::new(Viewtype::Image);
     msg.set_file_from_bytes(alice, "a.jpg", file_bytes)?;
     let msg_id = chat::send_msg(alice, alice_chat_id, &mut msg)

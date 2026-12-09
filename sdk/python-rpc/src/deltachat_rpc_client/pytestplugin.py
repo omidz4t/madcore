@@ -201,7 +201,7 @@ def rpcdata():
     class Data:
         def __init__(self) -> None:
             for path in pathlib.Path(__file__).parents:
-                datadir = path / "test-data"
+                datadir = path / "assets" / "test-data"
                 if datadir.is_dir():
                     self.path = datadir
                     return

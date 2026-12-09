@@ -198,7 +198,7 @@ async fn test_sync() -> Result<()> {
 
     assert!(alice0.get_config(Config::Selfavatar).await?.is_none());
     let file = alice0.dir.path().join("avatar.png");
-    let bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+    let bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
     tokio::fs::write(&file, bytes).await?;
     alice0
         .set_config(Config::Selfavatar, Some(file.to_str().unwrap()))
@@ -256,7 +256,7 @@ async fn test_no_sync_on_self_sent_msg() -> Result<()> {
     let bob = &tcm.bob().await;
     let a0b_chat_id = tcm.send_recv_accept(bob, alice0, "hi").await.chat_id;
     let file = alice0.dir.path().join("avatar.png");
-    let bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+    let bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
     tokio::fs::write(&file, bytes).await?;
     alice0
         .set_config(Config::Selfavatar, Some(file.to_str().unwrap()))
@@ -264,7 +264,7 @@ async fn test_no_sync_on_self_sent_msg() -> Result<()> {
     alice0.send_sync_msg().await?;
     alice0.pop_sent_msg().await;
     let file = alice1.dir.path().join("avatar.jpg");
-    let bytes = include_bytes!("../../test-data/image/avatar1000x1000.jpg");
+    let bytes = include_bytes!("../../assets/test-data/image/avatar1000x1000.jpg");
     tokio::fs::write(&file, bytes).await?;
     alice1
         .set_config(Config::Selfavatar, Some(file.to_str().unwrap()))

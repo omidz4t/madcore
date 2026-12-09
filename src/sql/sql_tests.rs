@@ -70,7 +70,7 @@ async fn test_housekeeping_db_closed() {
     let t = TestContext::new().await;
 
     let avatar_src = t.dir.path().join("avatar.png");
-    let avatar_bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+    let avatar_bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
     tokio::fs::write(&avatar_src, avatar_bytes).await.unwrap();
     t.set_config(Config::Selfavatar, Some(avatar_src.to_str().unwrap()))
         .await

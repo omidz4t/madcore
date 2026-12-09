@@ -82,7 +82,7 @@ async fn test_mimeparser_fromheader() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_mimeparser_crash() {
     let context = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/issue_523.txt");
+    let raw = include_bytes!("../../assets/test-data/message/issue_523.txt");
     let mimeparser = MimeMessage::from_bytes(&context.ctx, &raw[..])
         .await
         .unwrap();
@@ -94,7 +94,7 @@ async fn test_mimeparser_crash() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_get_rfc724_mid_exists() {
     let context = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/mail_with_message_id.txt");
+    let raw = include_bytes!("../../assets/test-data/message/mail_with_message_id.txt");
     let mimeparser = MimeMessage::from_bytes(&context.ctx, &raw[..])
         .await
         .unwrap();
@@ -108,7 +108,7 @@ async fn test_get_rfc724_mid_exists() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_get_rfc724_mid_not_exists() {
     let context = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/issue_523.txt");
+    let raw = include_bytes!("../../assets/test-data/message/issue_523.txt");
     let mimeparser = MimeMessage::from_bytes(&context.ctx, &raw[..])
         .await
         .unwrap();
@@ -117,7 +117,7 @@ async fn test_get_rfc724_mid_not_exists() {
 
 #[test]
 fn test_get_recipients() {
-    let raw = include_bytes!("../../test-data/message/mail_with_cc.txt");
+    let raw = include_bytes!("../../assets/test-data/message/mail_with_cc.txt");
     let mail = mailparse::parse_mail(&raw[..]).unwrap();
     let recipients = get_recipients(&mail.headers);
     assert!(recipients.iter().any(|info| info.addr == "abc@bcd.com"));
@@ -143,11 +143,11 @@ fn test_get_recipients() {
 
 #[test]
 fn test_is_attachment() {
-    let raw = include_bytes!("../../test-data/message/mail_with_cc.txt");
+    let raw = include_bytes!("../../assets/test-data/message/mail_with_cc.txt");
     let mail = mailparse::parse_mail(raw).unwrap();
     assert!(!is_attachment_disposition(&mail));
 
-    let raw = include_bytes!("../../test-data/message/mail_attach_txt.eml");
+    let raw = include_bytes!("../../assets/test-data/message/mail_attach_txt.eml");
     let mail = mailparse::parse_mail(raw).unwrap();
     assert!(!is_attachment_disposition(&mail));
     assert!(!is_attachment_disposition(&mail.subparts[0]));
@@ -170,7 +170,7 @@ async fn test_get_attachment_filename() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_simple.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_simple.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some("test.html".to_string()))
@@ -181,7 +181,7 @@ async fn test_get_attachment_filename_encoded_words() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_encoded_words.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_encoded_words.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some("Maßnahmen Okt. 2020.html".to_string()))
@@ -192,7 +192,7 @@ async fn test_get_attachment_filename_encoded_words_binary() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_encoded_words_binary.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_encoded_words_binary.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some(" § 165 Abs".to_string()))
@@ -203,7 +203,7 @@ async fn test_get_attachment_filename_encoded_words_windows1251() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_encoded_words_windows1251.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_encoded_words_windows1251.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some("file Что нового 2020.pdf".to_string()))
@@ -215,7 +215,7 @@ async fn test_get_attachment_filename_encoded_words_cont() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_encoded_words_cont.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_encoded_words_cont.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some("Maßn'ah'men Okt. 2020.html".to_string()))
@@ -226,7 +226,7 @@ async fn test_get_attachment_filename_encoded_words_bad_delimiter() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_encoded_words_bad_delimiter.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_encoded_words_bad_delimiter.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     // not decoded as a space is missing after encoded-words part
@@ -238,7 +238,7 @@ async fn test_get_attachment_filename_apostrophed() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_apostrophed.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_apostrophed.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some("Maßnahmen Okt. 2021.html".to_string()))
@@ -249,7 +249,7 @@ async fn test_get_attachment_filename_apostrophed_cont() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_apostrophed_cont.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_apostrophed_cont.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some("Maßnahmen März 2022.html".to_string()))
@@ -260,7 +260,7 @@ async fn test_get_attachment_filename_apostrophed_windows1251() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_apostrophed_windows1251.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_apostrophed_windows1251.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some("программирование.HTM".to_string()))
@@ -271,7 +271,7 @@ async fn test_get_attachment_filename_apostrophed_cp1252() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_apostrophed_cp1252.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_apostrophed_cp1252.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some("Auftragsbestätigung.pdf".to_string()))
@@ -282,7 +282,7 @@ async fn test_get_attachment_filename_apostrophed_invalid() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_apostrophed_invalid.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_apostrophed_invalid.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some("somedäüta.html.zip".to_string()));
@@ -296,7 +296,7 @@ async fn test_get_attachment_filename_combined() {
     let t = TestContext::new().await;
     let mail = load_mail_with_attachment(
         &t,
-        include_bytes!("../../test-data/message/attach_filename_combined.eml"),
+        include_bytes!("../../assets/test-data/message/attach_filename_combined.eml"),
     );
     let filename = get_attachment_filename(&t, &mail.subparts[1]).unwrap();
     assert_eq!(filename, Some("Maßnahmen Okt. 2020.html".to_string()))
@@ -319,7 +319,7 @@ fn test_mailparse_content_type() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_mailparse_0_16_0_panic() {
     let context = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/mailparse-0.16.0-panic.eml");
+    let raw = include_bytes!("../../assets/test-data/message/mailparse-0.16.0-panic.eml");
 
     // There should be an error, but no panic.
     assert!(
@@ -455,26 +455,26 @@ async fn test_mimeparser_with_context() {
 async fn test_mimeparser_with_avatars() {
     let t = TestContext::new_alice().await;
 
-    let raw = include_bytes!("../../test-data/message/mail_attach_txt.eml");
+    let raw = include_bytes!("../../assets/test-data/message/mail_attach_txt.eml");
     let mimeparser = MimeMessage::from_bytes(&t, &raw[..]).await.unwrap();
     assert_eq!(mimeparser.user_avatar, None);
     assert_eq!(mimeparser.group_avatar, None);
 
-    let raw = include_bytes!("../../test-data/message/mail_with_user_avatar.eml");
+    let raw = include_bytes!("../../assets/test-data/message/mail_with_user_avatar.eml");
     let mimeparser = MimeMessage::from_bytes(&t, &raw[..]).await.unwrap();
     assert_eq!(mimeparser.parts.len(), 1);
     assert_eq!(mimeparser.parts[0].typ, Viewtype::Text);
     assert!(mimeparser.user_avatar.unwrap().is_change());
     assert_eq!(mimeparser.group_avatar, None);
 
-    let raw = include_bytes!("../../test-data/message/mail_with_user_avatar_deleted.eml");
+    let raw = include_bytes!("../../assets/test-data/message/mail_with_user_avatar_deleted.eml");
     let mimeparser = MimeMessage::from_bytes(&t, &raw[..]).await.unwrap();
     assert_eq!(mimeparser.parts.len(), 1);
     assert_eq!(mimeparser.parts[0].typ, Viewtype::Text);
     assert_eq!(mimeparser.user_avatar, Some(AvatarAction::Delete));
     assert_eq!(mimeparser.group_avatar, None);
 
-    let raw = include_bytes!("../../test-data/message/mail_with_user_and_group_avatars.eml");
+    let raw = include_bytes!("../../assets/test-data/message/mail_with_user_and_group_avatars.eml");
     let mimeparser = MimeMessage::from_bytes(&t, &raw[..]).await.unwrap();
     assert_eq!(mimeparser.parts.len(), 1);
     assert_eq!(mimeparser.parts[0].typ, Viewtype::Text);
@@ -482,7 +482,7 @@ async fn test_mimeparser_with_avatars() {
     assert!(mimeparser.group_avatar.unwrap().is_change());
 
     // if the Chat-User-Avatar header is missing, the avatar become a normal attachment
-    let raw = include_bytes!("../../test-data/message/mail_with_user_and_group_avatars.eml");
+    let raw = include_bytes!("../../assets/test-data/message/mail_with_user_and_group_avatars.eml");
     let raw = String::from_utf8_lossy(raw).to_string();
     let raw = raw.replace("Chat-User-Avatar:", "Xhat-Xser-Xvatar:");
     let mimeparser = MimeMessage::from_bytes(&t, raw.as_bytes()).await.unwrap();
@@ -500,7 +500,7 @@ async fn test_mimeparser_with_avatars() {
 async fn test_mimeparser_with_videochat() {
     let t = TestContext::new_alice().await;
 
-    let raw = include_bytes!("../../test-data/message/videochat_invitation.eml");
+    let raw = include_bytes!("../../assets/test-data/message/videochat_invitation.eml");
     let mimeparser = MimeMessage::from_bytes(&t, &raw[..]).await.unwrap();
     assert_eq!(mimeparser.parts.len(), 1);
     assert_eq!(mimeparser.parts[0].typ, Viewtype::Text);
@@ -1155,7 +1155,7 @@ On 2020-10-25, Bob wrote:
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_attachment_quote() {
     let context = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/quote_attach.eml");
+    let raw = include_bytes!("../../assets/test-data/message/quote_attach.eml");
     let mimeparser = MimeMessage::from_bytes(&context.ctx, &raw[..])
         .await
         .unwrap();
@@ -1173,7 +1173,7 @@ async fn test_attachment_quote() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_quote_div() {
     let t = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/gmx-quote.eml");
+    let raw = include_bytes!("../../assets/test-data/message/gmx-quote.eml");
     let mimeparser = MimeMessage::from_bytes(&t, raw).await.unwrap();
     assert_eq!(mimeparser.parts[0].msg, "YIPPEEEEEE\n\nMulti-line");
     assert_eq!(mimeparser.parts[0].param.get(Param::Quote).unwrap(), "Now?");
@@ -1183,7 +1183,7 @@ async fn test_quote_div() {
 async fn test_allinkl_blockquote() {
     // all-inkl.com puts quotes into `<blockquote> </blockquote>`.
     let t = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/allinkl-quote.eml");
+    let raw = include_bytes!("../../assets/test-data/message/allinkl-quote.eml");
     let mimeparser = MimeMessage::from_bytes(&t, raw).await.unwrap();
     assert!(mimeparser.parts[0].msg.starts_with("It's 1.0."));
     assert_eq!(
@@ -1200,7 +1200,7 @@ async fn test_add_subj_to_multimedia_msg() {
     let received = receive_encrypted_imf(
         t,
         bob,
-        include_bytes!("../../test-data/message/subj_with_multimedia_msg.eml"),
+        include_bytes!("../../assets/test-data/message/subj_with_multimedia_msg.eml"),
     )
     .await
     .unwrap();
@@ -1223,7 +1223,7 @@ async fn test_add_subj_to_multimedia_msg() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_mime_modified_plain() {
     let t = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/text_plain_unspecified.eml");
+    let raw = include_bytes!("../../assets/test-data/message/text_plain_unspecified.eml");
     let mimeparser = MimeMessage::from_bytes(&t.ctx, raw).await.unwrap();
     assert!(!mimeparser.is_mime_modified);
     assert_eq!(
@@ -1235,7 +1235,7 @@ async fn test_mime_modified_plain() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_mime_modified_alt_plain_html() {
     let t = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/text_alt_plain_html.eml");
+    let raw = include_bytes!("../../assets/test-data/message/text_alt_plain_html.eml");
     let mimeparser = MimeMessage::from_bytes(&t.ctx, raw).await.unwrap();
     assert!(mimeparser.is_mime_modified);
     assert_eq!(
@@ -1247,7 +1247,7 @@ async fn test_mime_modified_alt_plain_html() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_mime_modified_alt_plain() {
     let t = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/text_alt_plain.eml");
+    let raw = include_bytes!("../../assets/test-data/message/text_alt_plain.eml");
     let mimeparser = MimeMessage::from_bytes(&t.ctx, raw).await.unwrap();
     assert!(!mimeparser.is_mime_modified);
     assert_eq!(
@@ -1262,7 +1262,7 @@ async fn test_mime_modified_alt_plain() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_mime_modified_alt_html() {
     let t = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/text_alt_html.eml");
+    let raw = include_bytes!("../../assets/test-data/message/text_alt_html.eml");
     let mimeparser = MimeMessage::from_bytes(&t.ctx, raw).await.unwrap();
     assert!(mimeparser.is_mime_modified);
     assert_eq!(
@@ -1274,7 +1274,7 @@ async fn test_mime_modified_alt_html() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_mime_modified_html() {
     let t = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/text_html.eml");
+    let raw = include_bytes!("../../assets/test-data/message/text_html.eml");
     let mimeparser = MimeMessage::from_bytes(&t.ctx, raw).await.unwrap();
     assert!(mimeparser.is_mime_modified);
     assert_eq!(
@@ -1653,13 +1653,13 @@ async fn test_ms_exchange_mdn() -> Result<()> {
     t.allow_unencrypted().await?;
 
     let original =
-        include_bytes!("../../test-data/message/ms_exchange_report_original_message.eml");
+        include_bytes!("../../assets/test-data/message/ms_exchange_report_original_message.eml");
     receive_imf(&t, original, false).await?;
     let original_msg_id = t.get_last_msg().await.id;
 
     // 1. Test mimeparser directly
     let mdn =
-        include_bytes!("../../test-data/message/ms_exchange_report_disposition_notification.eml");
+        include_bytes!("../../assets/test-data/message/ms_exchange_report_disposition_notification.eml");
     let mimeparser = MimeMessage::from_bytes(&t.ctx, mdn).await?;
     assert_eq!(mimeparser.mdn_reports.len(), 1);
     assert_eq!(
@@ -1685,7 +1685,7 @@ async fn test_receive_eml() -> Result<()> {
 
     let mime_message = MimeMessage::from_bytes(
         &alice,
-        include_bytes!("../../test-data/message/attached-eml.eml"),
+        include_bytes!("../../assets/test-data/message/attached-eml.eml"),
     )
     .await?;
 
@@ -1752,7 +1752,7 @@ async fn test_jpeg_as_application_octet_stream() -> Result<()> {
     let encrypted_msg = test_utils::encrypt_raw_message(
         alice,
         &[bob],
-        include_bytes!("../../test-data/message/jpeg-as-application-octet-stream.eml"),
+        include_bytes!("../../assets/test-data/message/jpeg-as-application-octet-stream.eml"),
     )
     .await?;
 
@@ -1772,7 +1772,7 @@ async fn test_jpeg_as_application_octet_stream() -> Result<()> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_schleuder() -> Result<()> {
     let context = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/schleuder.eml");
+    let raw = include_bytes!("../../assets/test-data/message/schleuder.eml");
 
     let msg = MimeMessage::from_bytes(&context.ctx, &raw[..])
         .await
@@ -1792,7 +1792,7 @@ async fn test_schleuder() -> Result<()> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_tlsrpt() -> Result<()> {
     let context = TestContext::new_alice().await;
-    let raw = include_bytes!("../../test-data/message/tlsrpt.eml");
+    let raw = include_bytes!("../../assets/test-data/message/tlsrpt.eml");
 
     let msg = MimeMessage::from_bytes(&context.ctx, &raw[..])
         .await
@@ -2039,7 +2039,7 @@ async fn test_multiple_autocrypt_hdrs() -> Result<()> {
     let bob = &tcm.bob().await;
     let msg_id = receive_imf(
         bob,
-        include_bytes!("../../test-data/message/thunderbird_with_multiple_autocrypts.eml"),
+        include_bytes!("../../assets/test-data/message/thunderbird_with_multiple_autocrypts.eml"),
         false,
     )
     .await?
@@ -2059,7 +2059,7 @@ async fn test_receive_signed_only() -> Result<()> {
     let bob = &tcm.bob().await;
     bob.allow_unencrypted().await?;
 
-    let imf_raw = include_bytes!("../../test-data/message/unencrypted_signed_simple.eml");
+    let imf_raw = include_bytes!("../../assets/test-data/message/unencrypted_signed_simple.eml");
     let msg = receive_imf(bob, imf_raw, false).await?.unwrap();
     assert_eq!(msg.msg_ids.len(), 1);
     let msg = Message::load_from_db(bob, msg.msg_ids[0]).await?;
@@ -2081,7 +2081,7 @@ async fn test_huge_image_becomes_file() -> Result<()> {
     let encrypted_msg = test_utils::encrypt_raw_message(
         bob,
         &[alice],
-        include_bytes!("../../test-data/message/image_huge_64M.eml"),
+        include_bytes!("../../assets/test-data/message/image_huge_64M.eml"),
     )
     .await?;
 
@@ -2109,7 +2109,7 @@ async fn test_4k_image_stays_image() -> Result<()> {
     let encrypted_msg = test_utils::encrypt_raw_message(
         bob,
         &[alice],
-        include_bytes!("../../test-data/message/image_4k.eml"),
+        include_bytes!("../../assets/test-data/message/image_4k.eml"),
     )
     .await?;
 
@@ -2206,7 +2206,7 @@ async fn test_ignore_html_mime_parts() -> Result<()> {
     let encrypted_msg = test_utils::encrypt_raw_message(
         bob,
         &[alice],
-        include_bytes!("../../test-data/message/html_html_mime.eml"),
+        include_bytes!("../../assets/test-data/message/html_html_mime.eml"),
     )
     .await?;
 

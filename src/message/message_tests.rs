@@ -343,7 +343,7 @@ async fn test_msg_seen_on_imap_when_downloaded() -> Result<()> {
     let bob = &tcm.bob().await;
     let bob_chat_id = tcm.send_recv_accept(alice, bob, "hi").await.chat_id;
 
-    let file_bytes = include_bytes!("../../test-data/image/screenshot.png");
+    let file_bytes = include_bytes!("../../assets/test-data/image/screenshot.png");
     let mut msg = Message::new(Viewtype::Image);
     msg.set_file_from_bytes(bob, "a.jpg", file_bytes)?;
     let sent_msg = bob.send_msg(bob_chat_id, &mut msg).await;
@@ -383,7 +383,7 @@ async fn test_pre_and_post_msgs_deleted_ext(reorder: bool) -> Result<()> {
     let bob = &tcm.bob().await;
     let alice_chat_id = alice.create_group_with_members("group", &[bob]).await;
 
-    let file_bytes = include_bytes!("../../test-data/image/screenshot.gif");
+    let file_bytes = include_bytes!("../../assets/test-data/image/screenshot.gif");
     let mut msg = Message::new(Viewtype::Image);
     msg.set_file_from_bytes(alice, "a.jpg", file_bytes)?;
     let full_msg = alice.send_msg(alice_chat_id, &mut msg).await;

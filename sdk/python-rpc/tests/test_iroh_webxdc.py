@@ -29,14 +29,14 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.fixture
 def path_to_webxdc(request):
-    p = request.path.parent.parent.parent.joinpath("test-data/webxdc/chess.xdc")
+    p = request.path.parent.parent.parent.parent.joinpath("assets/test-data/webxdc/chess.xdc")
     assert p.exists()
     return str(p)
 
 
 @pytest.fixture
 def path_to_large_webxdc(request):
-    p = request.path.parent.parent.parent.joinpath("test-data/webxdc/realtime-check.xdc")
+    p = request.path.parent.parent.parent.parent.joinpath("assets/test-data/webxdc/realtime-check.xdc")
     assert p.exists()
     return str(p)
 

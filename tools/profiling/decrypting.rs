@@ -57,7 +57,7 @@ async fn create_context() -> Context {
         .await
         .unwrap();
 
-    let secret = key_from_asc(include_str!("../test-data/key/bob-secret.asc")).unwrap();
+    let secret = key_from_asc(include_str!("../../assets/test-data/key/bob-secret.asc")).unwrap();
     store_self_keypair(&context, &secret)
         .await
         .expect("Failed to save key");
@@ -99,7 +99,7 @@ fn criterion_benchmark(c: &mut Criterion) {
             async move {
                 let text = parse_and_get_text(
                     &ctx,
-                    include_bytes!("../test-data/message/text_symmetrically_encrypted.eml"),
+                    include_bytes!("../../assets/test-data/message/text_symmetrically_encrypted.eml"),
                 )
                 .await
                 .unwrap();
@@ -114,7 +114,7 @@ fn criterion_benchmark(c: &mut Criterion) {
             async move {
                 let text = parse_and_get_text(
                     &ctx,
-                    include_bytes!("../test-data/message/text_from_alice_encrypted.eml"),
+                    include_bytes!("../../assets/test-data/message/text_from_alice_encrypted.eml"),
                 )
                 .await
                 .unwrap();

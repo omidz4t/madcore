@@ -78,7 +78,7 @@ async fn test_outgoing_encrypted_msg() -> Result<()> {
     let bob = &tcm.bob().await;
 
     let chat_id = alice.create_chat(bob).await.id;
-    let raw = include_bytes!("../../test-data/message/thunderbird_with_autocrypt.eml");
+    let raw = include_bytes!("../../assets/test-data/message/thunderbird_with_autocrypt.eml");
     receive_imf(alice, raw, false).await?;
     alice
         .golden_test_chat(chat_id, "test_outgoing_encrypted_msg")
@@ -344,7 +344,7 @@ async fn test_chat_editor_reordering() -> Result<()> {
     webxdc_instance.set_file_from_bytes(
         bob,
         "editor.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     let bob_instance_msg_id = send_msg(bob, bob_chat_id, &mut webxdc_instance).await?;
     let bob_sent_instance_msg = bob.pop_sent_msg().await;

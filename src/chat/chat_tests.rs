@@ -1739,7 +1739,7 @@ async fn test_profile_data_on_group_leave() -> Result<()> {
     t.pop_sent_msg().await;
 
     let file = t.dir.path().join("avatar.png");
-    let bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+    let bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
     tokio::fs::write(&file, bytes).await?;
     t.set_config(Config::Selfavatar, Some(file.to_str().unwrap()))
         .await?;
@@ -2127,7 +2127,7 @@ async fn test_sticker(filename: &str, bytes: &[u8], w: i32, h: i32) -> Result<()
 async fn test_sticker_png() -> Result<()> {
     test_sticker(
         "sticker.png",
-        include_bytes!("../../test-data/image/logo.png"),
+        include_bytes!("../../assets/test-data/image/logo.png"),
         135,
         135,
     )
@@ -2138,7 +2138,7 @@ async fn test_sticker_png() -> Result<()> {
 async fn test_sticker_jpeg() -> Result<()> {
     test_sticker(
         "sticker.jpg",
-        include_bytes!("../../test-data/image/avatar1000x1000.jpg"),
+        include_bytes!("../../assets/test-data/image/avatar1000x1000.jpg"),
         1000,
         1000,
     )
@@ -2149,7 +2149,7 @@ async fn test_sticker_jpeg() -> Result<()> {
 async fn test_sticker_gif() -> Result<()> {
     test_sticker(
         "sticker.gif",
-        include_bytes!("../../test-data/image/logo.gif"),
+        include_bytes!("../../assets/test-data/image/logo.gif"),
         135,
         135,
     )
@@ -2177,7 +2177,7 @@ async fn test_sticker_no_heuristics() {
     let file = alice.get_blobdir().join("sticker.jpg");
     tokio::fs::write(
         &file,
-        include_bytes!("../../test-data/image/avatar1000x1000.jpg"),
+        include_bytes!("../../assets/test-data/image/avatar1000x1000.jpg"),
     )
     .await
     .unwrap();
@@ -2224,7 +2224,7 @@ async fn test_sticker_forward() -> Result<()> {
 
     // create sticker
     let file_name = "sticker.png";
-    let bytes = include_bytes!("../../test-data/image/logo.png");
+    let bytes = include_bytes!("../../assets/test-data/image/logo.png");
     let file = alice.get_blobdir().join(file_name);
     tokio::fs::write(&file, bytes).await?;
     let mut msg = Message::new(Viewtype::Sticker);
@@ -4608,7 +4608,7 @@ async fn test_get_chat_media() -> Result<()> {
         chat_id1,
         Viewtype::Image,
         "a.jpg",
-        include_bytes!("../../test-data/image/rectangle200x180-rotated.jpg"),
+        include_bytes!("../../assets/test-data/image/rectangle200x180-rotated.jpg"),
     )
     .await?;
     send_media(
@@ -4616,7 +4616,7 @@ async fn test_get_chat_media() -> Result<()> {
         chat_id1,
         Viewtype::Sticker,
         "b.png",
-        include_bytes!("../../test-data/image/logo.png"),
+        include_bytes!("../../assets/test-data/image/logo.png"),
     )
     .await?;
     let second_image_msg_id = send_media(
@@ -4624,7 +4624,7 @@ async fn test_get_chat_media() -> Result<()> {
         chat_id2,
         Viewtype::Image,
         "c.jpg",
-        include_bytes!("../../test-data/image/avatar64x64.png"),
+        include_bytes!("../../assets/test-data/image/avatar64x64.png"),
     )
     .await?;
     send_media(
@@ -4632,7 +4632,7 @@ async fn test_get_chat_media() -> Result<()> {
         chat_id2,
         Viewtype::Webxdc,
         "d.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )
     .await?;
 
@@ -4750,7 +4750,7 @@ async fn test_get_chat_media_webxdc_order() -> Result<()> {
     instance1.set_file_from_bytes(
         &alice,
         "test1.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     let instance1_id = send_msg(&alice, chat.id, &mut instance1).await?;
 
@@ -4758,7 +4758,7 @@ async fn test_get_chat_media_webxdc_order() -> Result<()> {
     instance2.set_file_from_bytes(
         &alice,
         "test2.xdc",
-        include_bytes!("../../test-data/webxdc/minimal.xdc"),
+        include_bytes!("../../assets/test-data/webxdc/minimal.xdc"),
     )?;
     let instance2_id = send_msg(&alice, chat.id, &mut instance2).await?;
 
@@ -5481,7 +5481,7 @@ async fn test_jpeg_with_png_ext() -> Result<()> {
     let alice = TestContext::new_alice().await;
     let bob = TestContext::new_bob().await;
 
-    let bytes = include_bytes!("../../test-data/image/screenshot.jpg");
+    let bytes = include_bytes!("../../assets/test-data/image/screenshot.jpg");
     let file = alice.get_blobdir().join("screenshot.png");
     tokio::fs::write(&file, bytes).await?;
     let mut msg = Message::new(Viewtype::Image);
@@ -5501,7 +5501,7 @@ async fn test_nonimage_with_png_ext() -> Result<()> {
     let bob = &tcm.bob().await;
     let alice_chat = alice.create_chat(bob).await;
 
-    let bytes = include_bytes!("../../test-data/message/thunderbird_with_autocrypt.eml");
+    let bytes = include_bytes!("../../assets/test-data/message/thunderbird_with_autocrypt.eml");
     let file = alice.get_blobdir().join("screenshot.png");
 
     for vt in [Viewtype::Image, Viewtype::File] {
@@ -5651,7 +5651,7 @@ async fn test_info_contact_id() -> Result<()> {
     .await?;
 
     let file = alice.get_blobdir().join("avatar.png");
-    let bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+    let bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
     tokio::fs::write(&file, bytes).await?;
     set_chat_profile_image(alice, alice_chat_id, file.to_str().unwrap()).await?;
     pop_recv_and_check(
@@ -6667,7 +6667,7 @@ async fn test_no_avatar_in_adhoc_chats() -> Result<()> {
 
     // Test that setting avatar in ad hoc group is not possible.
     let file = alice.dir.path().join("avatar.png");
-    let bytes = include_bytes!("../../test-data/image/avatar64x64.png");
+    let bytes = include_bytes!("../../assets/test-data/image/avatar64x64.png");
     tokio::fs::write(&file, bytes).await?;
     let res = set_chat_profile_image(alice, chat_id, file.to_str().unwrap()).await;
     assert!(res.is_err());

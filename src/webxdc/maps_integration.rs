@@ -183,7 +183,7 @@ mod tests {
         let alice = &tcm.alice().await;
         let bob = &tcm.bob().await;
 
-        let bytes = include_bytes!("../../test-data/webxdc/mapstest-integration-set.xdc");
+        let bytes = include_bytes!("../../assets/test-data/webxdc/mapstest-integration-set.xdc");
         let file = alice.get_blobdir().join("maps.xdc");
         tokio::fs::write(&file, bytes).await.unwrap();
         alice.set_webxdc_integration(file.to_str().unwrap()).await?;

@@ -188,7 +188,7 @@ $ cargo bolero test fuzz_mailparse -s NONE
 Corpus is created at `tools/fuzz/fuzz_targets/corpus`,
 you can add initial inputs there.
 For `fuzz_mailparse` target corpus can be populated with
-`../test-data/message/*.eml`.
+`../../assets/test-data/message/*.eml`.
 
 ## Features
 
