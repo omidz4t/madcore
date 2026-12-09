@@ -1,6 +1,16 @@
 <p align="center">
-<img alt="Chatmail logo" src="https://github.com/user-attachments/assets/25742da7-a837-48cd-a503-b303af55f10d" width="300" style="float:middle;" />
+<img alt="Madcore logo" src="./assets/logo.png" width="300" />
 </p>
+
+> [!WARNING]
+> **Experimental Project**
+>
+> - This is an experimental project to check the capabilities of the core.
+> - This project is not intended to be used in production.
+> - We do not know if it is safe or not.
+> - The changes are done by AI.
+
+---
 
 <p align="center">
   <a href="https://github.com/chatmail/core/actions/workflows/ci.yml">
