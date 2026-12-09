@@ -42,7 +42,6 @@
             ./tools/fuzz
             ./Cargo.lock
             ./Cargo.toml
-            ./CMakeLists.txt
             ./crates/deltachat-derive
             ./crates/deltachat-contact-tools
             ./sdk/c-ffi

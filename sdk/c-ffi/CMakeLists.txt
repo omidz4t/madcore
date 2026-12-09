@@ -35,10 +35,10 @@ add_custom_target(
     INCLUDEDIR="${CMAKE_INSTALL_FULL_INCLUDEDIR}"
     ${CARGO} build --release --package deltachat_ffi ${JSONRPC_ARGS}
   WORKING_DIRECTORY
-    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../.."
 )
 
-install(FILES "sdk/c-ffi/deltachat.h" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+install(FILES "deltachat.h" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 install(FILES "${CARGO_OUT_DIR}/libdeltachat.a" DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 install(FILES "${CARGO_OUT_DIR}/libdeltachat.${DYNAMIC_EXT}" DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 install(FILES "${CARGO_OUT_DIR}/pkgconfig/deltachat.pc" DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
@@ -46,14 +46,14 @@ install(FILES "${CARGO_OUT_DIR}/pkgconfig/deltachat.pc" DESTINATION "${CMAKE_INS
 if(WITH_JSONRPC_BINDINGS)
   install(
     FILES
-      "${CMAKE_CURRENT_SOURCE_DIR}/sdk/qt/generated/types.hpp"
-      "${CMAKE_CURRENT_SOURCE_DIR}/sdk/qt/generated/client.hpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../qt/generated/types.hpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../qt/generated/client.hpp"
     DESTINATION
       "${CMAKE_INSTALL_INCLUDEDIR}/deltachat-jsonrpc/generated"
   )
   install(
     FILES
-      "${CMAKE_CURRENT_SOURCE_DIR}/sdk/qt/deltachat-jsonrpc/cffi_client.hpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../qt/deltachat-jsonrpc/cffi_client.hpp"
     DESTINATION
       "${CMAKE_INSTALL_INCLUDEDIR}/deltachat-jsonrpc"
   )

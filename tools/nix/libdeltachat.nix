@@ -9,6 +9,7 @@ pkgs.stdenv.mkDerivation {
   pname = "libdeltachat";
   inherit version;
   src = rustSrc;
+  cmakeDir = "../sdk/c-ffi";
   cargoDeps = pkgs.rustPlatform.importCargoLock cargoLock;
 
   nativeBuildInputs = [

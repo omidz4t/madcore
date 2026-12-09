@@ -143,7 +143,7 @@ For more commands type:
 ```
 $ git clone https://github.com/chatmail/core.git
 $ cd deltachat-core-rust
-$ cmake -B build . -DCMAKE_INSTALL_PREFIX=/usr
+$ cmake -B build sdk/c-ffi -DCMAKE_INSTALL_PREFIX=/usr
 $ cmake --build build
 $ sudo cmake --install build
 ```
