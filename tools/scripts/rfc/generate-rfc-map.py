@@ -8,6 +8,7 @@ import sys
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
 RFC_DIR = os.path.join(ROOT, "docs", "rfc")
+DRAFTS_DIR = os.path.join(RFC_DIR, "drafts")
 OUT_YML = os.path.join(RFC_DIR, "rfcs.yml")
 
 RFC_RE = re.compile(r"\bRFC[\s-]?(\d{3,4})\b", re.IGNORECASE)
@@ -24,7 +25,7 @@ TITLE_OVERRIDES = {
 def extract_title(rfc_num: int) -> str:
     if rfc_num in TITLE_OVERRIDES:
         return TITLE_OVERRIDES[rfc_num]
-    path = os.path.join(RFC_DIR, f"rfc{rfc_num}.txt")
+    path = os.path.join(DRAFTS_DIR, f"rfc{rfc_num}.txt")
     if not os.path.isfile(path):
         return f"RFC {rfc_num}"
     with open(path, "r", errors="ignore") as f:
@@ -88,7 +89,7 @@ def main() -> None:
         title = extract_title(num)
         out_lines.append(f"  - rfc: {num}")
         out_lines.append(f"    title: {yaml_quote(title)}")
-        out_lines.append(f"    file: docs/rfc/rfc{num}.txt")
+        out_lines.append(f"    file: docs/rfc/drafts/rfc{num}.txt")
         out_lines.append(f"    url: https://datatracker.ietf.org/doc/html/rfc{num}")
         out_lines.append("    files:")
         for rel_path in sorted(rfc_map[num].keys()):

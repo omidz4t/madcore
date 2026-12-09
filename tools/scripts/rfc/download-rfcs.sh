@@ -9,7 +9,7 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$DIR/../../.." && pwd)"
-OUT_DIR="$ROOT/docs/rfc"
+OUT_DIR="$ROOT/docs/rfc/drafts"
 mkdir -p "$OUT_DIR"
 cd "$OUT_DIR"
 
