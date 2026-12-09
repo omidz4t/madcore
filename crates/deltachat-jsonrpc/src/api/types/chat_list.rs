@@ -1,12 +1,10 @@
 use anyhow::{Context, Result};
-use deltachat::chat::{Chat, ChatId};
-use deltachat::chatlist::get_last_message_for_chat;
+use deltachat::chat::{Chat, ChatId, ChatVisibility, load_first_chat_contact};
+use deltachat::chatlist::{Chatlist, get_last_message_for_chat};
 use deltachat::constants::*;
-use deltachat::contact::Contact;
-use deltachat::{
-    chat::{ChatVisibility, get_chat_contacts},
-    chatlist::Chatlist,
-};
+use deltachat::contact::{Contact, ContactId};
+use deltachat::message::{Message, MessageState};
+use deltachat::summary::Summary;
 use num_traits::cast::ToPrimitive;
 use serde::Serialize;
 use typescript_type_def::TypeDef;
@@ -101,54 +99,110 @@ pub(crate) async fn get_chat_list_item_by_id(
     let last_msgid = get_last_message_for_chat(ctx, chat_id).await?;
 
     let chat = Chat::load_from_db(ctx, chat_id).await.context("chat")?;
-    let summary = Chatlist::get_summary2(ctx, chat_id, last_msgid, Some(&chat))
-        .await
-        .context("summary")?;
+
+    // Load the last message once and reuse it for summary, timestamp, and viewtype.
+    let last_message = match last_msgid {
+        Some(id) => Message::load_from_db_optional(ctx, id)
+            .await
+            .context("Loading message failed")
+            .context("summary")?,
+        None => None,
+    };
+
+    let summary = if let Some(lastmsg) = last_message
+        .as_ref()
+        .filter(|msg| msg.get_from_id() != ContactId::UNDEFINED)
+    {
+        let lastcontact = if lastmsg.get_from_id() != ContactId::SELF
+            && lastmsg.get_state() != MessageState::OutDraft
+            && !lastmsg.is_info()
+            && lastmsg.get_override_sender_name().is_none()
+            && (chat.get_type() == Chattype::Group
+                || chat.get_type() == Chattype::Mailinglist
+                || chat.is_self_talk())
+        {
+            Some(
+                Contact::get_by_id(ctx, lastmsg.get_from_id())
+                    .await
+                    .context("loading contact failed")
+                    .context("summary")?,
+            )
+        } else {
+            None
+        };
+        Summary::new_with_reaction_details(ctx, lastmsg, &chat, lastcontact.as_ref())
+            .await
+            .context("summary")?
+    } else {
+        Chatlist::get_summary2(ctx, chat_id, None, Some(&chat))
+            .await
+            .context("summary")?
+    };
 
     let summary_text1 = summary.prefix.map_or_else(String::new, |s| s.to_string());
     let summary_text2 = summary.text.to_owned();
 
     let visibility = chat.get_visibility();
 
-    let profile_image = chat
-        .get_profile_image(ctx)
-        .await?
-        .map(|path| path.to_str().unwrap_or("invalid/path").to_owned());
-
-    let (last_updated, message_type) = match last_msgid {
-        Some(id) => {
-            if let Some(last_message) =
-                deltachat::message::Message::load_from_db_optional(ctx, id).await?
-            {
-                (
-                    Some(last_message.get_timestamp() * 1000),
-                    Some(last_message.get_viewtype().into()),
-                )
-            } else {
-                // Message may be deleted by the time we try to load it.
-                (None, None)
-            }
-        }
+    let (last_updated, message_type) = match &last_message {
+        Some(last_message) => (
+            Some(last_message.get_timestamp() * 1000),
+            Some(last_message.get_viewtype().into()),
+        ),
         None => (None, None),
     };
 
-    let (dm_chat_contact, freshness) = if chat.get_type() == Chattype::Single {
-        let chat_contacts = get_chat_contacts(ctx, chat_id).await?;
-        let contact = chat_contacts.first();
-        let freshness = match contact {
-            Some(contact) => Contact::get_by_id(ctx, *contact)
+    // For single chats, load the peer contact once and derive dm_chat_contact, freshness,
+    // encryption state, color, and profile image without repeating SQL queries.
+    let (dm_chat_contact, freshness, is_encrypted, color_int, profile_image_path) =
+        if chat.get_type() == Chattype::Single {
+            let dm_contact = load_first_chat_contact(ctx, chat_id)
                 .await
-                .context("contact")?
-                .get_freshness()
-                .into(),
-            None => ContactFreshness::Normal,
+                .context("contact")?;
+            let dm_chat_contact = dm_contact.as_ref().map(|c| c.id.to_u32());
+            let freshness = dm_contact
+                .as_ref()
+                .map_or(ContactFreshness::Normal, |c| c.get_freshness().into());
+            let is_encrypted = chat.is_self_talk()
+                || match &dm_contact {
+                    Some(c) => c.is_key_contact() || c.id == ContactId::DEVICE,
+                    None => true,
+                };
+            let color_int = dm_contact.as_ref().map_or(0, |c| c.get_color());
+            let profile_image_path = if chat.is_device_talk() || chat.is_self_talk() {
+                chat.get_profile_image(ctx).await?
+            } else if let Some(contact) = &dm_contact {
+                if !is_encrypted && contact.id.is_special() {
+                    chat.get_profile_image(ctx).await?
+                } else {
+                    contact.get_profile_image(ctx).await?
+                }
+            } else {
+                None
+            };
+            (
+                dm_chat_contact,
+                freshness,
+                is_encrypted,
+                color_int,
+                profile_image_path,
+            )
+        } else {
+            let is_encrypted = chat.is_encrypted(ctx).await?;
+            let color_int = chat.get_color(ctx).await?;
+            let profile_image_path = chat.get_profile_image(ctx).await?;
+            (
+                None,
+                ContactFreshness::Normal,
+                is_encrypted,
+                color_int,
+                profile_image_path,
+            )
         };
-        (contact.map(|contact_id| contact_id.to_u32()), freshness)
-    } else {
-        (None, ContactFreshness::Normal)
-    };
 
-    let color = color_int_to_hex_string(chat.get_color(ctx).await?);
+    let profile_image =
+        profile_image_path.map(|path| path.to_str().unwrap_or("invalid/path").to_owned());
+    let color = color_int_to_hex_string(color_int);
 
     Ok(ChatListItemFetchResult::ChatListItem {
         id: chat_id.to_u32(),
@@ -161,7 +215,7 @@ pub(crate) async fn get_chat_list_item_by_id(
         summary_text1,
         summary_text2,
         summary_status: summary.state.to_u32().expect("impossible"), // idea and a function to transform the constant to strings? or return string enum
-        is_encrypted: chat.is_encrypted(ctx).await?,
+        is_encrypted,
         is_group: chat.get_type() == Chattype::Group,
         fresh_message_counter,
         is_self_talk: chat.is_self_talk(),

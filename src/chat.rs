@@ -675,6 +675,7 @@ impl ChatId {
                     "DELETE FROM msgs_mdns WHERE msg_id IN (SELECT id FROM msgs WHERE chat_id=?)",
                     (self,),
                 )?;
+                transaction.execute("DELETE FROM chat_last_msg WHERE chat_id=?", (self,))?;
                 // If you change which information is preserved here, also change `MsgId::trash()`
                 // and other places it references.
                 transaction.execute(
@@ -1270,65 +1271,80 @@ pub struct Chat {
 }
 
 impl Chat {
+    /// Loads raw chat row from an already-borrowed SQLite connection.
+    ///
+    /// Call [`Chat::finalize_loaded`] afterwards to populate dynamic names for special chats
+    /// and fallback names for single chats with empty `name`.
+    pub(crate) fn load_from_conn_raw(
+        conn: &rusqlite::Connection,
+        chat_id: ChatId,
+    ) -> Result<Self> {
+        let mut stmt = conn.prepare_cached(
+            "SELECT c.type, c.name, c.grpid, c.param, c.archived,
+                    c.blocked, c.locations_send_until, c.muted_until
+             FROM chats c
+             WHERE c.id=?;",
+        )?;
+        stmt.query_row((chat_id,), |row| {
+            let param = match row.get_ref(3)? {
+                rusqlite::types::ValueRef::Text(buf) if !buf.is_empty() => std::str::from_utf8(buf)
+                    .ok()
+                    .and_then(|s| s.parse().ok())
+                    .unwrap_or_default(),
+                _ => Params::default(),
+            };
+            Ok(Chat {
+                id: chat_id,
+                typ: row.get(0)?,
+                name: row.get::<_, String>(1)?,
+                grpid: row.get::<_, String>(2)?,
+                param,
+                visibility: row.get(4)?,
+                blocked: row.get::<_, Option<_>>(5)?.unwrap_or_default(),
+                is_sending_locations: row.get(6)?,
+                mute_duration: row.get(7)?,
+            })
+        })
+        .with_context(|| format!("Failed loading chat {chat_id} from database"))
+    }
+
+    pub(crate) async fn finalize_loaded(&mut self, context: &Context) {
+        if self.id.is_archived_link() {
+            self.name = stock_str::archived_chats(context);
+        } else {
+            if self.typ == Chattype::Single && self.name.is_empty() {
+                // chat.name is set to contact.display_name on changes,
+                // however, if things went wrong somehow, we do this here explicitly.
+                let mut chat_name = "Err [Name not found]".to_owned();
+                match load_first_chat_contact(context, self.id).await {
+                    Ok(Some(contact)) => {
+                        contact.get_display_name().clone_into(&mut chat_name);
+                    }
+                    Ok(None) => {}
+                    Err(err) => {
+                        error!(
+                            context,
+                            "Failed to load contacts for {}: {:#}.", self.id, err
+                        );
+                    }
+                }
+                self.name = chat_name;
+            }
+            if self.param.exists(Param::Selftalk) {
+                self.name = stock_str::saved_messages(context);
+            } else if self.param.exists(Param::Devicetalk) {
+                self.name = stock_str::device_messages(context);
+            }
+        }
+    }
+
     /// Loads chat from the database by its ID.
     pub async fn load_from_db(context: &Context, chat_id: ChatId) -> Result<Self> {
         let mut chat = context
             .sql
-            .query_row(
-                "SELECT c.type, c.name, c.grpid, c.param, c.archived,
-                    c.blocked, c.locations_send_until, c.muted_until
-             FROM chats c
-             WHERE c.id=?;",
-                (chat_id,),
-                |row| {
-                    let c = Chat {
-                        id: chat_id,
-                        typ: row.get(0)?,
-                        name: row.get::<_, String>(1)?,
-                        grpid: row.get::<_, String>(2)?,
-                        param: row.get::<_, String>(3)?.parse().unwrap_or_default(),
-                        visibility: row.get(4)?,
-                        blocked: row.get::<_, Option<_>>(5)?.unwrap_or_default(),
-                        is_sending_locations: row.get(6)?,
-                        mute_duration: row.get(7)?,
-                    };
-                    Ok(c)
-                },
-            )
-            .await
-            .context(format!("Failed loading chat {chat_id} from database"))?;
-
-        if chat.id.is_archived_link() {
-            chat.name = stock_str::archived_chats(context);
-        } else {
-            if chat.typ == Chattype::Single && chat.name.is_empty() {
-                // chat.name is set to contact.display_name on changes,
-                // however, if things went wrong somehow, we do this here explicitly.
-                let mut chat_name = "Err [Name not found]".to_owned();
-                match get_chat_contacts(context, chat.id).await {
-                    Ok(contacts) => {
-                        if let Some(contact_id) = contacts.first()
-                            && let Ok(contact) = Contact::get_by_id(context, *contact_id).await
-                        {
-                            contact.get_display_name().clone_into(&mut chat_name);
-                        }
-                    }
-                    Err(err) => {
-                        error!(
-                            context,
-                            "Failed to load contacts for {}: {:#}.", chat.id, err
-                        );
-                    }
-                }
-                chat.name = chat_name;
-            }
-            if chat.param.exists(Param::Selftalk) {
-                chat.name = stock_str::saved_messages(context);
-            } else if chat.param.exists(Param::Devicetalk) {
-                chat.name = stock_str::device_messages(context);
-            }
-        }
-
+            .call(true, move |conn| Self::load_from_conn_raw(conn, chat_id))
+            .await?;
+        chat.finalize_loaded(context).await;
         Ok(chat)
     }
 
@@ -1473,21 +1489,22 @@ impl Chat {
             return Ok(Some(get_device_icon(context).await?));
         } else if self.is_self_talk() {
             return Ok(Some(get_saved_messages_icon(context).await?));
+        } else if self.typ == Chattype::Single {
+            // Load the single peer contact once to check both encryption status and avatar,
+            // avoiding 3 separate SQL queries (`is_encrypted` + `get_chat_contacts` + `get_by_id`).
+            if let Some(contact) = load_first_chat_contact(context, self.id).await? {
+                if !contact.is_key_contact() && contact.id != ContactId::DEVICE {
+                    return Ok(Some(get_unencrypted_icon(context).await?));
+                }
+                return contact.get_profile_image(context).await;
+            }
+            return Ok(None);
         } else if !self.is_encrypted(context).await? {
             // This is an unencrypted chat, show a special avatar that marks it as such.
             return Ok(Some(get_abs_path(
                 context,
                 Path::new(&get_unencrypted_icon(context).await?),
             )));
-        } else if self.typ == Chattype::Single {
-            // For single chats, we always use the same avatar as for the contact
-            // This is before the `self.is_encrypted()` check, because that function
-            // has two database calls, i.e. it's slow
-            let contacts = get_chat_contacts(context, self.id).await?;
-            if let Some(contact_id) = contacts.first() {
-                let contact = Contact::get_by_id(context, *contact_id).await?;
-                return contact.get_profile_image(context).await;
-            }
         } else if let Some(image_rel) = self.param.get(Param::ProfileImage) {
             // Load the group avatar, or the device-chat / saved-messages icon
             if !image_rel.is_empty() {
@@ -1506,10 +1523,7 @@ impl Chat {
         let mut color = 0;
 
         if self.typ == Chattype::Single {
-            let contacts = get_chat_contacts(context, self.id).await?;
-            if let Some(contact_id) = contacts.first()
-                && let Ok(contact) = Contact::get_by_id(context, *contact_id).await
-            {
+            if let Ok(Some(contact)) = load_first_chat_contact(context, self.id).await {
                 color = contact.get_color();
             }
         } else if !self.grpid.is_empty() {
@@ -2180,34 +2194,86 @@ pub(crate) async fn get_unencrypted_icon(context: &Context) -> Result<PathBuf> {
     .await
 }
 
-async fn update_special_chat_name(
-    context: &Context,
-    contact_id: ContactId,
-    name: String,
-) -> Result<()> {
-    if let Some(ChatIdBlocked { id: chat_id, .. }) =
-        ChatIdBlocked::lookup_by_contact(context, contact_id).await?
-    {
-        // the `!= name` condition avoids unneeded writes
-        context
-            .sql
-            .execute(
-                "UPDATE chats SET name=?, name_normalized=? WHERE id=? AND name!=?",
-                (&name, normalize_text(&name), chat_id, &name),
-            )
-            .await?;
+pub(crate) fn special_chat_names_need_update_conn(
+    conn: &rusqlite::Connection,
+    device_name: &str,
+    saved_name: &str,
+) -> Result<bool> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT c.name
+           FROM chats c
+          INNER JOIN chats_contacts j ON c.id=j.chat_id
+          WHERE c.type=100  -- 100 = Chattype::Single
+            AND c.id>9      -- 9 = ChatId::LAST_SPECIAL
+            AND j.contact_id=?
+          LIMIT 1",
+    )?;
+    for (contact_id, target_name) in [
+        (ContactId::DEVICE, device_name),
+        (ContactId::SELF, saved_name),
+    ] {
+        match stmt.query_row((contact_id,), |row| row.get::<_, String>(0)) {
+            Ok(current_name) if current_name != target_name => return Ok(true),
+            Ok(_) | Err(rusqlite::Error::QueryReturnedNoRows) => {}
+            Err(err) => return Err(err.into()),
+        }
     }
-    Ok(())
+    Ok(false)
 }
 
 pub(crate) async fn update_special_chat_names(context: &Context) -> Result<()> {
-    update_special_chat_name(
-        context,
-        ContactId::DEVICE,
-        stock_str::device_messages(context),
-    )
-    .await?;
-    update_special_chat_name(context, ContactId::SELF, stock_str::saved_messages(context)).await?;
+    let device_name = stock_str::device_messages(context);
+    let saved_name = stock_str::saved_messages(context);
+
+    // Check current names in a single read-only call with LIMIT 1 per special contact;
+    // only acquire a write lock if a translation actually changed.
+    let device_name_clone = device_name.clone();
+    let saved_name_clone = saved_name.clone();
+    let updates = context
+        .sql
+        .call(true, move |conn| {
+            let mut stmt = conn.prepare_cached(
+                "SELECT c.id, c.name
+                   FROM chats c
+                  INNER JOIN chats_contacts j ON c.id=j.chat_id
+                  WHERE c.type=100  -- 100 = Chattype::Single
+                    AND c.id>9      -- 9 = ChatId::LAST_SPECIAL
+                    AND j.contact_id=?
+                  LIMIT 1",
+            )?;
+            let mut updates = Vec::new();
+            for (contact_id, target_name) in [
+                (ContactId::DEVICE, device_name_clone),
+                (ContactId::SELF, saved_name_clone),
+            ] {
+                match stmt.query_row((contact_id,), |row| {
+                    Ok((row.get::<_, ChatId>(0)?, row.get::<_, String>(1)?))
+                }) {
+                    Ok((chat_id, current_name)) if current_name != target_name => {
+                        updates.push((chat_id, target_name));
+                    }
+                    Ok(_) | Err(rusqlite::Error::QueryReturnedNoRows) => {}
+                    Err(err) => return Err(err.into()),
+                }
+            }
+            Ok(updates)
+        })
+        .await?;
+
+    if !updates.is_empty() {
+        context
+            .sql
+            .transaction(|tx| {
+                let mut stmt = tx.prepare_cached(
+                    "UPDATE chats SET name=?, name_normalized=? WHERE id=? AND name!=?",
+                )?;
+                for (chat_id, name) in updates {
+                    stmt.execute((&name, normalize_text(&name), chat_id, &name))?;
+                }
+                Ok(())
+            })
+            .await?;
+    }
     Ok(())
 }
 
@@ -3357,6 +3423,41 @@ pub async fn get_chat_media(
         }
     };
     Ok(list)
+}
+
+/// Loads the first active contact of a chat in a single SQL query.
+///
+/// Mirrors `get_chat_contacts(context, chat_id)` followed by `Contact::get_by_id(...)`
+/// on its first entry, without performing two separate round-trips.
+pub async fn load_first_chat_contact(
+    context: &Context,
+    chat_id: ChatId,
+) -> Result<Option<Contact>> {
+    let contact = context
+        .sql
+        .query_row_optional(
+            "SELECT c.name, c.addr, c.origin, c.blocked, c.last_seen,
+                    c.authname, c.param, c.status, c.is_bot, c.fingerprint,
+                    cc.contact_id
+               FROM chats_contacts cc
+               INNER JOIN contacts c
+                       ON c.id=cc.contact_id
+              WHERE cc.chat_id=? AND cc.add_timestamp >= cc.remove_timestamp
+              ORDER BY c.id=1, c.last_seen DESC, c.id DESC
+              LIMIT 1;",
+            (chat_id,),
+            |row| {
+                let contact_id: ContactId = row.get(10)?;
+                Contact::from_row(contact_id, row)
+            },
+        )
+        .await?;
+    if let Some(mut contact) = contact {
+        contact.finalize_loaded(context).await?;
+        Ok(Some(contact))
+    } else {
+        Ok(None)
+    }
 }
 
 /// Returns a vector of contact IDs for given chat ID.

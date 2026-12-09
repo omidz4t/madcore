@@ -2739,6 +2739,136 @@ CREATE TABLE smtp_failure (
         .await?;
     }
 
+    inc_and_check(&mut migration_version, 172)?;
+    if dbversion < migration_version {
+        // Materialized per-chat latest visible message `(chat_id, msg_id, timestamp)` kept in
+        // sync by SQLite triggers so `Chatlist::try_load()` and `get_last_message_for_chat()`
+        // avoid per-chat correlated subqueries and `msgs` table lookups.
+        sql.execute_migration(
+            "CREATE TABLE IF NOT EXISTS chat_last_msg (
+                 chat_id INTEGER PRIMARY KEY,
+                 msg_id INTEGER,
+                 timestamp INTEGER
+             ) STRICT;
+             CREATE UNIQUE INDEX IF NOT EXISTS chat_last_msg_msg_id
+                 ON chat_last_msg (msg_id);
+
+             INSERT OR REPLACE INTO chat_last_msg (chat_id, msg_id, timestamp)
+             SELECT c.id, m.id, m.timestamp
+             FROM chats c
+             INNER JOIN msgs m
+                 ON m.id = (
+                     SELECT id FROM msgs WHERE id IN (
+                         (SELECT id FROM msgs
+                          WHERE state = 19 AND hidden = 1 AND chat_id = c.id
+                          ORDER BY timestamp DESC, id DESC LIMIT 1),
+                         (SELECT id FROM msgs
+                          WHERE chat_id = c.id AND hidden = 0 AND state IN (10, 13, 16, 20, 24, 26)
+                          ORDER BY timestamp DESC, id DESC LIMIT 1)
+                     ) ORDER BY timestamp DESC, id DESC LIMIT 1
+                 )
+             WHERE c.id > 9;
+
+             CREATE TRIGGER IF NOT EXISTS chat_last_msg_after_insert
+             AFTER INSERT ON msgs
+             BEGIN
+                 UPDATE chat_last_msg
+                 SET (msg_id, timestamp) = (
+                     SELECT id, timestamp FROM msgs
+                     WHERE id IN (
+                         (SELECT id FROM msgs
+                          WHERE chat_id = chat_last_msg.chat_id AND hidden = 0 AND state IN (10, 13, 16, 20, 24, 26)
+                          ORDER BY timestamp DESC, id DESC LIMIT 1),
+                         (SELECT id FROM msgs
+                          WHERE state = 19 AND hidden = 1 AND chat_id = chat_last_msg.chat_id
+                          ORDER BY timestamp DESC, id DESC LIMIT 1)
+                     )
+                     ORDER BY timestamp DESC, id DESC LIMIT 1
+                 )
+                 WHERE msg_id = NEW.id;
+                 DELETE FROM chat_last_msg WHERE msg_id IS NULL;
+
+                 INSERT INTO chat_last_msg (chat_id, msg_id, timestamp)
+                 SELECT NEW.chat_id, NEW.id, NEW.timestamp
+                 WHERE NEW.chat_id > 9
+                   AND ((NEW.hidden = 0 AND NEW.state IN (10, 13, 16, 20, 24, 26))
+                        OR (NEW.hidden = 1 AND NEW.state = 19))
+                 ON CONFLICT (chat_id) DO UPDATE SET
+                     msg_id = excluded.msg_id,
+                     timestamp = excluded.timestamp
+                 WHERE excluded.timestamp > chat_last_msg.timestamp
+                    OR (excluded.timestamp = chat_last_msg.timestamp AND excluded.msg_id > chat_last_msg.msg_id);
+             END;
+
+             CREATE TRIGGER IF NOT EXISTS chat_last_msg_after_update
+             AFTER UPDATE OF id, chat_id, hidden, state, timestamp ON msgs
+             WHEN OLD.id != NEW.id
+               OR OLD.chat_id != NEW.chat_id
+               OR OLD.timestamp != NEW.timestamp
+               OR ((OLD.hidden = 0 AND OLD.state IN (10, 13, 16, 20, 24, 26)) OR (OLD.hidden = 1 AND OLD.state = 19))
+                  != ((NEW.hidden = 0 AND NEW.state IN (10, 13, 16, 20, 24, 26)) OR (NEW.hidden = 1 AND NEW.state = 19))
+             BEGIN
+                 UPDATE chat_last_msg
+                 SET (msg_id, timestamp) = (
+                     SELECT id, timestamp FROM msgs
+                     WHERE id IN (
+                         (SELECT id FROM msgs
+                          WHERE chat_id = chat_last_msg.chat_id AND hidden = 0 AND state IN (10, 13, 16, 20, 24, 26)
+                          ORDER BY timestamp DESC, id DESC LIMIT 1),
+                         (SELECT id FROM msgs
+                          WHERE state = 19 AND hidden = 1 AND chat_id = chat_last_msg.chat_id
+                          ORDER BY timestamp DESC, id DESC LIMIT 1)
+                     )
+                     ORDER BY timestamp DESC, id DESC LIMIT 1
+                 )
+                 WHERE chat_id = OLD.chat_id AND msg_id = OLD.id;
+                 DELETE FROM chat_last_msg WHERE chat_id = OLD.chat_id AND msg_id IS NULL;
+
+                 INSERT INTO chat_last_msg (chat_id, msg_id, timestamp)
+                 SELECT NEW.chat_id, NEW.id, NEW.timestamp
+                 WHERE NEW.chat_id > 9
+                   AND ((NEW.hidden = 0 AND NEW.state IN (10, 13, 16, 20, 24, 26))
+                        OR (NEW.hidden = 1 AND NEW.state = 19))
+                 ON CONFLICT (chat_id) DO UPDATE SET
+                     msg_id = excluded.msg_id,
+                     timestamp = excluded.timestamp
+                 WHERE excluded.timestamp > chat_last_msg.timestamp
+                    OR (excluded.timestamp = chat_last_msg.timestamp AND excluded.msg_id > chat_last_msg.msg_id);
+             END;
+
+             CREATE TRIGGER IF NOT EXISTS chat_last_msg_after_delete
+             AFTER DELETE ON msgs
+             WHEN OLD.chat_id > 9
+               AND ((OLD.hidden = 0 AND OLD.state IN (10, 13, 16, 20, 24, 26))
+                    OR (OLD.hidden = 1 AND OLD.state = 19))
+             BEGIN
+                 UPDATE chat_last_msg
+                 SET (msg_id, timestamp) = (
+                     SELECT id, timestamp FROM msgs
+                     WHERE id IN (
+                         (SELECT id FROM msgs
+                          WHERE chat_id = chat_last_msg.chat_id AND hidden = 0 AND state IN (10, 13, 16, 20, 24, 26)
+                          ORDER BY timestamp DESC, id DESC LIMIT 1),
+                         (SELECT id FROM msgs
+                          WHERE state = 19 AND hidden = 1 AND chat_id = chat_last_msg.chat_id
+                          ORDER BY timestamp DESC, id DESC LIMIT 1)
+                     )
+                     ORDER BY timestamp DESC, id DESC LIMIT 1
+                 )
+                 WHERE chat_id = OLD.chat_id AND msg_id = OLD.id;
+                 DELETE FROM chat_last_msg WHERE chat_id = OLD.chat_id AND msg_id IS NULL;
+             END;
+
+             CREATE TRIGGER IF NOT EXISTS chat_last_msg_after_chat_delete
+             AFTER DELETE ON chats
+             BEGIN
+                 DELETE FROM chat_last_msg WHERE chat_id = OLD.id;
+             END;",
+            migration_version,
+        )
+        .await?;
+    }
+
     let new_version = sql
         .get_raw_config_int(VERSION_CFG)
         .await?

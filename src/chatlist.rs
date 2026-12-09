@@ -3,7 +3,9 @@
 use anyhow::{Context as _, Result, ensure};
 use std::sync::LazyLock;
 
-use crate::chat::{Chat, ChatId, ChatVisibility, update_special_chat_names};
+use crate::chat::{
+    Chat, ChatId, ChatVisibility, special_chat_names_need_update_conn, update_special_chat_names,
+};
 use crate::constants::{
     Blocked, Chattype, DC_GCL_ADD_ALLDONE_HINT, DC_GCL_ARCHIVED_ONLY, DC_GCL_FOR_FORWARDING,
     DC_GCL_NO_SPECIALS,
@@ -46,6 +48,177 @@ pub static IS_UNREAD_FILTER: LazyLock<regex::Regex> =
 pub struct Chatlist {
     /// Stores pairs of `chat_id, message_id`
     ids: Vec<(ChatId, Option<MsgId>)>,
+}
+
+#[derive(Clone, Copy)]
+struct ChatlistRow {
+    chat_id: ChatId,
+    msg_id: Option<MsgId>,
+    priority: u8,
+    sort_ts: i64,
+}
+
+fn lookup_single_chat_by_contact_conn(
+    conn: &rusqlite::Connection,
+    contact_id: ContactId,
+) -> Result<ChatId> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT c.id
+           FROM chats c
+          INNER JOIN chats_contacts j ON c.id=j.chat_id
+          WHERE c.type=100  -- 100 = Chattype::Single
+            AND c.id>9      -- 9 = ChatId::LAST_SPECIAL
+            AND j.contact_id=?
+          LIMIT 1;",
+    )?;
+    match stmt.query_row((contact_id,), |row| row.get(0)) {
+        Ok(chat_id) => Ok(chat_id),
+        Err(rusqlite::Error::QueryReturnedNoRows) => Ok(ChatId::default()),
+        Err(err) => Err(err.into()),
+    }
+}
+
+fn has_archived_chats_conn(conn: &rusqlite::Connection) -> Result<bool> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT 1 FROM chats WHERE blocked!=? AND archived=? LIMIT 1;",
+    )?;
+    match stmt.query_row((Blocked::Yes, ChatVisibility::Archived), |_| Ok(true)) {
+        Ok(exists) => Ok(exists),
+        Err(rusqlite::Error::QueryReturnedNoRows) => Ok(false),
+        Err(err) => Err(err.into()),
+    }
+}
+
+fn sort_and_collect(
+    rows: &mut [ChatlistRow],
+    prefix_archived_link: bool,
+    add_alldone_hint: bool,
+) -> Vec<(ChatId, Option<MsgId>)> {
+    rows.sort_unstable_by(|a, b| {
+        b.priority
+            .cmp(&a.priority)
+            .then_with(|| b.sort_ts.cmp(&a.sort_ts))
+            .then_with(|| b.msg_id.cmp(&a.msg_id))
+            .then_with(|| a.chat_id.cmp(&b.chat_id))
+    });
+    let extra = usize::from(prefix_archived_link).saturating_add(usize::from(
+        prefix_archived_link && rows.is_empty() && add_alldone_hint,
+    ));
+    let mut ids = Vec::with_capacity(rows.len().saturating_add(extra));
+    if prefix_archived_link {
+        ids.push((ChatId::ARCHIVED_LINK, None));
+        if rows.is_empty() && add_alldone_hint {
+            ids.push((ChatId::ALLDONE_HINT, None));
+        }
+    }
+    ids.extend(rows.iter().map(|r| (r.chat_id, r.msg_id)));
+    ids
+}
+
+async fn run_chatlist_search(
+    context: &Context,
+    flag_for_forwarding: bool,
+    only_unread: bool,
+    str_like_cmd: Option<String>,
+    check_names: Option<(String, String)>,
+) -> Result<Option<Vec<(ChatId, Option<MsgId>)>>> {
+    context
+        .sql
+        .call(true, move |conn| {
+            if let Some((dev_name, sav_name)) = check_names
+                && special_chat_names_need_update_conn(conn, &dev_name, &sav_name)?
+            {
+                return Ok(None);
+            }
+            let skip_id = if flag_for_forwarding {
+                lookup_single_chat_by_contact_conn(conn, ContactId::DEVICE)?
+            } else {
+                ChatId::new(0)
+            };
+            let mut rows = Vec::new();
+            let mut collect_rows = |mut iter: rusqlite::Rows<'_>| -> Result<()> {
+                while let Some(row) = iter.next()? {
+                    let chat_id: ChatId = row.get(0)?;
+                    let created_ts: i64 = row.get(1)?;
+                    let msg_id: Option<MsgId> = row.get(2)?;
+                    let msg_ts: Option<i64> = row.get(3)?;
+                    rows.push(ChatlistRow {
+                        chat_id,
+                        msg_id,
+                        priority: 0,
+                        sort_ts: msg_ts.filter(|&ts| ts != 0).unwrap_or(created_ts),
+                    });
+                }
+                Ok(())
+            };
+
+            match (only_unread, str_like_cmd) {
+                (true, None) => {
+                    // Loose index scan over `msgs_index7(state, hidden, chat_id, timestamp)`:
+                    // jumps directly from one unread `chat_id` to the next in O(U log M)
+                    // instead of probing every chat in `chats`.
+                    let mut stmt = conn.prepare_cached(
+                        "WITH RECURSIVE unread_chats(cid) AS (
+                             SELECT MIN(chat_id) FROM msgs
+                             WHERE state = ?1 AND hidden = 0 AND chat_id > 9
+                             UNION ALL
+                             SELECT (
+                                 SELECT MIN(chat_id) FROM msgs
+                                 WHERE state = ?1 AND hidden = 0 AND chat_id > unread_chats.cid
+                             )
+                             FROM unread_chats
+                             WHERE unread_chats.cid IS NOT NULL
+                         )
+                         SELECT c.id, c.created_timestamp, clm.msg_id, clm.timestamp
+                         FROM unread_chats u
+                         INNER JOIN chats c ON c.id = u.cid
+                         LEFT JOIN chat_last_msg clm ON clm.chat_id = c.id
+                         WHERE u.cid IS NOT NULL
+                           AND c.id != ?2
+                           AND c.blocked != 1",
+                    )?;
+                    collect_rows(stmt.query((MessageState::InFresh, skip_id))?)?;
+                }
+                (false, Some(like_cmd)) => {
+                    let mut stmt = conn.prepare_cached(
+                        "SELECT c.id, c.created_timestamp, clm.msg_id, clm.timestamp
+                         FROM chats c
+                         LEFT JOIN chat_last_msg clm ON clm.chat_id = c.id
+                         WHERE c.id > 9 AND c.id != ?
+                           AND c.blocked != 1
+                           AND IFNULL(c.name_normalized, c.name) LIKE ?",
+                    )?;
+                    collect_rows(stmt.query((skip_id, like_cmd))?)?;
+                }
+                (true, Some(like_cmd)) => {
+                    let mut stmt = conn.prepare_cached(
+                        "WITH RECURSIVE unread_chats(cid) AS (
+                             SELECT MIN(chat_id) FROM msgs
+                             WHERE state = ?1 AND hidden = 0 AND chat_id > 9
+                             UNION ALL
+                             SELECT (
+                                 SELECT MIN(chat_id) FROM msgs
+                                 WHERE state = ?1 AND hidden = 0 AND chat_id > unread_chats.cid
+                             )
+                             FROM unread_chats
+                             WHERE unread_chats.cid IS NOT NULL
+                         )
+                         SELECT c.id, c.created_timestamp, clm.msg_id, clm.timestamp
+                         FROM unread_chats u
+                         INNER JOIN chats c ON c.id = u.cid
+                         LEFT JOIN chat_last_msg clm ON clm.chat_id = c.id
+                         WHERE u.cid IS NOT NULL
+                           AND c.id != ?2
+                           AND c.blocked != 1
+                           AND IFNULL(c.name_normalized, c.name) LIKE ?3",
+                    )?;
+                    collect_rows(stmt.query((MessageState::InFresh, skip_id, like_cmd))?)?;
+                }
+                (false, None) => {}
+            }
+            Ok(Some(sort_and_collect(&mut rows, false, false)))
+        })
+        .await
 }
 
 impl Chatlist {
@@ -101,58 +274,44 @@ impl Chatlist {
         let flag_no_specials = 0 != listflags & DC_GCL_NO_SPECIALS;
         let flag_add_alldone_hint = 0 != listflags & DC_GCL_ADD_ALLDONE_HINT;
 
-        let process_row = |row: &rusqlite::Row| {
-            let chat_id: ChatId = row.get(0)?;
-            let msg_id: Option<MsgId> = row.get(1)?;
-            Ok((chat_id, msg_id))
-        };
-
-        let skip_id = if flag_for_forwarding {
-            ChatId::lookup_by_contact(context, ContactId::DEVICE)
-                .await?
-                .unwrap_or_default()
-        } else {
-            ChatId::new(0)
-        };
-
-        macro_rules! last_visible_msg_id_in {
-            ($chat_id:expr) => {
-                concat!(
-                    "
-(SELECT id FROM msgs WHERE id IN (
-    (SELECT id FROM msgs
-      WHERE state=19 AND hidden=1 AND chat_id=",
-                    $chat_id,
-                    "
-      ORDER BY timestamp DESC, id DESC LIMIT 1),
-    (SELECT id FROM msgs
-      WHERE chat_id=",
-                    $chat_id,
-                    " AND hidden=0 AND state IN (10,13,16,20,24,26)
-      ORDER BY timestamp DESC, id DESC LIMIT 1)
-) ORDER BY timestamp DESC, id DESC LIMIT 1)"
-                )
-            };
-        }
         // The list starts with the newest chats.
         //
         // The query shows messages from blocked contacts in
         // groups. Otherwise it would be hard to follow conversations.
         let ids = if let Some(query_contact_id) = query_contact_id {
             // show chats shared with a given contact
-            context.sql.query_map_vec(concat!(
-                "SELECT c.id, m.id
-                 FROM chats c
-                 LEFT JOIN msgs m
-                        ON c.id=m.chat_id
-                       AND m.id=", last_visible_msg_id_in!("c.id"), "
-                 WHERE c.id>9
-                   AND c.blocked!=1
-                   AND c.id IN(SELECT chat_id FROM chats_contacts WHERE contact_id=? AND add_timestamp >= remove_timestamp)
-                 ORDER BY c.archived=? DESC, IFNULL(NULLIF(m.timestamp,0),c.created_timestamp) DESC, m.id DESC"),
-                (query_contact_id, ChatVisibility::Pinned),
-                process_row,
-            ).await?
+            context
+                .sql
+                .call(true, move |conn| {
+                    let mut stmt = conn.prepare_cached(
+                        "SELECT c.id, c.archived, c.created_timestamp, clm.msg_id, clm.timestamp
+                         FROM chats c
+                         LEFT JOIN chat_last_msg clm ON clm.chat_id = c.id
+                         WHERE c.id > 9
+                           AND c.blocked != 1
+                           AND c.id IN (
+                               SELECT chat_id FROM chats_contacts
+                               WHERE contact_id = ? AND add_timestamp >= remove_timestamp
+                           )",
+                    )?;
+                    let mut rows = Vec::new();
+                    let mut iter = stmt.query((query_contact_id,))?;
+                    while let Some(row) = iter.next()? {
+                        let chat_id: ChatId = row.get(0)?;
+                        let archived: ChatVisibility = row.get(1)?;
+                        let created_ts: i64 = row.get(2)?;
+                        let msg_id: Option<MsgId> = row.get(3)?;
+                        let msg_ts: Option<i64> = row.get(4)?;
+                        rows.push(ChatlistRow {
+                            chat_id,
+                            msg_id,
+                            priority: u8::from(archived == ChatVisibility::Pinned),
+                            sort_ts: msg_ts.filter(|&ts| ts != 0).unwrap_or(created_ts),
+                        });
+                    }
+                    Ok(sort_and_collect(&mut rows, false, false))
+                })
+                .await?
         } else if flag_archived_only {
             // show archived chats
             // (this includes the archived device-chat; we could skip it,
@@ -160,125 +319,171 @@ impl Chatlist {
             // and adapting the number requires larger refactorings and seems not to be worth the effort)
             context
                 .sql
-                .query_map_vec(
-                    concat!(
-                        "
-                 SELECT c.id, m.id
-                 FROM chats c
-                 LEFT JOIN msgs m
-                        ON c.id=m.chat_id
-                       AND m.id=",
-                        last_visible_msg_id_in!("c.id"),
-                        "
-                 WHERE c.id>9
-                   AND c.blocked!=1
-                   AND c.archived=1
-                 ORDER BY IFNULL(NULLIF(m.timestamp,0),c.created_timestamp) DESC, m.id DESC"
-                    ),
-                    (),
-                    process_row,
-                )
+                .call(true, move |conn| {
+                    let mut stmt = conn.prepare_cached(
+                        "SELECT c.id, c.created_timestamp, clm.msg_id, clm.timestamp
+                         FROM chats c
+                         LEFT JOIN chat_last_msg clm ON clm.chat_id = c.id
+                         WHERE c.id > 9
+                           AND c.blocked != 1
+                           AND c.archived = 1",
+                    )?;
+                    let mut rows = Vec::new();
+                    let mut iter = stmt.query(())?;
+                    while let Some(row) = iter.next()? {
+                        let chat_id: ChatId = row.get(0)?;
+                        let created_ts: i64 = row.get(1)?;
+                        let msg_id: Option<MsgId> = row.get(2)?;
+                        let msg_ts: Option<i64> = row.get(3)?;
+                        rows.push(ChatlistRow {
+                            chat_id,
+                            msg_id,
+                            priority: 0,
+                            sort_ts: msg_ts.filter(|&ts| ts != 0).unwrap_or(created_ts),
+                        });
+                    }
+                    Ok(sort_and_collect(&mut rows, false, false))
+                })
                 .await?
         } else if let Some(query) = query {
-            let mut query = query.trim().to_string();
-            ensure!(!query.is_empty(), "query mustn't be empty");
-            let only_unread = IS_UNREAD_FILTER.find(&query).is_some();
-            query = IS_UNREAD_FILTER.replace(&query, "").trim().to_string();
+            let trimmed = query.trim();
+            ensure!(!trimmed.is_empty(), "query mustn't be empty");
+            let only_unread =
+                trimmed.contains("is:unread") && IS_UNREAD_FILTER.is_match(trimmed);
+            let query_text = if only_unread {
+                IS_UNREAD_FILTER.replace(trimmed, "").trim().to_string()
+            } else {
+                trimmed.to_string()
+            };
 
-            // allow searching over special names that may change at any time
-            // when the ui calls set_stock_translation()
-            if let Err(err) = update_special_chat_names(context).await {
-                warn!(context, "Cannot update special chat names: {err:#}.")
+            let str_like_cmd = (!query_text.is_empty())
+                .then(|| format!("%{}%", query_text.to_lowercase()));
+            let check_names = (!query_text.is_empty())
+                .then(|| (stock_str::device_messages(context), stock_str::saved_messages(context)));
+
+            if let Some(ids) = run_chatlist_search(
+                context,
+                flag_for_forwarding,
+                only_unread,
+                str_like_cmd.clone(),
+                check_names,
+            )
+            .await?
+            {
+                ids
+            } else {
+                // Special chat names changed (e.g. via set_stock_translation); persist and re-run.
+                if let Err(err) = update_special_chat_names(context).await {
+                    warn!(context, "Cannot update special chat names: {err:#}.")
+                }
+                run_chatlist_search(context, flag_for_forwarding, only_unread, str_like_cmd, None)
+                    .await?
+                    .unwrap_or_default()
             }
-
-            let str_like_cmd = format!("%{}%", query.to_lowercase());
+        } else if flag_for_forwarding {
             context
                 .sql
-                .query_map_vec(concat!(
-                    "SELECT c.id, m.id
-                 FROM chats c
-                 LEFT JOIN msgs m
-                        ON c.id=m.chat_id
-                       AND m.id=", last_visible_msg_id_in!("c.id"), "
-                 WHERE c.id>9 AND c.id!=?
-                   AND c.blocked!=1
-                   AND IFNULL(c.name_normalized,c.name) LIKE ?
-                   AND (NOT ? OR EXISTS (SELECT 1 FROM msgs m WHERE m.chat_id = c.id AND m.state == ? AND hidden=0))
-                 ORDER BY IFNULL(NULLIF(m.timestamp,0),c.created_timestamp) DESC, m.id DESC"),
-                    (skip_id, str_like_cmd, only_unread, MessageState::InFresh),
-                    process_row,
-                )
-                .await?
-        } else {
-            let mut ids = if flag_for_forwarding {
-                let sort_id_up = ChatId::lookup_by_contact(context, ContactId::SELF)
-                    .await?
-                    .unwrap_or_default();
-                let process_row = |row: &rusqlite::Row| {
-                    let chat_id: ChatId = row.get(0)?;
-                    let typ: Chattype = row.get(1)?;
-                    let param: Params = row.get::<_, String>(2)?.parse().unwrap_or_default();
-                    let msg_id: Option<MsgId> = row.get(3)?;
-                    Ok((chat_id, typ, param, msg_id))
-                };
-                let process_rows = |rows: rusqlite::AndThenRows<_>| {
-                    rows.filter_map(|row: std::result::Result<(_, _, Params, _), _>| match row {
-                        Ok((chat_id, typ, param, msg_id)) => {
-                            if typ == Chattype::InBroadcast
-                                || (typ == Chattype::Mailinglist
-                                    && param.get(Param::ListPost).is_none_or_empty())
-                            {
-                                None
-                            } else {
-                                Some(Ok((chat_id, msg_id)))
+                .call(true, move |conn| {
+                    let skip_id = lookup_single_chat_by_contact_conn(conn, ContactId::DEVICE)?;
+                    let sort_id_up = lookup_single_chat_by_contact_conn(conn, ContactId::SELF)?;
+                    let has_archived = !flag_no_specials && has_archived_chats_conn(conn)?;
+
+                    let mut stmt = conn.prepare_cached(
+                        "SELECT c.id, c.type, c.param, c.archived, c.created_timestamp, clm.msg_id, clm.timestamp
+                         FROM chats c
+                         LEFT JOIN chat_last_msg clm ON clm.chat_id = c.id
+                         WHERE c.id > 9 AND c.id != ?
+                           AND c.blocked = 0
+                           AND c.archived != ?
+                           AND c.type != ?
+                           AND (c.type != ? OR EXISTS (
+                               SELECT 1 FROM chats_contacts cc
+                               WHERE cc.chat_id = c.id
+                                 AND cc.contact_id = ?
+                                 AND cc.add_timestamp >= cc.remove_timestamp
+                           ))",
+                    )?;
+                    let mut rows = Vec::new();
+                    let mut iter = stmt.query((
+                        skip_id,
+                        ChatVisibility::Archived,
+                        Chattype::InBroadcast,
+                        Chattype::Group,
+                        ContactId::SELF,
+                    ))?;
+                    while let Some(row) = iter.next()? {
+                        let chat_id: ChatId = row.get(0)?;
+                        let typ: Chattype = row.get(1)?;
+                        if typ == Chattype::Mailinglist {
+                            let has_list_post = match row.get_ref(2)? {
+                                rusqlite::types::ValueRef::Text(buf) if !buf.is_empty() => {
+                                    std::str::from_utf8(buf)
+                                        .ok()
+                                        .and_then(|s| s.parse::<Params>().ok())
+                                        .is_some_and(|p| !p.get(Param::ListPost).is_none_or_empty())
+                                }
+                                _ => false,
+                            };
+                            if !has_list_post {
+                                continue;
                             }
                         }
-                        Err(e) => Some(Err(e)),
-                    })
-                    .collect::<std::result::Result<Vec<_>, _>>()
-                };
-                context.sql.query_map(concat!(
-                    "SELECT c.id, c.type, c.param, m.id
-                     FROM chats c
-                     LEFT JOIN msgs m
-                            ON c.id=m.chat_id
-                           AND m.id=", last_visible_msg_id_in!("c.id"), "
-                     WHERE c.id>9 AND c.id!=?
-                       AND c.blocked=0
-                       AND NOT c.archived=?
-                       AND (c.type!=? OR c.id IN(SELECT chat_id FROM chats_contacts WHERE contact_id=? AND add_timestamp >= remove_timestamp))
-                     ORDER BY c.id=? DESC, c.archived=? DESC, IFNULL(NULLIF(m.timestamp,0),c.created_timestamp) DESC, m.id DESC"),
-                    (
-                        skip_id, ChatVisibility::Archived,
-                        Chattype::Group, ContactId::SELF,
-                        sort_id_up, ChatVisibility::Pinned,
-                    ),
-                    process_row,
-                    process_rows,
-                ).await?
-            } else {
-                //  show normal chatlist
-                context.sql.query_map_vec(concat!(
-                    "SELECT c.id, m.id
-                     FROM chats c
-                     LEFT JOIN msgs m
-                            ON c.id=m.chat_id
-                           AND m.id=", last_visible_msg_id_in!("c.id"), "
-                     WHERE c.id>9 AND c.id!=?
-                       AND (c.blocked=0 OR c.blocked=2)
-                       AND NOT c.archived=?
-                     ORDER BY c.id=0 DESC, c.archived=? DESC, IFNULL(NULLIF(m.timestamp,0),c.created_timestamp) DESC, m.id DESC"),
-                    (skip_id, ChatVisibility::Archived, ChatVisibility::Pinned),
-                    process_row,
-                ).await?
-            };
-            if !flag_no_specials && get_archived_cnt(context).await? > 0 {
-                if ids.is_empty() && flag_add_alldone_hint {
-                    ids.push((ChatId::ALLDONE_HINT, None));
-                }
-                ids.insert(0, (ChatId::ARCHIVED_LINK, None));
-            }
-            ids
+                        let archived: ChatVisibility = row.get(3)?;
+                        let created_ts: i64 = row.get(4)?;
+                        let msg_id: Option<MsgId> = row.get(5)?;
+                        let msg_ts: Option<i64> = row.get(6)?;
+                        let priority = (u8::from(chat_id == sort_id_up) << 1)
+                            | u8::from(archived == ChatVisibility::Pinned);
+                        rows.push(ChatlistRow {
+                            chat_id,
+                            msg_id,
+                            priority,
+                            sort_ts: msg_ts.filter(|&ts| ts != 0).unwrap_or(created_ts),
+                        });
+                    }
+                    Ok(sort_and_collect(
+                        &mut rows,
+                        has_archived,
+                        flag_add_alldone_hint,
+                    ))
+                })
+                .await?
+        } else {
+            // show normal chatlist
+            context
+                .sql
+                .call(true, move |conn| {
+                    let has_archived = !flag_no_specials && has_archived_chats_conn(conn)?;
+                    let mut stmt = conn.prepare_cached(
+                        "SELECT c.id, c.archived, c.created_timestamp, clm.msg_id, clm.timestamp
+                         FROM chats c
+                         LEFT JOIN chat_last_msg clm ON clm.chat_id = c.id
+                         WHERE c.id > 9
+                           AND (c.blocked = 0 OR c.blocked = 2)
+                           AND c.archived != ?",
+                    )?;
+                    let mut rows = Vec::new();
+                    let mut iter = stmt.query((ChatVisibility::Archived,))?;
+                    while let Some(row) = iter.next()? {
+                        let chat_id: ChatId = row.get(0)?;
+                        let archived: ChatVisibility = row.get(1)?;
+                        let created_ts: i64 = row.get(2)?;
+                        let msg_id: Option<MsgId> = row.get(3)?;
+                        let msg_ts: Option<i64> = row.get(4)?;
+                        rows.push(ChatlistRow {
+                            chat_id,
+                            msg_id,
+                            priority: u8::from(archived == ChatVisibility::Pinned),
+                            sort_ts: msg_ts.filter(|&ts| ts != 0).unwrap_or(created_ts),
+                        });
+                    }
+                    Ok(sort_and_collect(
+                        &mut rows,
+                        has_archived,
+                        flag_add_alldone_hint,
+                    ))
+                })
+                .await?
         };
 
         Ok(Chatlist { ids })
@@ -341,46 +546,86 @@ impl Chatlist {
         lastmsg_id: Option<MsgId>,
         chat: Option<&Chat>,
     ) -> Result<Summary> {
-        let chat_loaded: Chat;
-        let chat = if let Some(chat) = chat {
-            chat
+        if chat_id.is_archived_link() {
+            return Ok(Default::default());
+        }
+        if chat.is_some() && lastmsg_id.is_none() {
+            return Ok(Summary {
+                text: stock_str::no_messages(context),
+                ..Default::default()
+            });
+        }
+
+        let (chat_loaded, lastmsg, mut lastcontact) = if let Some(chat) = chat {
+            let chat_typ = chat.typ;
+            let is_self_talk = chat.is_self_talk();
+            let chat_visibility = chat.visibility;
+            let chat_blocked = chat.blocked;
+            let (lastmsg, lastcontact) = context
+                .sql
+                .call(true, move |conn| {
+                    let lastmsg = if let Some(lastmsg_id) = lastmsg_id {
+                        Message::load_from_conn_for_summary(
+                            context,
+                            conn,
+                            lastmsg_id,
+                            chat_visibility,
+                            chat_blocked,
+                        )
+                        .context("Loading message failed")?
+                    } else {
+                        None
+                    };
+                    let lastcontact = load_summary_contact_conn(
+                        conn,
+                        lastmsg.as_ref(),
+                        chat_typ,
+                        is_self_talk,
+                    )?;
+                    Ok((lastmsg, lastcontact))
+                })
+                .await?;
+            (None, lastmsg, lastcontact)
         } else {
-            let chat = Chat::load_from_db(context, chat_id).await?;
-            chat_loaded = chat;
-            &chat_loaded
+            let (loaded_chat, lastmsg, lastcontact) = context
+                .sql
+                .call(true, move |conn| {
+                    let loaded_chat = Chat::load_from_conn_raw(conn, chat_id)?;
+                    let lastmsg = if let Some(lastmsg_id) = lastmsg_id {
+                        Message::load_from_conn_for_summary(
+                            context,
+                            conn,
+                            lastmsg_id,
+                            loaded_chat.visibility,
+                            loaded_chat.blocked,
+                        )
+                        .context("Loading message failed")?
+                    } else {
+                        None
+                    };
+                    let lastcontact = load_summary_contact_conn(
+                        conn,
+                        lastmsg.as_ref(),
+                        loaded_chat.typ,
+                        loaded_chat.is_self_talk(),
+                    )?;
+                    Ok((loaded_chat, lastmsg, lastcontact))
+                })
+                .await?;
+            (Some(loaded_chat), lastmsg, lastcontact)
         };
 
-        let lastmsg = if let Some(lastmsg_id) = lastmsg_id {
-            // Message may be deleted by the time we try to load it,
-            // so use `load_from_db_optional` instead of `load_from_db`.
-            Message::load_from_db_optional(context, lastmsg_id)
-                .await
-                .context("Loading message failed")?
-        } else {
-            None
-        };
+        let chat = chat
+            .or(chat_loaded.as_ref())
+            .context("Chat must be loaded")?;
 
-        let lastcontact = if let Some(lastmsg) = &lastmsg {
-            if lastmsg.from_id == ContactId::SELF {
-                None
-            } else if chat.typ == Chattype::Group
-                || chat.typ == Chattype::Mailinglist
-                || chat.is_self_talk()
-            {
-                let lastcontact = Contact::get_by_id(context, lastmsg.from_id)
-                    .await
-                    .context("loading contact failed")?;
-                Some(lastcontact)
-            } else {
-                None
-            }
-        } else {
-            None
-        };
+        if let Some(contact) = &mut lastcontact
+            && (contact.id == ContactId::SELF || contact.id == ContactId::DEVICE)
+        {
+            contact.finalize_loaded(context).await?;
+        }
 
-        if chat.id.is_archived_link() {
-            Ok(Default::default())
-        } else if let Some(lastmsg) = lastmsg.filter(|msg| msg.from_id != ContactId::UNDEFINED) {
+        if let Some(lastmsg) = lastmsg.filter(|msg| msg.from_id != ContactId::UNDEFINED) {
             Summary::new_with_reaction_details(context, &lastmsg, chat, lastcontact.as_ref()).await
         } else {
             Ok(Summary {
@@ -398,6 +643,34 @@ impl Chatlist {
     /// An iterator visiting all chatlist items.
     pub fn iter(&self) -> impl Iterator<Item = &(ChatId, Option<MsgId>)> {
         self.ids.iter()
+    }
+}
+
+fn load_summary_contact_conn(
+    conn: &rusqlite::Connection,
+    lastmsg: Option<&Message>,
+    chat_typ: Chattype,
+    is_self_talk: bool,
+) -> Result<Option<Contact>> {
+    let Some(lastmsg) = lastmsg else {
+        return Ok(None);
+    };
+    if lastmsg.from_id == ContactId::SELF
+        || lastmsg.from_id == ContactId::UNDEFINED
+        || lastmsg.state == MessageState::OutDraft
+        || lastmsg.is_info()
+        || lastmsg.param.exists(Param::OverrideSenderDisplayname)
+    {
+        return Ok(None);
+    }
+    if chat_typ == Chattype::Group || chat_typ == Chattype::Mailinglist || is_self_talk {
+        let from_id = lastmsg.from_id;
+        let contact = Contact::load_from_conn_raw(conn, from_id)?
+            .with_context(|| format!("contact {from_id} not found"))
+            .context("loading contact failed")?;
+        Ok(Some(contact))
+    } else {
+        Ok(None)
     }
 }
 
@@ -419,6 +692,15 @@ pub async fn get_last_message_for_chat(
     context: &Context,
     chat_id: ChatId,
 ) -> Result<Option<MsgId>> {
+    if !chat_id.is_special() {
+        return context
+            .sql
+            .query_get_value(
+                "SELECT msg_id FROM chat_last_msg WHERE chat_id=?",
+                (chat_id,),
+            )
+            .await;
+    }
     context
         .sql
         .query_get_value(
@@ -841,5 +1123,244 @@ mod tests {
         assert!(chats.get_summary(&t, 1, None).await.is_ok());
         assert!(chats.get_summary(&t, 2, None).await.is_err());
         assert_eq!(chats.get_index_for_id(chat_id1).unwrap(), 2);
+    }
+
+    async fn ground_truth_last_visible_msg(
+        context: &Context,
+        chat_id: ChatId,
+    ) -> Result<Option<MsgId>> {
+        context
+            .sql
+            .query_get_value(
+                "SELECT id FROM msgs
+                 WHERE (state=19 AND hidden=1 AND chat_id=?1)
+                    OR (chat_id=?1 AND hidden=0 AND state IN (10,13,16,20,24,26))
+                 ORDER BY timestamp DESC, id DESC LIMIT 1",
+                (chat_id,),
+            )
+            .await
+    }
+
+    async fn assert_chat_last_msg_matches_ground_truth(
+        context: &Context,
+        chat_id: ChatId,
+    ) -> Result<()> {
+        let expected = ground_truth_last_visible_msg(context, chat_id).await?;
+        let actual_single = get_last_message_for_chat(context, chat_id).await?;
+        assert_eq!(
+            actual_single, expected,
+            "get_last_message_for_chat mismatch for {chat_id}"
+        );
+
+        let chatlist = Chatlist::try_load(context, DC_GCL_NO_SPECIALS, None, None).await?;
+        if let Some(idx) = chatlist.get_index_for_id(chat_id) {
+            assert_eq!(
+                chatlist.get_msg_id(idx)?,
+                expected,
+                "Chatlist::try_load msg_id mismatch for {chat_id}"
+            );
+        }
+        Ok(())
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_chat_last_msg_trigger_consistency() -> Result<()> {
+        let t = TestContext::new_alice().await;
+        let chat_a = create_group(&t, "Chat A").await?;
+        let chat_b = create_group(&t, "Chat B").await?;
+
+        // Initial state (groups start with E2EE info message).
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+        assert_chat_last_msg_matches_ground_truth(&t, chat_b).await?;
+
+        // Insert visible message m1 and newer visible message m2 in Chat A.
+        let m1 = send_text_msg(&t, chat_a, "first".to_string()).await?;
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+        SystemTime::shift(Duration::from_secs(2));
+        let m2 = send_text_msg(&t, chat_a, "second".to_string()).await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, Some(m2));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Insert a newer hidden non-draft message; must NOT replace m2.
+        t.sql
+            .execute(
+                "INSERT INTO msgs (chat_id, from_id, to_id, timestamp, state, hidden, txt, mime_in_reply_to, mime_references)
+                 VALUES (?, 1, 1, ?, 10, 1, 'hidden', '', '')",
+                (chat_a, crate::tools::time() + 100),
+            )
+            .await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, Some(m2));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Insert an older visible message; must NOT replace m2.
+        t.sql
+            .execute(
+                "INSERT INTO msgs (chat_id, from_id, to_id, timestamp, state, hidden, txt, mime_in_reply_to, mime_references)
+                 VALUES (?, 1, 1, 1000, 16, 0, 'very old', '', '')",
+                (chat_a,),
+            )
+            .await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, Some(m2));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Set a newer draft; draft becomes the last visible message.
+        SystemTime::shift(Duration::from_secs(5));
+        let mut draft = Message::new_text("draft text".to_string());
+        chat_a.set_draft(&t, Some(&mut draft)).await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, Some(draft.id));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Update the existing draft's text & timestamp.
+        SystemTime::shift(Duration::from_secs(5));
+        draft.set_text("draft updated".to_string());
+        chat_a.set_draft(&t, Some(&mut draft)).await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, Some(draft.id));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Delete the draft -> falls back to m2.
+        chat_a.set_draft(&t, None).await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, Some(m2));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Trash an older message (INSERT OR REPLACE -> ChatId::TRASH); m2 stays last.
+        m1.trash(&t, true).await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, Some(m2));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Trash the CURRENT last message m2 (INSERT OR REPLACE -> ChatId::TRASH);
+        // trigger must recompute and fall back to the previous visible message.
+        m2.trash(&t, true).await?;
+        assert_ne!(get_last_message_for_chat(&t, chat_a).await?, Some(m2));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Send two fresh messages and test timestamp move backwards, hide, and chat move.
+        SystemTime::shift(Duration::from_secs(5));
+        let m3 = send_text_msg(&t, chat_a, "third".to_string()).await?;
+        SystemTime::shift(Duration::from_secs(5));
+        let m4 = send_text_msg(&t, chat_a, "fourth".to_string()).await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, Some(m4));
+
+        // Move m4's timestamp backwards below m3 -> m3 becomes last!
+        t.sql
+            .execute("UPDATE msgs SET timestamp=1 WHERE id=?", (m4,))
+            .await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, Some(m3));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Hide m3 -> falls back cleanly.
+        t.sql
+            .execute("UPDATE msgs SET hidden=1 WHERE id=?", (m3,))
+            .await?;
+        assert_ne!(get_last_message_for_chat(&t, chat_a).await?, Some(m3));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Move a newest message from chat_a to chat_b -> updates BOTH chats!
+        SystemTime::shift(Duration::from_secs(5));
+        let m5 = send_text_msg(&t, chat_a, "movable".to_string()).await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, Some(m5));
+        t.sql
+            .execute("UPDATE msgs SET chat_id=? WHERE id=?", (chat_b, m5))
+            .await?;
+        assert_ne!(get_last_message_for_chat(&t, chat_a).await?, Some(m5));
+        assert_eq!(get_last_message_for_chat(&t, chat_b).await?, Some(m5));
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+        assert_chat_last_msg_matches_ground_truth(&t, chat_b).await?;
+
+        // Delete ALL messages from chat_a -> chat_last_msg row must be removed (returns None).
+        t.sql
+            .execute("DELETE FROM msgs WHERE chat_id=?", (chat_a,))
+            .await?;
+        assert_eq!(get_last_message_for_chat(&t, chat_a).await?, None);
+        assert_chat_last_msg_matches_ground_truth(&t, chat_a).await?;
+
+        // Delete chat_b -> chat_last_msg row must be removed cleanly.
+        chat_b.delete(&t).await?;
+        let leftover: Option<MsgId> = t
+            .sql
+            .query_get_value("SELECT msg_id FROM chat_last_msg WHERE chat_id=?", (chat_b,))
+            .await?;
+        assert_eq!(leftover, None);
+
+        Ok(())
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_chatlist_all_modes_ordering_and_filters() -> Result<()> {
+        let mut tcm = TestContextManager::new();
+        let alice = &tcm.alice().await;
+        let bob = &tcm.bob().await;
+        alice.update_device_chats().await?;
+
+        let g1 = create_group(alice, "Alpha Group").await?;
+        SystemTime::shift(Duration::from_secs(2));
+        let g2 = create_group(alice, "Beta Group").await?;
+        SystemTime::shift(Duration::from_secs(2));
+        let g3 = create_group(alice, "Gamma Archived").await?;
+
+        // Pin g1 and archive g3.
+        g1.set_visibility(alice, ChatVisibility::Pinned).await?;
+        g3.set_visibility(alice, ChatVisibility::Archived).await?;
+
+        // Normal chatlist: ARCHIVED_LINK first, then pinned g1, then newer g2.
+        let list = Chatlist::try_load(alice, 0, None, None).await?;
+        assert_eq!(list.get_chat_id(0)?, ChatId::ARCHIVED_LINK);
+        assert_eq!(list.get_chat_id(1)?, g1);
+        assert!(list.get_index_for_id(g2).is_some());
+        assert!(list.get_index_for_id(g3).is_none());
+
+        // Summary of ARCHIVED_LINK returns default without error.
+        let arch_summary = list.get_summary(alice, 0, None).await?;
+        assert_eq!(arch_summary.text, "");
+        assert!(arch_summary.prefix.is_none());
+
+        // DC_GCL_NO_SPECIALS omits ARCHIVED_LINK.
+        let no_spec = Chatlist::try_load(alice, DC_GCL_NO_SPECIALS, None, None).await?;
+        assert_eq!(no_spec.get_chat_id(0)?, g1);
+        assert!(no_spec.get_index_for_id(ChatId::ARCHIVED_LINK).is_none());
+
+        // DC_GCL_ARCHIVED_ONLY returns only g3.
+        let archived = Chatlist::try_load(alice, DC_GCL_ARCHIVED_ONLY, None, None).await?;
+        assert_eq!(archived.len(), 1);
+        assert_eq!(archived.get_chat_id(0)?, g3);
+
+        // Contact filter returns shared chats with pinned first.
+        let bob_id = alice.add_or_lookup_contact_id(bob).await;
+        add_contact_to_chat(alice, g1, bob_id).await?;
+        add_contact_to_chat(alice, g2, bob_id).await?;
+        let shared = Chatlist::try_load(alice, 0, None, Some(bob_id)).await?;
+        assert_eq!(shared.len(), 2);
+        assert_eq!(shared.get_chat_id(0)?, g1);
+        assert_eq!(shared.get_chat_id(1)?, g2);
+
+        // Unread filter (both standalone `is:unread` and combined `is:unread <name>`).
+        // Note: Device messages also has fresh welcome messages from `update_device_chats()`.
+        tcm.send_recv(bob, alice, "hello from bob").await;
+        let unread = Chatlist::try_load(alice, 0, Some("is:unread"), None).await?;
+        assert_eq!(unread.len(), 2);
+        let unread_match = Chatlist::try_load(alice, 0, Some("is:unread bob"), None).await?;
+        assert_eq!(unread_match.len(), 1);
+        let unread_nomatch = Chatlist::try_load(alice, 0, Some("is:unread alpha"), None).await?;
+        assert_eq!(unread_nomatch.len(), 0);
+
+        // Forwarding chatlist puts Saved Messages first, then pinned g1, and skips Device Messages.
+        let fwd = Chatlist::try_load(alice, DC_GCL_FOR_FORWARDING | DC_GCL_NO_SPECIALS, None, None)
+            .await?;
+        assert!(Chat::load_from_db(alice, fwd.get_chat_id(0)?).await?.is_self_talk());
+        assert_eq!(fwd.get_chat_id(1)?, g1);
+
+        // If all non-archived chats are archived, DC_GCL_ADD_ALLDONE_HINT appends ALLDONE_HINT.
+        let remaining = Chatlist::try_load(alice, DC_GCL_NO_SPECIALS, None, None).await?;
+        for i in 0..remaining.len() {
+            remaining
+                .get_chat_id(i)?
+                .set_visibility(alice, ChatVisibility::Archived)
+                .await?;
+        }
+        let all_done = Chatlist::try_load(alice, DC_GCL_ADD_ALLDONE_HINT, None, None).await?;
+        assert_eq!(all_done.len(), 2);
+        assert_eq!(all_done.get_chat_id(0)?, ChatId::ARCHIVED_LINK);
+        assert_eq!(all_done.get_chat_id(1)?, ChatId::ALLDONE_HINT);
+
+        Ok(())
     }
 }

@@ -46,41 +46,48 @@ use crate::stock_str;
 /// end of the shortened string.
 #[expect(clippy::arithmetic_side_effects)]
 pub(crate) fn truncate(buf: &str, approx_chars: usize) -> Cow<'_, str> {
-    let count = buf.chars().count();
-    if count <= approx_chars + DC_ELLIPSIS.len() {
+    let max_chars = approx_chars + DC_ELLIPSIS.len();
+    if buf.len() <= max_chars {
         return Cow::Borrowed(buf);
     }
-    let end_pos = buf
-        .char_indices()
-        .nth(approx_chars)
-        .map(|(n, _)| n)
-        .unwrap_or_default();
-
-    if let Some(index) = buf.get(..end_pos).and_then(|s| s.rfind([' ', '\n'])) {
-        Cow::Owned(format!(
-            "{}{}",
-            buf.get(..=index).unwrap_or_default(),
-            DC_ELLIPSIS
-        ))
-    } else {
-        Cow::Owned(format!(
-            "{}{}",
-            buf.get(..end_pos).unwrap_or_default(),
-            DC_ELLIPSIS
-        ))
+    let mut end_pos = 0;
+    let mut count = 0;
+    for (idx, _) in buf.char_indices() {
+        if count == approx_chars {
+            end_pos = idx;
+        }
+        count += 1;
+        if count > max_chars {
+            return if let Some(index) = buf.get(..end_pos).and_then(|s| s.rfind([' ', '\n'])) {
+                Cow::Owned(format!(
+                    "{}{}",
+                    buf.get(..=index).unwrap_or_default(),
+                    DC_ELLIPSIS
+                ))
+            } else {
+                Cow::Owned(format!(
+                    "{}{}",
+                    buf.get(..end_pos).unwrap_or_default(),
+                    DC_ELLIPSIS
+                ))
+            };
+        }
     }
+    Cow::Borrowed(buf)
 }
 
-/// Shortens a string to a specified line count and adds "[...]" to the
-/// end of the shortened string.
-///
-/// returns tuple with the String and a boolean whether is was truncated
+/// Returns `Some(truncated)` if `buf` exceeds `max_lines` wrapped at `max_line_len`,
+/// or `None` if no truncation is needed.
 #[expect(clippy::arithmetic_side_effects)]
-pub(crate) fn truncate_by_lines(
-    buf: String,
+pub(crate) fn truncate_by_lines_opt(
+    buf: &str,
     max_lines: usize,
     max_line_len: usize,
-) -> (String, bool) {
+) -> Option<String> {
+    if max_lines > 0 && buf.len() <= max_line_len && !buf.as_bytes().contains(&b'\n') {
+        return None;
+    }
+
     let mut lines = 0;
     let mut line_chars = 0;
     let mut break_point: Option<usize> = None;
@@ -102,31 +109,38 @@ pub(crate) fn truncate_by_lines(
         }
     }
 
-    if let Some(end_pos) = break_point {
-        // Text has too many lines and needs to be truncated.
-        let text = {
-            if let Some(buffer) = buf.get(..end_pos) {
-                if let Some(index) = buffer.rfind([' ', '\n']) {
-                    buf.get(..=index)
-                } else {
-                    buf.get(..end_pos)
-                }
-            } else {
-                None
-            }
-        };
-
-        if let Some(truncated_text) = text {
-            (format!("{truncated_text}{DC_ELLIPSIS}"), true)
+    let end_pos = break_point?;
+    let text = buf.get(..end_pos).and_then(|buffer| {
+        if let Some(index) = buffer.rfind([' ', '\n']) {
+            buf.get(..=index)
         } else {
-            // In case of indexing/slicing error, we return an error
-            // message as a preview and add HTML version. This should
-            // never happen.
-            let error_text = "[Truncation of the message failed, this is a bug in the Delta Chat core. Please report it.\nYou can still open the full text to view the original message.]";
-            (error_text.to_string(), true)
+            buf.get(..end_pos)
         }
+    });
+
+    if let Some(truncated_text) = text {
+        Some(format!("{truncated_text}{DC_ELLIPSIS}"))
     } else {
-        // text is unchanged
+        // In case of indexing/slicing error, we return an error
+        // message as a preview and add HTML version. This should
+        // never happen.
+        Some("[Truncation of the message failed, this is a bug in the Delta Chat core. Please report it.\nYou can still open the full text to view the original message.]".to_string())
+    }
+}
+
+/// Shortens a string to a specified line count and adds "[...]" to the
+/// end of the shortened string.
+///
+/// returns tuple with the String and a boolean whether is was truncated
+#[cfg(test)]
+pub(crate) fn truncate_by_lines(
+    buf: String,
+    max_lines: usize,
+    max_line_len: usize,
+) -> (String, bool) {
+    if let Some(truncated) = truncate_by_lines_opt(&buf, max_lines, max_line_len) {
+        (truncated, true)
+    } else {
         (buf, false)
     }
 }
@@ -134,17 +148,19 @@ pub(crate) fn truncate_by_lines(
 /// Shortens a message text if necessary according to the configuration. Adds "[...]" to the end of
 /// the shortened text.
 ///
-/// Returns the resulting text and a bool telling whether a truncation was done.
-pub(crate) async fn truncate_msg_text(context: &Context, text: String) -> Result<(String, bool)> {
-    if context.get_config_bool(Config::Bot).await? {
-        return Ok((text, false));
-    }
-    // Truncate text if it has too many lines
-    Ok(truncate_by_lines(
+/// Returns `Some(truncated)` if truncation was performed, or `None` if unchanged.
+pub(crate) async fn truncate_msg_text(context: &Context, text: &str) -> Result<Option<String>> {
+    let Some(truncated) = truncate_by_lines_opt(
         text,
         constants::DC_DESIRED_TEXT_LINES,
         constants::DC_DESIRED_TEXT_LINE_LEN,
-    ))
+    ) else {
+        return Ok(None);
+    };
+    if context.get_config_bool(Config::Bot).await? {
+        return Ok(None);
+    }
+    Ok(Some(truncated))
 }
 
 /* ******************************************************************************
