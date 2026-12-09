@@ -21,7 +21,7 @@ else()
 endif()
 
 if(WITH_JSONRPC_BINDINGS)
-  set(JSONRPC_ARGS --package deltachat-jsonrpc-bindings)
+  set(JSONRPC_ARGS --package deltachat-qt-jsonrpc-bindings)
 endif()
 
 add_custom_target(
@@ -38,7 +38,7 @@ add_custom_target(
     "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
-install(FILES "deltachat-ffi/deltachat.h" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+install(FILES "sdk/c-ffi/deltachat.h" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 install(FILES "${CARGO_OUT_DIR}/libdeltachat.a" DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 install(FILES "${CARGO_OUT_DIR}/libdeltachat.${DYNAMIC_EXT}" DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 install(FILES "${CARGO_OUT_DIR}/pkgconfig/deltachat.pc" DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
@@ -46,14 +46,14 @@ install(FILES "${CARGO_OUT_DIR}/pkgconfig/deltachat.pc" DESTINATION "${CMAKE_INS
 if(WITH_JSONRPC_BINDINGS)
   install(
     FILES
-      "${CMAKE_CURRENT_SOURCE_DIR}/deltachat-jsonrpc-bindings/qt/generated/types.hpp"
-      "${CMAKE_CURRENT_SOURCE_DIR}/deltachat-jsonrpc-bindings/qt/generated/client.hpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/sdk/qt/generated/types.hpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/sdk/qt/generated/client.hpp"
     DESTINATION
       "${CMAKE_INSTALL_INCLUDEDIR}/deltachat-jsonrpc/generated"
   )
   install(
     FILES
-      "${CMAKE_CURRENT_SOURCE_DIR}/deltachat-jsonrpc-bindings/qt/deltachat-jsonrpc/cffi_client.hpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/sdk/qt/deltachat-jsonrpc/cffi_client.hpp"
     DESTINATION
       "${CMAKE_INSTALL_INCLUDEDIR}/deltachat-jsonrpc"
   )

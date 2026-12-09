@@ -1364,8 +1364,8 @@ dependencies = [
  "criterion",
  "data-encoding",
  "deltachat-contact-tools",
+ "deltachat-derive",
  "deltachat-time",
- "deltachat_derive",
  "fast-socks5",
  "fd-lock",
  "format-flowed",
@@ -1439,6 +1439,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "deltachat-derive"
+version = "2.0.0"
+dependencies = [
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "deltachat-fuzz"
 version = "0.0.0"
 dependencies = [
@@ -1470,7 +1478,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "deltachat-jsonrpc-bindings"
+name = "deltachat-qt-jsonrpc-bindings"
 version = "2.70.0-dev"
 dependencies = [
  "deltachat-jsonrpc",
@@ -1515,11 +1523,10 @@ name = "deltachat-time"
 version = "1.0.0"
 
 [[package]]
-name = "deltachat_derive"
-version = "2.0.0"
+name = "deltachat-ts-jsonrpc-bindings"
+version = "2.70.0-dev"
 dependencies = [
- "quote",
- "syn 3.0.10",
+ "deltachat-jsonrpc",
 ]
 
 [[package]]

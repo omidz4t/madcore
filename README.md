@@ -68,7 +68,7 @@ where ~/profile-db is the database file. The utility will create it if it does n
 
 Optionally, install `deltachat-repl` binary with
 ```
-$ cargo install --locked --path deltachat-repl/
+$ cargo install --locked --path crates/deltachat-repl/
 ```
 and run as
 ```
@@ -181,11 +181,11 @@ $ cargo install --locked cargo-bolero
 
 Run fuzzing tests with
 ```sh
-$ cd fuzz
+$ cd tools/fuzz
 $ cargo bolero test fuzz_mailparse -s NONE
 ```
 
-Corpus is created at `fuzz/fuzz_targets/corpus`,
+Corpus is created at `tools/fuzz/fuzz_targets/corpus`,
 you can add initial inputs there.
 For `fuzz_mailparse` target corpus can be populated with
 `../test-data/message/*.eml`.
@@ -198,17 +198,18 @@ For `fuzz_mailparse` target corpus can be populated with
 
 To add the updates from the
 [provider-db](https://github.com/chatmail/provider-db) to the core,
-check line `REV=` inside `./scripts/update-provider-database.sh`
+check line `REV=` inside `./tools/scripts/update-provider-database.sh`
 and then run the script.
 
 ## Language bindings and frontend projects
 
 Language bindings are available for:
 
-- **C** \[[📂 source](./deltachat-ffi) | [📚 docs](https://c.delta.chat)\]
+- **C** \[[📂 source](./sdk/c-ffi) | [📚 docs](https://c.delta.chat)\]
    - -> libdeltachat is going to be deprecated and only exists because Android, iOS and Ubuntu Touch are still using it. If you build a new project, then please use the jsonrpc api instead.
-- **JS**: \[[📂 source](./deltachat-rpc-client) | [📦 npm](https://www.npmjs.com/package/@deltachat/jsonrpc-client) | [📚 docs](https://js.jsonrpc.delta.chat/)\]
-- **Python** \[[📂 source](./python) | [📦 pypi](https://pypi.org/project/deltachat) | [📚 docs](https://py.delta.chat)\]
+- **JS / TypeScript**: \[[📂 source](./sdk/typescript) | [📦 npm](https://www.npmjs.com/package/@deltachat/jsonrpc-client) | [📚 docs](https://js.jsonrpc.delta.chat/)\]
+- **Qt (C++)**: \[[📂 source](./sdk/qt)\]
+- **Python (RPC)** \[[📂 source](./sdk/python-rpc)\] / **Python (CFFI)** \[[📂 source](./sdk/python-cffi) | [📦 pypi](https://pypi.org/project/deltachat) | [📚 docs](https://py.delta.chat)\]
 - **Go** \[[📂 source](https://github.com/deltachat/deltachat-rpc-client-go/)\]
 - **Java** and **Swift** (contained in the Android/iOS repos)
 

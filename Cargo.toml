@@ -89,10 +89,10 @@ opt-level = 3
 opt-level = 3
 
 [dependencies]
-deltachat_derive = { path = "./deltachat_derive" }
+deltachat-derive = { path = "./crates/deltachat-derive" }
 deltachat-contact-tools = { workspace = true }
-format-flowed = { path = "./format-flowed" }
-ratelimit = { path = "./deltachat-ratelimit" }
+format-flowed = { path = "./crates/format-flowed" }
+ratelimit = { path = "./crates/deltachat-ratelimit" }
 
 anyhow = { workspace = true }
 async-broadcast = "0.7.2"
@@ -165,7 +165,7 @@ webpki-roots = "1.0.10"
 [dev-dependencies]
 anyhow = { workspace = true, features = ["backtrace"] } # Enable `backtrace` feature in tests.
 criterion = { version = "0.8.1", features = ["async_tokio"] }
-deltachat-time = { path = "./deltachat-time" }
+deltachat-time = { path = "./crates/deltachat-time" }
 futures-lite = { workspace = true }
 log = { workspace = true }
 nu-ansi-term = { workspace = true }
@@ -177,55 +177,65 @@ tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
 [workspace]
 members = [
-  "deltachat-ffi",
-  "deltachat_derive",
-  "deltachat-jsonrpc",
-  "deltachat-jsonrpc-bindings",
-  "deltachat-rpc-server",
-  "deltachat-ratelimit",
-  "deltachat-repl",
-  "deltachat-time",
-  "format-flowed",
-  "deltachat-contact-tools",
-  "fuzz",
+  "crates/deltachat-contact-tools",
+  "crates/deltachat-derive",
+  "crates/deltachat-jsonrpc",
+  "crates/deltachat-ratelimit",
+  "crates/deltachat-repl",
+  "crates/deltachat-rpc-server",
+  "crates/deltachat-time",
+  "crates/format-flowed",
+  "sdk/c-ffi",
+  "sdk/qt",
+  "sdk/typescript",
+  "tools/fuzz",
 ]
 
 [[bench]]
 name = "create_account"
+path = "tools/profiling/create_account.rs"
 harness = false
 
 [[bench]]
 name = "contacts"
+path = "tools/profiling/contacts.rs"
 harness = false
 
 [[bench]]
 name = "search_msgs"
+path = "tools/profiling/search_msgs.rs"
 harness = false
 
 [[bench]]
 name = "receive_emails"
+path = "tools/profiling/receive_emails.rs"
 required-features = ["internals"]
 harness = false
 
 [[bench]]
 name = "decrypting"
+path = "tools/profiling/decrypting.rs"
 required-features = ["internals"]
 harness = false
 
 [[bench]]
 name = "get_chat_msgs"
+path = "tools/profiling/get_chat_msgs.rs"
 harness = false
 
 [[bench]]
 name = "marknoticed_chat"
+path = "tools/profiling/marknoticed_chat.rs"
 harness = false
 
 [[bench]]
 name = "get_chatlist"
+path = "tools/profiling/get_chatlist.rs"
 harness = false
 
 [[bench]]
 name = "send_events"
+path = "tools/profiling/send_events.rs"
 harness = false
 
 [workspace.dependencies]
@@ -233,8 +243,8 @@ anyhow = "1"
 async-channel = "2.5.0"
 base64 = { version = "0.23", default-features = false, features = ["std"] }
 chrono = { version = "0.4.44", default-features = false }
-deltachat-contact-tools = { path = "deltachat-contact-tools" }
-deltachat-jsonrpc = { path = "deltachat-jsonrpc", default-features = false }
+deltachat-contact-tools = { path = "crates/deltachat-contact-tools" }
+deltachat-jsonrpc = { path = "crates/deltachat-jsonrpc", default-features = false }
 deltachat = { path = ".", default-features = false }
 futures = "0.3.32"
 futures-lite = "2.6.1"

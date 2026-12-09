@@ -37,23 +37,24 @@
           # Include only necessary files
           # to avoid rebuilds e.g. when README.md or flake.nix changes.
           include = [
-            ./benches
+            ./tools/profiling
             ./assets
-            ./fuzz
+            ./tools/fuzz
             ./Cargo.lock
             ./Cargo.toml
             ./CMakeLists.txt
-            ./deltachat_derive
-            ./deltachat-contact-tools
-            ./deltachat-ffi
-            ./deltachat-jsonrpc
-            ./deltachat-jsonrpc-bindings
-            ./deltachat-ratelimit
-            ./deltachat-repl
-            ./deltachat-rpc-client
-            ./deltachat-time
-            ./deltachat-rpc-server
-            ./format-flowed
+            ./crates/deltachat-derive
+            ./crates/deltachat-contact-tools
+            ./sdk/c-ffi
+            ./crates/deltachat-jsonrpc
+            ./sdk/typescript
+            ./sdk/qt
+            ./crates/deltachat-ratelimit
+            ./crates/deltachat-repl
+            ./sdk/python-rpc
+            ./crates/deltachat-time
+            ./crates/deltachat-rpc-server
+            ./crates/format-flowed
             ./release-date.in
             ./src
           ];
@@ -89,19 +90,19 @@
             doCheck = false; # Disable test as it requires network access.
           };
 
-        mkWin64RustPackage = pkgs.callPackage ./nix/win64-package.nix {
+        mkWin64RustPackage = pkgs.callPackage ./tools/nix/win64-package.nix {
           inherit naersk system fenixPkgs version;
         };
 
-        mkWin32RustPackage = pkgs.callPackage ./nix/win32-package.nix {
+        mkWin32RustPackage = pkgs.callPackage ./tools/nix/win32-package.nix {
           inherit naersk system fenixPkgs version;
         };
 
-        mkCrossRustPackage = pkgs.callPackage ./nix/cross-rust-package.nix {
+        mkCrossRustPackage = pkgs.callPackage ./tools/nix/cross-rust-package.nix {
           inherit nixpkgs arch2targets naersk fenixPkgs system rustSrc version;
         };
 
-        mkAndroidRustPackage = pkgs.callPackage ./nix/android-package.nix {
+        mkAndroidRustPackage = pkgs.callPackage ./tools/nix/android-package.nix {
           inherit naersk fenixPkgs system rustSrc android version;
         };
 
@@ -126,7 +127,7 @@
             "deltachat-rpc-server-${arch}-wheel" = mkWheel { inherit rpc-server; arch = "${arch}"; };
           };
 
-        mkWheel = pkgs.callPackage ./nix/wheel.nix { inherit nix-filter version; root = ./.; };
+        mkWheel = pkgs.callPackage ./tools/nix/wheel.nix { inherit nix-filter version; root = ./.; };
       in
       {
         formatter = pkgs.nixpkgs-fmt;
@@ -159,13 +160,13 @@
                 { rpc-server = deltachat-rpc-server-win32; arch = "win32"; binaryName = "deltachat-rpc-server.exe"; };
 
             # Run `nix build .#docs` to get C docs generated in `./result/`.
-            docs = pkgs.callPackage ./nix/c-docs.nix { inherit version; };
+            docs = pkgs.callPackage ./tools/nix/c-docs.nix { inherit version; };
 
-            libdeltachat = pkgs.callPackage ./nix/libdeltachat.nix {
+            libdeltachat = pkgs.callPackage ./tools/nix/libdeltachat.nix {
               inherit fenixToolchain rustSrc cargoLock fenixPkgs version;
             };
 
-            deltachat-rpc-client = pkgs.callPackage ./nix/deltachat-rpc-client.nix {
+            deltachat-rpc-client = pkgs.callPackage ./tools/nix/deltachat-rpc-client.nix {
               inherit version;
             };
 
@@ -173,7 +174,7 @@
               pkgs.python3Packages.buildPythonPackage {
                 pname = "deltachat-python";
                 inherit version;
-                src = pkgs.lib.cleanSource ./python;
+                src = pkgs.lib.cleanSource ./sdk/python-cffi;
                 format = "pyproject";
                 buildInputs = [
                   libdeltachat
@@ -190,12 +191,12 @@
                   pkgs.python3Packages.requests
                 ];
               };
-            python-docs = pkgs.callPackage ./nix/python-docs.nix {
+            python-docs = pkgs.callPackage ./tools/nix/python-docs.nix {
               inherit deltachat-python deltachat-rpc-client version;
             };
           };
 
-        devShells.default = import ./nix/shell.nix { inherit nixpkgs fenix system; };
+        devShells.default = import ./tools/nix/shell.nix { inherit nixpkgs fenix system; };
       }
     );
 }

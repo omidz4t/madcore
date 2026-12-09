@@ -1,0 +1,19 @@
+[package]
+name = "deltachat-ts-jsonrpc-bindings"
+version = "2.70.0-dev"
+description = "Autogenerate DeltaChat TypeScript JSON-RPC API bindings at build time"
+edition = "2024"
+license = "MPL-2.0"
+repository = "https://github.com/omidz4t/madcore"
+
+[lib]
+path = "bindings_stub.rs"
+
+[build-dependencies]
+deltachat-jsonrpc = { workspace = true }
+
+[dependencies]
+
+[features]
+default = ["vendored"]
+vendored = ["deltachat-jsonrpc/vendored"]
