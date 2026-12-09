@@ -1,0 +1,21 @@
+{
+	"name": "Madcore",
+	"short_name": "Madcore",
+	"description": "Experimental Rust fork of chatmail/core for exploring and testing Delta Chat core capabilities.",
+	"start_url": ".",
+	"display": "standalone",
+	"background_color": "#0e1014",
+	"theme_color": "#0e1014",
+	"icons": [
+		{
+			"src": "icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "icon-320.png",
+			"sizes": "320x320",
+			"type": "image/png"
+		}
+	]
+}

@@ -1,0 +1,3 @@
+Contact: https://github.com/omidz4t/madcore/issues
+Preferred-Languages: en, fa
+Canonical: https://omidz4t.github.io/madcore/.well-known/security.txt
