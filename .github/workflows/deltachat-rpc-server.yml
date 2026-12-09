@@ -96,25 +96,25 @@ jobs:
       contents: write
     steps:
       - name: Download Linux x86_64 binary
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: deltachat-rpc-server-x86_64-linux
           path: bin/x86_64-linux
 
       - name: Download Linux aarch64 binary
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: deltachat-rpc-server-aarch64-linux
           path: bin/aarch64-linux
 
       - name: Download macOS aarch64 binary
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: deltachat-rpc-server-aarch64-macos
           path: bin/aarch64-macos
 
       - name: Download macOS x86_64 binary
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: deltachat-rpc-server-x86_64-macos
           path: bin/x86_64-macos
