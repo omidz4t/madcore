@@ -754,6 +754,91 @@ impl Contact {
         Ok(contact)
     }
 
+    /// Loads raw contact row from an already-borrowed SQLite connection.
+    ///
+    /// Call [`Contact::finalize_loaded`] afterwards to populate dynamic fields for
+    /// [`ContactId::SELF`] and [`ContactId::DEVICE`].
+    pub(crate) fn load_from_conn_raw(
+        conn: &rusqlite::Connection,
+        contact_id: ContactId,
+    ) -> Result<Option<Self>> {
+        let mut stmt = conn.prepare_cached(
+            "SELECT c.name, c.addr, c.origin, c.blocked, c.last_seen,
+                    c.authname, c.param, c.status, c.is_bot, c.fingerprint
+               FROM contacts c
+              WHERE c.id=?;",
+        )?;
+        match stmt.query_row((contact_id,), |row| Self::from_row(contact_id, row)) {
+            Ok(contact) => Ok(Some(contact)),
+            Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+            Err(err) => Err(err.into()),
+        }
+    }
+
+    pub(crate) fn from_row(contact_id: ContactId, row: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
+        let name: String = row.get(0)?;
+        let addr: String = row.get(1)?;
+        let origin: Origin = row.get(2)?;
+        let blocked: Option<bool> = row.get(3)?;
+        let last_seen: i64 = row.get(4)?;
+        let authname: String = row.get(5)?;
+        let param = match row.get_ref(6)? {
+            rusqlite::types::ValueRef::Text(buf) if !buf.is_empty() => std::str::from_utf8(buf)
+                .ok()
+                .and_then(|s| s.parse().ok())
+                .unwrap_or_default(),
+            _ => Params::default(),
+        };
+        let status: Option<String> = row.get(7)?;
+        let is_bot: bool = row.get(8)?;
+        let fingerprint = match row.get_ref(9)? {
+            rusqlite::types::ValueRef::Text(buf) if !buf.is_empty() => {
+                std::str::from_utf8(buf).ok().map(str::to_owned)
+            }
+            _ => None,
+        };
+        Ok(Self {
+            id: contact_id,
+            name,
+            authname,
+            addr,
+            fingerprint,
+            blocked: blocked.unwrap_or_default(),
+            last_seen,
+            origin,
+            param,
+            status: status.unwrap_or_default(),
+            is_bot,
+        })
+    }
+
+    /// Populates dynamic fields for special contacts (`SELF` and `DEVICE`).
+    pub(crate) async fn finalize_loaded(&mut self, context: &Context) -> Result<()> {
+        if self.id == ContactId::SELF {
+            self.name = stock_str::self_msg(context);
+            self.authname = context
+                .get_config(Config::Displayname)
+                .await?
+                .unwrap_or_default();
+            self.addr = context
+                .get_primary_self_addr()
+                .await
+                .context("Cannot get address for self-contact")?;
+            if let Some(self_fp) = self_fingerprint_opt(context).await? {
+                self.fingerprint = Some(self_fp.to_string());
+            }
+            self.status = context
+                .get_config(Config::Selfstatus)
+                .await?
+                .unwrap_or_default();
+        } else if self.id == ContactId::DEVICE {
+            self.name = stock_str::device_messages(context);
+            self.addr = ContactId::DEVICE_ADDR.to_string();
+            self.status = stock_str::device_messages_hint(context);
+        }
+        Ok(())
+    }
+
     /// Loads a single contact object from the database.
     ///
     /// Similar to [`Contact::get_by_id()`] but returns `None` if the contact does not exist.
@@ -763,64 +848,10 @@ impl Contact {
     ) -> Result<Option<Self>> {
         if let Some(mut contact) = context
             .sql
-            .query_row_optional(
-                "SELECT c.name, c.addr, c.origin, c.blocked, c.last_seen,
-                c.authname, c.param, c.status, c.is_bot, c.fingerprint
-               FROM contacts c
-              WHERE c.id=?;",
-                (contact_id,),
-                |row| {
-                    let name: String = row.get(0)?;
-                    let addr: String = row.get(1)?;
-                    let origin: Origin = row.get(2)?;
-                    let blocked: Option<bool> = row.get(3)?;
-                    let last_seen: i64 = row.get(4)?;
-                    let authname: String = row.get(5)?;
-                    let param: String = row.get(6)?;
-                    let status: Option<String> = row.get(7)?;
-                    let is_bot: bool = row.get(8)?;
-                    let fingerprint: Option<String> =
-                        Some(row.get(9)?).filter(|s: &String| !s.is_empty());
-                    let contact = Self {
-                        id: contact_id,
-                        name,
-                        authname,
-                        addr,
-                        fingerprint,
-                        blocked: blocked.unwrap_or_default(),
-                        last_seen,
-                        origin,
-                        param: param.parse().unwrap_or_default(),
-                        status: status.unwrap_or_default(),
-                        is_bot,
-                    };
-                    Ok(contact)
-                },
-            )
+            .call(true, move |conn| Self::load_from_conn_raw(conn, contact_id))
             .await?
         {
-            if contact_id == ContactId::SELF {
-                contact.name = stock_str::self_msg(context);
-                contact.authname = context
-                    .get_config(Config::Displayname)
-                    .await?
-                    .unwrap_or_default();
-                contact.addr = context
-                    .get_primary_self_addr()
-                    .await
-                    .context("Cannot get address for self-contact")?;
-                if let Some(self_fp) = self_fingerprint_opt(context).await? {
-                    contact.fingerprint = Some(self_fp.to_string());
-                }
-                contact.status = context
-                    .get_config(Config::Selfstatus)
-                    .await?
-                    .unwrap_or_default();
-            } else if contact_id == ContactId::DEVICE {
-                contact.name = stock_str::device_messages(context);
-                contact.addr = ContactId::DEVICE_ADDR.to_string();
-                contact.status = stock_str::device_messages_hint(context);
-            }
+            contact.finalize_loaded(context).await?;
             Ok(Some(contact))
         } else {
             Ok(None)

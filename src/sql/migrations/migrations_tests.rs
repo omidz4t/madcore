@@ -246,3 +246,45 @@ async fn test_migrations_dont_add_columns() -> Result<()> {
 
     Ok(())
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn test_chat_last_msg_migration_172() -> Result<()> {
+    let t = STOP_MIGRATIONS_AT
+        .scope(171, async move { TestContext::new_alice().await })
+        .await;
+
+    // Populate a v171 database (before `chat_last_msg` exists) with empty, regular,
+    // hidden-only, and draft chats.
+    t.sql
+        .call_write(|conn| {
+            conn.execute_batch(
+                r#"
+                INSERT INTO chats (id, type, name, created_timestamp) VALUES
+                    (10, 120, 'Empty Chat', 1000),
+                    (11, 120, 'Regular Chat', 1000),
+                    (12, 120, 'Draft Chat', 1000);
+                INSERT INTO msgs (id, chat_id, from_id, to_id, timestamp, state, hidden, txt) VALUES
+                    (100, 11, 1, 1, 2000, 26, 0, 'older'),
+                    (101, 11, 1, 1, 2500, 26, 0, 'latest visible'),
+                    (102, 11, 1, 1, 3000, 10, 1, 'newer hidden non-draft'),
+                    (103, 12, 1, 1, 2200, 26, 0, 'sent msg'),
+                    (104, 12, 1, 1, 2800, 19, 1, 'newer draft');
+                "#,
+            )?;
+            Ok(())
+        })
+        .await?;
+
+    t.sql.run_migrations(&t).await?;
+
+    let chats = crate::chatlist::Chatlist::try_load(&t, 0, None, None).await?;
+    assert_eq!(chats.len(), 3);
+    assert_eq!(chats.get_chat_id(0)?, ChatId::new(12));
+    assert_eq!(chats.get_msg_id(0)?, Some(crate::message::MsgId::new(104)));
+    assert_eq!(chats.get_chat_id(1)?, ChatId::new(11));
+    assert_eq!(chats.get_msg_id(1)?, Some(crate::message::MsgId::new(101)));
+    assert_eq!(chats.get_chat_id(2)?, ChatId::new(10));
+    assert_eq!(chats.get_msg_id(2)?, None);
+
+    Ok(())
+}

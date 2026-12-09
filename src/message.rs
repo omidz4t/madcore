@@ -494,95 +494,119 @@ impl Message {
             .sql
             .query_row_optional(
                 "SELECT
-                    m.id AS id,
-                    rfc724_mid AS rfc724mid,
-                    pre_rfc724_mid AS pre_rfc724mid,
-                    m.mime_in_reply_to AS mime_in_reply_to,
-                    m.chat_id AS chat_id,
-                    m.from_id AS from_id,
-                    m.to_id AS to_id,
-                    m.timestamp AS timestamp,
-                    m.timestamp_sent AS timestamp_sent,
-                    m.timestamp_rcvd AS timestamp_rcvd,
-                    m.ephemeral_timer AS ephemeral_timer,
-                    m.ephemeral_timestamp AS ephemeral_timestamp,
-                    m.type AS type,
-                    m.state AS state,
-                    mdns.msg_id AS mdn_msg_id,
-                    m.download_state AS download_state,
-                    m.error AS error,
-                    m.starred AS original_msg_id,
-                    m.pinned AS pinned,
-                    m.mime_modified AS mime_modified,
-                    m.txt AS txt,
-                    m.subject AS subject,
-                    m.param AS param,
-                    m.hidden AS hidden,
-                    m.location_id AS location,
-                    c.archived AS visibility,
-                    c.blocked AS blocked
+                    m.id,
+                    m.rfc724_mid,
+                    m.pre_rfc724_mid,
+                    m.mime_in_reply_to,
+                    m.chat_id,
+                    m.from_id,
+                    m.to_id,
+                    m.timestamp,
+                    m.timestamp_sent,
+                    m.timestamp_rcvd,
+                    m.ephemeral_timer,
+                    m.ephemeral_timestamp,
+                    m.type,
+                    m.state,
+                    CASE WHEN m.state = 26
+                        THEN EXISTS(SELECT 1 FROM msgs_mdns WHERE msg_id = m.id)
+                        ELSE 0
+                    END,
+                    m.download_state,
+                    m.error,
+                    m.starred,
+                    m.pinned,
+                    m.mime_modified,
+                    m.txt,
+                    m.subject,
+                    m.param,
+                    m.hidden,
+                    m.location_id,
+                    c.archived,
+                    c.blocked
                  FROM msgs m
                  LEFT JOIN chats c ON c.id=m.chat_id
-                 LEFT JOIN msgs_mdns mdns ON mdns.msg_id=m.id
-                 WHERE m.id=? AND chat_id!=3 -- ChatId::TRASH
+                 WHERE m.id=? AND m.chat_id!=3 -- ChatId::TRASH
                  LIMIT 1",
                 (id,),
                 |row| {
-                    let state: MessageState = row.get("state")?;
-                    let mdn_msg_id: Option<MsgId> = row.get("mdn_msg_id")?;
-                    let text = match row.get_ref("txt")? {
+                    let state: MessageState = row.get(13)?;
+                    let has_mdns: bool = row.get(14)?;
+                    let text = match row.get_ref(20)? {
                         rusqlite::types::ValueRef::Text(buf) => {
-                            match String::from_utf8(buf.to_vec()) {
-                                Ok(t) => t,
-                                Err(_) => {
-                                    warn!(
-                                        context,
-                                        concat!(
-                                            "dc_msg_load_from_db: could not get ",
-                                            "text column as non-lossy utf8 id {}"
-                                        ),
-                                        id
-                                    );
-                                    String::from_utf8_lossy(buf).into_owned()
+                            if buf.is_empty() {
+                                String::new()
+                            } else {
+                                match std::str::from_utf8(buf) {
+                                    Ok(t) => t.to_owned(),
+                                    Err(_) => {
+                                        warn!(
+                                            context,
+                                            concat!(
+                                                "dc_msg_load_from_db: could not get ",
+                                                "text column as non-lossy utf8 id {}"
+                                            ),
+                                            id
+                                        );
+                                        String::from_utf8_lossy(buf).into_owned()
+                                    }
                                 }
                             }
                         }
                         _ => String::new(),
                     };
+                    let in_reply_to = match row.get_ref(3)? {
+                        rusqlite::types::ValueRef::Text(buf) if !buf.is_empty() => {
+                            std::str::from_utf8(buf)
+                                .ok()
+                                .and_then(|s| parse_message_id(s).ok())
+                        }
+                        _ => None,
+                    };
+                    let error = match row.get_ref(16)? {
+                        rusqlite::types::ValueRef::Text(buf) if !buf.is_empty() => {
+                            Some(String::from_utf8_lossy(buf).into_owned())
+                        }
+                        _ => None,
+                    };
+                    let param = match row.get_ref(22)? {
+                        rusqlite::types::ValueRef::Text(buf) if !buf.is_empty() => {
+                            std::str::from_utf8(buf)
+                                .ok()
+                                .and_then(|s| s.parse().ok())
+                                .unwrap_or_default()
+                        }
+                        _ => Params::default(),
+                    };
                     let msg = Message {
-                        id: row.get("id")?,
-                        rfc724_mid: row.get::<_, String>("rfc724mid")?,
-                        pre_rfc724_mid: row.get::<_, String>("pre_rfc724mid")?,
-                        in_reply_to: row
-                            .get::<_, Option<String>>("mime_in_reply_to")?
-                            .and_then(|in_reply_to| parse_message_id(&in_reply_to).ok()),
-                        chat_id: row.get("chat_id")?,
-                        from_id: row.get("from_id")?,
-                        to_id: row.get("to_id")?,
-                        timestamp_sort: row.get("timestamp")?,
-                        timestamp_sent: row.get("timestamp_sent")?,
-                        timestamp_rcvd: row.get("timestamp_rcvd")?,
-                        ephemeral_timer: row.get("ephemeral_timer")?,
-                        ephemeral_timestamp: row.get("ephemeral_timestamp")?,
-                        viewtype: row.get("type").unwrap_or_default(),
-                        state: state.with_mdns(mdn_msg_id.is_some()),
-                        download_state: row.get("download_state")?,
-                        error: Some(row.get::<_, String>("error")?)
-                            .filter(|error| !error.is_empty()),
-                        original_msg_id: row.get("original_msg_id")?,
-                        pinned: row.get("pinned")?,
-                        mime_modified: row.get("mime_modified")?,
+                        id: row.get(0)?,
+                        rfc724_mid: row.get(1)?,
+                        pre_rfc724_mid: row.get(2)?,
+                        in_reply_to,
+                        chat_id: row.get(4)?,
+                        from_id: row.get(5)?,
+                        to_id: row.get(6)?,
+                        timestamp_sort: row.get(7)?,
+                        timestamp_sent: row.get(8)?,
+                        timestamp_rcvd: row.get(9)?,
+                        ephemeral_timer: row.get(10)?,
+                        ephemeral_timestamp: row.get(11)?,
+                        viewtype: row.get(12).unwrap_or_default(),
+                        state: state.with_mdns(has_mdns),
+                        download_state: row.get(15)?,
+                        error,
+                        original_msg_id: row.get(17)?,
+                        pinned: row.get(18)?,
+                        mime_modified: row.get(19)?,
                         text,
                         truncated_text: None,
                         additional_text: String::new(),
-                        subject: row.get("subject")?,
-                        param: row.get::<_, String>("param")?.parse().unwrap_or_default(),
-                        hidden: row.get("hidden")?,
-                        location_id: row.get("location")?,
-                        chat_visibility: row.get::<_, Option<_>>("visibility")?.unwrap_or_default(),
-                        chat_blocked: row
-                            .get::<_, Option<Blocked>>("blocked")?
-                            .unwrap_or_default(),
+                        subject: row.get(21)?,
+                        param,
+                        hidden: row.get(23)?,
+                        location_id: row.get(24)?,
+                        chat_visibility: row.get::<_, Option<_>>(25)?.unwrap_or_default(),
+                        chat_blocked: row.get::<_, Option<Blocked>>(26)?.unwrap_or_default(),
                     };
                     Ok(msg)
                 },
@@ -597,11 +621,7 @@ impl Message {
             if msg.state != MessageState::OutDraft
                 && !(msg.is_edited() && msg.from_id == ContactId::SELF)
             {
-                let (truncated_text, was_truncated) =
-                    truncate_msg_text(context, msg.text.clone()).await?;
-                if was_truncated {
-                    msg.truncated_text = Some(truncated_text);
-                }
+                msg.truncated_text = truncate_msg_text(context, &msg.text).await?;
             }
 
             msg.additional_text =
@@ -609,6 +629,98 @@ impl Message {
         }
 
         Ok(msg)
+    }
+
+    /// Loads only the fields needed to render a chatlist summary, on an already-borrowed
+    /// SQLite connection, avoiding joins on `chats` and text-truncation overhead.
+    pub(crate) fn load_from_conn_for_summary(
+        context: &Context,
+        conn: &rusqlite::Connection,
+        id: MsgId,
+        chat_visibility: ChatVisibility,
+        chat_blocked: Blocked,
+    ) -> Result<Option<Message>> {
+        ensure!(
+            !id.is_special(),
+            "Can not load special message ID {id} from DB"
+        );
+        let mut stmt = conn.prepare_cached(
+            "SELECT
+                m.chat_id,
+                m.from_id,
+                m.to_id,
+                m.timestamp,
+                m.timestamp_sent,
+                m.type,
+                m.state,
+                CASE WHEN m.state = 26
+                    THEN EXISTS(SELECT 1 FROM msgs_mdns WHERE msg_id = m.id)
+                    ELSE 0
+                END,
+                m.txt,
+                m.param,
+                m.hidden
+             FROM msgs m
+             WHERE m.id=? AND m.chat_id!=3 -- ChatId::TRASH",
+        )?;
+        match stmt.query_row((id,), |row| {
+            let state: MessageState = row.get(6)?;
+            let has_mdns: bool = row.get(7)?;
+            let text = match row.get_ref(8)? {
+                rusqlite::types::ValueRef::Text(buf) => {
+                    if buf.is_empty() {
+                        String::new()
+                    } else {
+                        match std::str::from_utf8(buf) {
+                            Ok(t) => t.to_owned(),
+                            Err(_) => {
+                                warn!(
+                                    context,
+                                    concat!(
+                                        "dc_msg_load_from_db: could not get ",
+                                        "text column as non-lossy utf8 id {}"
+                                    ),
+                                    id
+                                );
+                                String::from_utf8_lossy(buf).into_owned()
+                            }
+                        }
+                    }
+                }
+                _ => String::new(),
+            };
+            let param = match row.get_ref(9)? {
+                rusqlite::types::ValueRef::Text(buf) if !buf.is_empty() => {
+                    std::str::from_utf8(buf)
+                        .ok()
+                        .and_then(|s| s.parse().ok())
+                        .unwrap_or_default()
+                }
+                _ => Params::default(),
+            };
+            Ok(Message {
+                id,
+                chat_id: row.get(0)?,
+                from_id: row.get(1)?,
+                to_id: row.get(2)?,
+                timestamp_sort: row.get(3)?,
+                timestamp_sent: row.get(4)?,
+                viewtype: row.get(5).unwrap_or_default(),
+                state: state.with_mdns(has_mdns),
+                text,
+                param,
+                hidden: row.get(10)?,
+                chat_visibility,
+                chat_blocked,
+                ..Default::default()
+            })
+        }) {
+            Ok(msg) => Ok(Some(msg)),
+            Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+            Err(err) => {
+                Err(err).with_context(|| format!("failed to load message {id} from the database"))
+            }
+        }
     }
 
     /// Loads the message with given Message-ID from the database.

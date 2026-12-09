@@ -275,9 +275,9 @@ impl Message {
         };
 
         let text = if approx_chars > 0 {
-            truncate(self.text.trim(), approx_chars).to_string()
+            truncate(self.text.trim(), approx_chars)
         } else {
-            self.text.trim().to_string()
+            Cow::Borrowed(self.text.trim())
         };
 
         let summary = if let Some(type_file) = type_file {
@@ -288,16 +288,14 @@ impl Message {
             }
         } else if append_text && !text.is_empty() {
             if emoji.is_some() {
-                text
+                text.into_owned()
             } else if let Some(type_name) = type_name {
                 format!("{type_name} – {text}")
             } else {
-                text
+                text.into_owned()
             }
-        } else if let Some(type_name) = type_name {
-            type_name
         } else {
-            "".to_string()
+            type_name.unwrap_or_default()
         };
 
         let emoji = emoji.filter(|_| add_type_emoji);
@@ -307,7 +305,7 @@ impl Message {
             summary
         };
 
-        let summary = if summary.is_empty() && self.quoted_text().is_some() {
+        let summary = if summary.is_empty() && self.param.exists(Param::Quote) {
             stock_str::reply_noun(context)
         } else {
             summary
@@ -320,11 +318,39 @@ impl Message {
         };
 
         if approx_chars > 0 {
-            summary.split_whitespace().collect::<Vec<&str>>().join(" ")
+            collapse_whitespace(summary)
         } else {
             summary
         }
     }
+}
+
+fn collapse_whitespace(s: String) -> String {
+    let mut needs_collapse = false;
+    let mut prev_was_space = true;
+    for ch in s.chars() {
+        if ch.is_whitespace() {
+            if ch != ' ' || prev_was_space {
+                needs_collapse = true;
+                break;
+            }
+            prev_was_space = true;
+        } else {
+            prev_was_space = false;
+        }
+    }
+    if !needs_collapse && (!prev_was_space || s.is_empty()) {
+        return s;
+    }
+
+    let mut out = String::with_capacity(s.len());
+    for (i, word) in s.split_whitespace().enumerate() {
+        if i > 0 {
+            out.push(' ');
+        }
+        out.push_str(word);
+    }
+    out
 }
 
 #[cfg(test)]
