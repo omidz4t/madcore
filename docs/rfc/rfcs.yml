@@ -50,7 +50,7 @@ rfcs:
     file: docs/rfc/rfc1847.txt
     url: https://datatracker.ietf.org/doc/html/rfc1847
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [17, 35]
       - path: src/decrypt.rs
         lines: [521]
@@ -63,7 +63,7 @@ rfcs:
     file: docs/rfc/rfc1928.txt
     url: https://datatracker.ietf.org/doc/html/rfc1928
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [8, 36]
       - path: src/net/proxy.rs
         lines: [28]
@@ -72,7 +72,7 @@ rfcs:
     file: docs/rfc/rfc2045.txt
     url: https://datatracker.ietf.org/doc/html/rfc2045
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [9, 37]
       - path: src/mimefactory.rs
         lines: [313]
@@ -81,7 +81,7 @@ rfcs:
     file: docs/rfc/rfc2046.txt
     url: https://datatracker.ietf.org/doc/html/rfc2046
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [9, 38]
       - path: src/mimeparser.rs
         lines: [1147]
@@ -92,7 +92,7 @@ rfcs:
     file: docs/rfc/rfc2047.txt
     url: https://datatracker.ietf.org/doc/html/rfc2047
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [12, 39]
       - path: src/mimeparser/mimeparser_tests.rs
         lines: [71]
@@ -101,7 +101,7 @@ rfcs:
     file: docs/rfc/rfc2087.txt
     url: https://datatracker.ietf.org/doc/html/rfc2087
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [15, 40]
       - path: src/imap/capabilities.rs
         lines: [13]
@@ -110,7 +110,7 @@ rfcs:
     file: docs/rfc/rfc2177.txt
     url: https://datatracker.ietf.org/doc/html/rfc2177
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [14, 41]
       - path: src/imap/capabilities.rs
         lines: [9]
@@ -119,9 +119,9 @@ rfcs:
     file: docs/rfc/rfc2183.txt
     url: https://datatracker.ietf.org/doc/html/rfc2183
     files:
-      - path: docs/CHANGELOG.md
+      - path: docs/wiki/Changelog.md
         lines: [8603]
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [9, 42]
       - path: src/mimefactory.rs
         lines: [2150]
@@ -130,9 +130,9 @@ rfcs:
     file: docs/rfc/rfc2231.txt
     url: https://datatracker.ietf.org/doc/html/rfc2231
     files:
-      - path: docs/CHANGELOG.md
+      - path: docs/wiki/Changelog.md
         lines: [7828]
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [12, 43]
       - path: src/mimeparser.rs
         lines: [2295]
@@ -150,7 +150,7 @@ rfcs:
     file: docs/rfc/rfc2387.txt
     url: https://datatracker.ietf.org/doc/html/rfc2387
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [9, 44]
   - rfc: 2397
     title: "The \"data\" URL scheme"
@@ -187,7 +187,7 @@ rfcs:
     file: docs/rfc/rfc2919.txt
     url: https://datatracker.ietf.org/doc/html/rfc2919
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [23, 45]
       - path: src/headerdef.rs
         lines: [39]
@@ -196,7 +196,7 @@ rfcs:
     file: docs/rfc/rfc2971.txt
     url: https://datatracker.ietf.org/doc/html/rfc2971
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [16, 46]
       - path: src/context.rs
         lines: [280]
@@ -237,7 +237,7 @@ rfcs:
     file: docs/rfc/rfc3501.txt
     url: https://datatracker.ietf.org/doc/html/rfc3501
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [7, 47]
       - path: src/imap.rs
         lines: [1430, 1645, 1665]
@@ -248,9 +248,9 @@ rfcs:
     file: docs/rfc/rfc3503.txt
     url: https://datatracker.ietf.org/doc/html/rfc3503
     files:
-      - path: docs/CHANGELOG.md
+      - path: docs/wiki/Changelog.md
         lines: [1941]
-      - path: docs/spec.md
+      - path: docs/wiki/Core-Specification.md
         lines: [605]
   - rfc: 3676
     title: "The Text/Plain Format and DelSp Parameters"
@@ -259,7 +259,7 @@ rfcs:
     files:
       - path: crates/format-flowed/src/lib.rs
         lines: [4, 7, 16, 20, 34, 41, 60]
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [10, 48]
       - path: src/plaintext.rs
         lines: [180]
@@ -270,7 +270,7 @@ rfcs:
     file: docs/rfc/rfc3834.txt
     url: https://datatracker.ietf.org/doc/html/rfc3834
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [23, 49]
       - path: src/headerdef.rs
         lines: [53]
@@ -281,7 +281,7 @@ rfcs:
     file: docs/rfc/rfc4880.txt
     url: https://datatracker.ietf.org/doc/html/rfc4880
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [17, 50]
       - path: src/key.rs
         lines: [395, 397, 402]
@@ -318,16 +318,16 @@ rfcs:
     file: docs/rfc/rfc5321.txt
     url: https://datatracker.ietf.org/doc/html/rfc5321
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [7, 51]
   - rfc: 5322
     title: "Internet Message Format"
     file: docs/rfc/rfc5322.txt
     url: https://datatracker.ietf.org/doc/html/rfc5322
     files:
-      - path: docs/spec.md
+      - path: docs/wiki/Core-Specification.md
         lines: [47, 48]
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [7, 52]
       - path: src/aheader.rs
         lines: [67]
@@ -356,7 +356,7 @@ rfcs:
     file: docs/rfc/rfc6154.txt
     url: https://datatracker.ietf.org/doc/html/rfc6154
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [13, 53]
   - rfc: 6350
     title: "vCard Format Specification"
@@ -365,16 +365,16 @@ rfcs:
     files:
       - path: crates/deltachat-contact-tools/src/vcard.rs
         lines: [38, 67, 219, 240, 266]
-      - path: docs/spec.md
+      - path: docs/wiki/Core-Specification.md
         lines: [568]
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [26, 54]
   - rfc: 6522
     title: "The Multipart/Report Media Type for the Reporting of Mail System Administrative Messages"
     file: docs/rfc/rfc6522.txt
     url: https://datatracker.ietf.org/doc/html/rfc6522
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [25, 55]
       - path: src/mimefactory.rs
         lines: [2272, 2275, 2280, 2398]
@@ -394,14 +394,14 @@ rfcs:
     file: docs/rfc/rfc6749.txt
     url: https://datatracker.ietf.org/doc/html/rfc6749
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [56]
   - rfc: 7162
     title: "IMAP Extensions: Quick Flag Changes Resynchronization (CONDSTORE) and Quick Mailbox Resynchronization (QRESYNC)"
     file: docs/rfc/rfc7162.txt
     url: https://datatracker.ietf.org/doc/html/rfc7162
     files:
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [57]
   - rfc: 7230
     title: "Hypertext Transfer Protocol (HTTP/1.1): Message Syntax and Routing"
@@ -429,9 +429,9 @@ rfcs:
     file: docs/rfc/rfc8098.txt
     url: https://datatracker.ietf.org/doc/html/rfc8098
     files:
-      - path: docs/spec.md
+      - path: docs/wiki/Core-Specification.md
         lines: [604]
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [27, 58]
       - path: src/headerdef.rs
         lines: [20]
@@ -458,9 +458,9 @@ rfcs:
     file: docs/rfc/rfc9078.txt
     url: https://datatracker.ietf.org/doc/html/rfc9078
     files:
-      - path: docs/spec.md
+      - path: docs/wiki/Core-Specification.md
         lines: [556, 560]
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [11, 59]
       - path: src/mimeparser.rs
         lines: [2204]
@@ -504,11 +504,11 @@ rfcs:
     file: docs/rfc/rfc9788.txt
     url: https://datatracker.ietf.org/doc/html/rfc9788
     files:
-      - path: docs/CHANGELOG.md
+      - path: docs/wiki/Changelog.md
         lines: [63, 1940, 1975]
-      - path: docs/spec.md
+      - path: docs/wiki/Core-Specification.md
         lines: [42, 43]
-      - path: docs/standards.md
+      - path: docs/wiki/Standards.md
         lines: [20, 60]
       - path: src/chat/chat_tests.rs
         lines: [6864]

@@ -14,12 +14,14 @@
 
 ## Documentation
 
-- **[CLI Client Guide](docs/cli.md)** — Installing Rust/Cargo and using `deltachat-repl`
-- **[Building & Installation](docs/building.md)** — Building `libdeltachat` via CMake, Cargo features, and updating provider data
-- **[Development & Testing](docs/development.md)** — Running tests, debugging environment variables, expensive tests, and fuzzing
-- **[Language Bindings & Frontends](docs/sdk.md)** — C, TypeScript, Qt, Python SDKs and frontend projects
+All guides and specifications live in the **[Madcore Wiki](https://github.com/omidz4t/madcore/wiki)** (also tracked as a submodule at `docs/wiki/`):
+
+- **[CLI Client Guide](https://github.com/omidz4t/madcore/wiki/CLI-Client-Guide)** — Installing Rust/Cargo and using `deltachat-repl`
+- **[Building & Installation](https://github.com/omidz4t/madcore/wiki/Building-and-Installation)** — Building `libdeltachat` via CMake, Cargo features, and updating provider data
+- **[Development & Testing](https://github.com/omidz4t/madcore/wiki/Development-and-Testing)** — Running tests, debugging environment variables, expensive tests, and fuzzing
+- **[SDKs & Frontends](https://github.com/omidz4t/madcore/wiki/SDKs-and-Frontends)** — C, TypeScript, Qt, Python SDKs and frontend projects
+- **[Core Specification](https://github.com/omidz4t/madcore/wiki/Core-Specification)** · **[Standards](https://github.com/omidz4t/madcore/wiki/Standards)** · **[WebXDC](https://github.com/omidz4t/madcore/wiki/WebXDC)** · **[Contributing](https://github.com/omidz4t/madcore/wiki/Contributing)** · **[Changelog](https://github.com/omidz4t/madcore/wiki/Changelog)**
 - **[RFC Reference Library](docs/rfc/README.md)** — Offline copies of all 54 referenced IETF RFCs and [file-to-RFC map](docs/rfc/rfcs.yml)
-- **[Core Specification](docs/spec.md)** · **[Standards](docs/standards.md)** · **[WebXDC](docs/webxdc.md)** · **[Contributing](docs/CONTRIBUTING.md)** · **[Changelog](docs/CHANGELOG.md)**
 
 ## License
 

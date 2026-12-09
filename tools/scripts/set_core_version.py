@@ -104,12 +104,12 @@ def main():
 
     if not newversion.endswith("-dev"):
         found = False
-        for line in Path("docs/CHANGELOG.md").open():
+        for line in Path("docs/wiki/Changelog.md").open():
             if line == f"## [{newversion}] - {today}\n":
                 found = True
         if not found:
             raise SystemExit(
-                f"docs/CHANGELOG.md contains no entry for version: {newversion}"
+                f"docs/wiki/Changelog.md contains no entry for version: {newversion}"
             )
 
     for toml_filename in toml_list:
