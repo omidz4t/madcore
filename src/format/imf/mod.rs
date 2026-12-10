@@ -3,4 +3,4 @@
 pub mod headerdef;
 pub(crate) mod mimefactory;
 pub mod mimeparser;
-pub mod receive_imf;
+pub mod receive;

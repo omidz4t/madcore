@@ -6,6 +6,10 @@ pub(crate) mod test_utils;
 mod account_events;
 #[path = "aeap.spec.rs"]
 mod aeap;
+#[path = "e2ee.spec.rs"]
+mod e2ee;
 mod pre_messages;
+#[path = "shared_secret_decryption.spec.rs"]
+mod shared_secret_decryption;
 #[path = "verified_chats.spec.rs"]
 mod verified_chats;

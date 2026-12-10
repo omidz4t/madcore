@@ -7,10 +7,12 @@ rfcs:
     file: docs/rfc/drafts/rfc724.txt
     url: https://datatracker.ietf.org/doc/html/rfc724
     files:
+      - path: docs/guides/naming-conventions.md
+        lines: [143]
       - path: src/account/sync.rs
         lines: [96, 97, 100]
-      - path: src/messaging/chat.rs
-        lines: [4576]
+      - path: src/messaging/chat/forward.rs
+        lines: [150]
       - path: src/messaging/message.rs
         lines: [925]
       - path: src/messaging/reaction/broadcast_reactions.rs
@@ -31,9 +33,9 @@ rfcs:
       - path: src/format/imf/mimeparser.rs
         lines: [1103, 1858]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [593, 647, 669, 714, 1636, 1703]
-      - path: src/format/imf/receive_imf.spec.rs
-        lines: [284]
+        lines: [597, 651, 673, 718, 1640, 1707]
+      - path: src/format/imf/receive/mod.spec.rs
+        lines: [73]
       - path: src/format/text/html.rs
         lines: [73]
       - path: src/transport/email/imap/session.rs
@@ -54,8 +56,8 @@ rfcs:
         lines: [15, 33]
       - path: src/format/imf/mimeparser.rs
         lines: [1217]
-      - path: src/format/imf/receive_imf.spec.rs
-        lines: [2930]
+      - path: src/format/imf/receive/mod.spec.rs
+        lines: [553]
       - path: src/security/decrypt.rs
         lines: [519]
   - rfc: 1928
@@ -86,7 +88,7 @@ rfcs:
       - path: src/format/imf/mimeparser.rs
         lines: [1147]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [1918, 1929, 2141, 2142]
+        lines: [1922, 1933, 2147, 2148]
   - rfc: 2047
     title: "MIME (Multipurpose Internet Mail Extensions) Part Three: Message Header Extensions for Non-ASCII Text"
     file: docs/rfc/drafts/rfc2047.txt
@@ -136,8 +138,8 @@ rfcs:
         lines: [10, 41]
       - path: src/format/imf/mimeparser.rs
         lines: [2295]
-      - path: src/format/imf/receive_imf.spec.rs
-        lines: [1650]
+      - path: src/format/imf/receive/parts.spec.rs
+        lines: [61]
   - rfc: 2369
     title: "The Use of URLs as Meta-Syntax for Core Mail List Commands and their Transport through Message Header Fields"
     file: docs/rfc/drafts/rfc2369.txt
@@ -259,6 +261,8 @@ rfcs:
     files:
       - path: crates/format-flowed/src/lib.rs
         lines: [4, 7, 16, 20, 34, 41, 60]
+      - path: docs/guides/project-structure.md
+        lines: [25]
       - path: docs/wiki/Standards.md
         lines: [8, 46]
       - path: src/format/text/plaintext.rs
@@ -325,6 +329,8 @@ rfcs:
     file: docs/rfc/drafts/rfc5322.txt
     url: https://datatracker.ietf.org/doc/html/rfc5322
     files:
+      - path: docs/guides/project-structure.md
+        lines: [114]
       - path: docs/wiki/Core-Specification.md
         lines: [45, 46]
       - path: docs/wiki/Standards.md
@@ -333,8 +339,8 @@ rfcs:
         lines: [1157]
       - path: src/format/imf/mod.rs
         lines: [1]
-      - path: src/messaging/chat.rs
-        lines: [1708, 1734]
+      - path: src/messaging/chat/send.rs
+        lines: [79, 105]
       - path: src/security/aheader.rs
         lines: [67]
   - rfc: 5464
@@ -383,7 +389,7 @@ rfcs:
       - path: src/format/imf/mimeparser.rs
         lines: [1232]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [616]
+        lines: [620]
   - rfc: 6533
     title: "Internationalized Delivery Status and Disposition Notifications"
     file: docs/rfc/drafts/rfc6533.txt
@@ -467,7 +473,7 @@ rfcs:
       - path: src/format/imf/mimeparser.rs
         lines: [2204]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [1719]
+        lines: [1723]
       - path: src/messaging/reaction/mod.rs
         lines: [7, 9, 15]
       - path: src/messaging/reaction/mod.spec.rs
@@ -519,6 +525,6 @@ rfcs:
       - path: src/format/imf/mimeparser.rs
         lines: [1393, 1709, 1724, 2136]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [1431]
-      - path: src/messaging/chat.spec.rs
-        lines: [6864]
+        lines: [1435]
+      - path: src/messaging/chat/group.spec.rs
+        lines: [2678]

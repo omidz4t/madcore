@@ -2,9 +2,6 @@
 
 pub(crate) mod aheader;
 pub(crate) mod decrypt;
-#[cfg(test)]
-#[path = "e2ee.spec.rs"]
-mod e2ee;
 pub mod key;
 pub(crate) mod keyupdate;
 #[cfg(feature = "internals")]

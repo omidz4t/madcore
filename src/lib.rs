@@ -69,7 +69,8 @@ pub use account::stats::{SecurejoinSource, SecurejoinUiPath};
 pub use account::{accounts, appversions, config, context, imex, push};
 pub use common::{color, constants, log, release, stock_str, tools};
 pub use features::{calls, location, peer_channels, webxdc};
-pub use format::imf::{headerdef, mimeparser, receive_imf};
+pub use format::imf::receive as receive_imf;
+pub use format::imf::{headerdef, mimeparser};
 pub use format::text::{html, plaintext};
 pub use messaging::{
     chat, chatlist, contact, download, ephemeral, message, pinned_messages, reaction, summary,

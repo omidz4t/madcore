@@ -2514,8 +2514,5 @@ async fn handle_ndn(
 }
 
 #[cfg(test)]
-#[path = "shared_secret_decryption.spec.rs"]
-mod shared_secret_decryption_tests;
-#[cfg(test)]
 #[path = "mimeparser.spec.rs"]
 mod tests;

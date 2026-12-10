@@ -1,12 +1,15 @@
-use super::*;
+use anyhow::Result;
+
+use crate::EventType;
 use crate::chat::{ChatId, create_broadcast, load_broadcast_secret};
+use crate::context::Context;
 use crate::key::{load_self_secret_key, self_fingerprint};
+use crate::message::MsgId;
 use crate::pgp;
 use crate::qr::{Qr, check_qr};
 use crate::receive_imf::receive_imf;
 use crate::securejoin::{get_securejoin_qr, join_securejoin};
 use crate::test_utils::{TestContext, TestContextManager};
-use anyhow::Result;
 
 /// Tests that the following attack isn't possible:
 ///
