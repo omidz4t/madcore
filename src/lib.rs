@@ -40,94 +40,63 @@ extern crate rusqlite;
 #[macro_use]
 extern crate strum_macros;
 
+// `common` and `storage` are declared first with `#[macro_use]` so logging macros
+// (`info!`, `error!`) and `params_slice!` are in scope across every domain module.
 #[macro_use]
-pub mod log;
-
-#[cfg(feature = "internals")]
+pub mod common;
 #[macro_use]
-pub mod sql;
-#[cfg(not(feature = "internals"))]
-#[macro_use]
-mod sql;
+pub mod storage;
 
-pub mod headerdef;
-
-pub(crate) mod events;
-pub use events::*;
-
-mod aheader;
-pub mod appversions;
-mod autorelay;
-pub mod blob;
-pub mod calls;
-pub mod chat;
-pub mod chatlist;
-pub mod config;
-mod configure;
-pub mod constants;
-pub mod contact;
-pub mod context;
-mod decrypt;
-pub mod download;
-mod e2ee;
-pub mod ephemeral;
-mod imap;
-pub mod imex;
-pub mod key;
-mod keyupdate;
-pub mod location;
-pub mod login_param;
-pub mod message;
-mod mimefactory;
-pub mod mimeparser;
-mod param;
-#[cfg(not(feature = "internals"))]
-mod pgp;
-#[cfg(feature = "internals")]
-pub mod pgp;
-pub mod pinned_messages;
-pub mod provider;
-pub mod qr;
-pub mod qr_code_generator;
-pub mod quota;
-pub mod release;
-mod scheduler;
-pub mod securejoin;
-mod simplify;
-mod smtp;
-pub mod stock_str;
-pub mod storage_usage;
-mod sync;
-mod token;
-pub mod transport;
-mod update_helper;
-pub mod webxdc;
-#[macro_use]
-mod dehtml;
-pub mod color;
-pub mod html;
+pub mod account;
+pub mod features;
+pub mod format;
+pub mod messaging;
 pub mod net;
-pub mod plaintext;
-pub mod push;
-mod stats;
-pub use stats::SecurejoinSource;
-pub use stats::SecurejoinUiPath;
-pub mod summary;
-
-pub mod receive_imf;
-pub mod tools;
-
-pub mod accounts;
-pub mod peer_channels;
-pub mod reaction;
+pub mod security;
+pub mod transport;
 
 #[cfg(feature = "internals")]
+#[path = "../tools/profiling/internals.rs"]
 pub mod internals_for_benches;
+
+#[cfg(test)]
+#[path = "../tests/core/mod.rs"]
+mod testing;
+
+// Flat public re-exports for backwards compatibility with workspace crates and SDKs.
+pub use account::events::{Event, EventEmitter, EventType, Events};
+pub use account::stats::{SecurejoinSource, SecurejoinUiPath};
+pub use account::{accounts, appversions, config, context, imex, push};
+pub use common::{color, constants, log, release, stock_str, tools};
+pub use features::{calls, location, peer_channels, webxdc};
+pub use format::imf::{headerdef, mimeparser, receive_imf};
+pub use format::text::{html, plaintext};
+pub use messaging::{
+    chat, chatlist, contact, download, ephemeral, message, pinned_messages, reaction, summary,
+};
+#[cfg(feature = "internals")]
+pub use security::pgp;
+pub use security::{key, qr, qr_code_generator, securejoin};
+#[cfg(feature = "internals")]
+pub use storage::sql;
+pub use storage::{blob, storage_usage};
+pub use transport::email::{login_param, provider, quota};
+
+// Internal flat aliases so modules across domains can import peers concisely via `crate::*`.
+pub(crate) use account::events::chatlist_events;
+pub(crate) use account::{events, stats, sync};
+pub(crate) use format::imf::mimefactory;
+pub(crate) use format::text::{dehtml, simplify};
+#[cfg(not(feature = "internals"))]
+pub(crate) use security::pgp;
+pub(crate) use security::{aheader, decrypt, keyupdate, token};
+pub(crate) use storage::param;
+#[cfg(not(feature = "internals"))]
+pub(crate) use storage::sql;
+#[cfg(test)]
+pub(crate) use testing::test_utils;
+pub(crate) use transport::email::{autorelay, configure, imap, smtp};
+pub(crate) use transport::scheduler;
 
 /// If set IMAP/incoming and SMTP/outgoing MIME messages will be printed.
 pub const DCC_MIME_DEBUG: &str = "DCC_MIME_DEBUG";
-
-#[cfg(test)]
-mod test_utils;
-#[cfg(test)]
-mod tests;

@@ -27,4 +27,4 @@ def test_event_on_configuration(acf: RPCAccountFactory) -> None:
     future()
 
 
-# other tests are written in rust: src/tests/account_events.rs
+# other tests are written in rust: tests/core/account_events.spec.rs

@@ -1,0 +1,365 @@
+//! # Message summary for chatlist.
+
+use std::borrow::Cow;
+use std::fmt;
+use std::str;
+
+use anyhow::Result;
+use num_traits::FromPrimitive;
+
+use crate::calls::CallState;
+use crate::chat::Chat;
+use crate::constants::Chattype;
+use crate::constants::DC_DESIRED_TEXT_LEN;
+use crate::contact::{Contact, ContactId};
+use crate::context::Context;
+use crate::message::{Message, MessageState, Viewtype};
+use crate::mimeparser::SystemMessage;
+use crate::param::Param;
+use crate::stock_str;
+use crate::stock_str::msg_reacted;
+use crate::tools::truncate;
+
+/// Prefix displayed before message and separated by ":" in the chatlist.
+#[derive(Debug)]
+pub enum SummaryPrefix {
+    /// Username.
+    Username(String),
+
+    /// Stock string saying "Draft".
+    Draft(String),
+
+    /// Stock string saying "Me".
+    Me(String),
+}
+
+impl fmt::Display for SummaryPrefix {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            SummaryPrefix::Username(username) => write!(f, "{username}"),
+            SummaryPrefix::Draft(text) => write!(f, "{text}"),
+            SummaryPrefix::Me(text) => write!(f, "{text}"),
+        }
+    }
+}
+
+/// Message summary.
+#[derive(Debug, Default)]
+pub struct Summary {
+    /// Part displayed before ":", such as an username or a string "Draft".
+    pub prefix: Option<SummaryPrefix>,
+
+    /// Summary text, always present.
+    pub text: String,
+
+    /// Message timestamp.
+    pub timestamp: i64,
+
+    /// Message state.
+    pub state: MessageState,
+}
+
+impl Summary {
+    /// Constructs chatlist summary
+    /// from the provided message, chat and message author contact snapshots.
+    pub async fn new_with_reaction_details(
+        context: &Context,
+        msg: &Message,
+        chat: &Chat,
+        contact: Option<&Contact>,
+    ) -> Result<Summary> {
+        let is_broadcast = matches!(chat.typ, Chattype::InBroadcast | Chattype::OutBroadcast);
+        if !is_broadcast
+            && let Some((reaction_msg, reaction_contact_id, reaction)) = chat
+                .get_last_reaction_if_newer_than(context, msg.timestamp_sort)
+                .await?
+        {
+            // there is a reaction newer than the latest message, show that.
+            // sorting and therefore date is still the one of the last message,
+            // the reaction is more sth. that overlays temporarily.
+            let summary = reaction_msg.get_summary_text_without_prefix(context).await;
+            return Ok(Summary {
+                prefix: None,
+                text: msg_reacted(context, reaction_contact_id, &reaction, &summary).await,
+                timestamp: msg.get_timestamp(), // message timestamp (not reaction) to make timestamps more consistent with chats ordering
+                state: msg.state, // message state (not reaction) - indicating if it was me sending the last message
+            });
+        }
+        Self::new(context, msg, chat, contact).await
+    }
+
+    /// Constructs search result summary
+    /// from the provided message, chat and message author contact snapshots.
+    pub async fn new(
+        context: &Context,
+        msg: &Message,
+        chat: &Chat,
+        contact: Option<&Contact>,
+    ) -> Result<Summary> {
+        let prefix = if msg.state == MessageState::OutDraft {
+            Some(SummaryPrefix::Draft(stock_str::draft(context)))
+        } else if msg.from_id == ContactId::SELF {
+            if msg.is_info() || msg.viewtype == Viewtype::Call || chat.typ == Chattype::OutBroadcast
+            {
+                None
+            } else {
+                Some(SummaryPrefix::Me(stock_str::self_msg(context)))
+            }
+        } else if chat.typ == Chattype::Group
+            || chat.typ == Chattype::Mailinglist
+            || chat.is_self_talk()
+        {
+            if msg.is_info() || contact.is_none() {
+                None
+            } else {
+                msg.get_override_sender_name()
+                    .or_else(|| contact.map(|contact| msg.get_sender_name(contact)))
+                    .map(SummaryPrefix::Username)
+            }
+        } else {
+            None
+        };
+
+        Ok(Summary {
+            prefix,
+            text: msg.get_summary_text(context).await,
+            timestamp: msg.get_timestamp(),
+            state: msg.state,
+        })
+    }
+
+    /// Returns the [`Summary::text`] attribute truncated to an approximate length.
+    pub fn truncated_text(&self, approx_chars: usize) -> Cow<'_, str> {
+        truncate(&self.text, approx_chars)
+    }
+}
+
+impl Message {
+    /// Returns a summary text with emoji and "Forwarded:" prefixes.
+    /// This is the standard summary to be used in chatlists, notifications etc.
+    pub(crate) async fn get_summary_text(&self, context: &Context) -> String {
+        let add_forwarded = true;
+        let add_type_emoji = true;
+        self.get_summary_text_ext(context, add_forwarded, add_type_emoji, DC_DESIRED_TEXT_LEN)
+            .await
+    }
+
+    /// Returns a summary text with emoji prefixes but without "Forwarded:" prefix.
+    /// Used for shorter reaction summaries as "USER reacts 👋 to SUMMARY"
+    async fn get_summary_text_without_prefix(&self, context: &Context) -> String {
+        let add_forwarded = false;
+        let add_type_emoji = true;
+        self.get_summary_text_ext(context, add_forwarded, add_type_emoji, DC_DESIRED_TEXT_LEN)
+            .await
+    }
+
+    /// Returns a summary text with optional "Forwarded:" and emoji prefixes and optionally converting to one line.
+    pub async fn get_summary_text_ext(
+        &self,
+        context: &Context,
+        add_forwarded: bool,
+        add_type_emoji: bool,
+        approx_chars: usize,
+    ) -> String {
+        let (emoji, type_name, type_file, append_text);
+        let viewtype = match self
+            .param
+            .get_i64(Param::PostMessageViewtype)
+            .and_then(Viewtype::from_i64)
+        {
+            Some(vt) => vt,
+            None => self.viewtype,
+        };
+        match viewtype {
+            Viewtype::Image => {
+                emoji = Some("📷");
+                type_name = Some(stock_str::image(context));
+                type_file = None;
+                append_text = true;
+            }
+            Viewtype::Gif => {
+                emoji = None;
+                type_name = Some(stock_str::gif(context));
+                type_file = None;
+                append_text = true;
+            }
+            Viewtype::Sticker => {
+                emoji = None;
+                type_name = Some(stock_str::sticker(context));
+                type_file = None;
+                append_text = true;
+            }
+            Viewtype::Video => {
+                emoji = Some("🎥");
+                type_name = Some(stock_str::video(context));
+                type_file = None;
+                append_text = true;
+            }
+            Viewtype::Voice => {
+                emoji = Some("🎤");
+                type_name = Some(stock_str::voice_message(context));
+                type_file = None;
+                append_text = true;
+            }
+            Viewtype::Audio => {
+                emoji = Some("🎵");
+                type_name = Some(stock_str::audio(context));
+                type_file = self.get_filename();
+                append_text = true
+            }
+            Viewtype::File => {
+                emoji = Some("📎");
+                type_name = Some(stock_str::file(context));
+                type_file = self.get_filename();
+                append_text = true
+            }
+            Viewtype::Webxdc => {
+                emoji = Some("📱");
+                type_name = None;
+                if self.viewtype == Viewtype::Webxdc {
+                    type_file = Some(
+                        self.get_webxdc_info(context)
+                            .await
+                            .map(|info| info.name)
+                            .unwrap_or_else(|_| "ErrWebxdcName".to_string()),
+                    );
+                } else {
+                    type_file = self.get_filename();
+                }
+                append_text = true;
+            }
+            Viewtype::Vcard => {
+                emoji = Some("👤");
+                type_name = None;
+                if self.viewtype == Viewtype::Vcard {
+                    type_file = self.param.get(Param::Summary1).map(|s| s.to_string());
+                } else {
+                    type_file = None;
+                }
+                append_text = true;
+            }
+            Viewtype::Call => {
+                let call_info = context.load_call_by_message(self.clone());
+                let has_video = call_info.as_ref().is_some_and(|c| c.has_video_initially());
+                let call_state = call_info
+                    .as_ref()
+                    .map_or(CallState::Alerting, |c| c.call_state());
+                emoji = Some(if has_video { "🎥" } else { "📞" });
+                type_name = Some(match call_state {
+                    CallState::Alerting | CallState::Active | CallState::Completed { .. } => {
+                        if self.from_id == ContactId::SELF {
+                            stock_str::outgoing_call(context, has_video)
+                        } else {
+                            stock_str::incoming_call(context, has_video)
+                        }
+                    }
+                    CallState::Missed => stock_str::missed_call(context),
+                    CallState::Declined => stock_str::declined_call(context),
+                    CallState::Canceled => stock_str::canceled_call(context),
+                });
+                type_file = None;
+                append_text = false
+            }
+            Viewtype::Text | Viewtype::Unknown => {
+                emoji = None;
+                if self.param.get_cmd() == SystemMessage::LocationOnly {
+                    type_name = Some(stock_str::location(context));
+                    type_file = None;
+                    append_text = false;
+                } else {
+                    type_name = None;
+                    type_file = None;
+                    append_text = true;
+                }
+            }
+        };
+
+        let text = if approx_chars > 0 {
+            truncate(self.text.trim(), approx_chars)
+        } else {
+            Cow::Borrowed(self.text.trim())
+        };
+
+        let summary = if let Some(type_file) = type_file {
+            if append_text && !text.is_empty() {
+                format!("{type_file} – {text}")
+            } else {
+                type_file
+            }
+        } else if append_text && !text.is_empty() {
+            if emoji.is_some() {
+                text.into_owned()
+            } else if let Some(type_name) = type_name {
+                format!("{type_name} – {text}")
+            } else {
+                text.into_owned()
+            }
+        } else {
+            type_name.unwrap_or_default()
+        };
+
+        let emoji = emoji.filter(|_| add_type_emoji);
+        let summary = if let Some(emoji) = emoji {
+            format!("{emoji} {summary}")
+        } else {
+            summary
+        };
+
+        let summary = if summary.is_empty() && self.param.exists(Param::Quote) {
+            stock_str::reply_noun(context)
+        } else {
+            summary
+        };
+
+        let summary = if add_forwarded && self.is_forwarded() {
+            format!("{}: {}", stock_str::forwarded(context), summary)
+        } else {
+            summary
+        };
+
+        if approx_chars > 0 {
+            collapse_whitespace(summary)
+        } else {
+            summary
+        }
+    }
+}
+
+fn collapse_whitespace(s: String) -> String {
+    let mut needs_collapse = false;
+    let mut prev_was_space = true;
+    for ch in s.chars() {
+        if ch.is_whitespace() {
+            if ch != ' ' || prev_was_space {
+                needs_collapse = true;
+                break;
+            }
+            prev_was_space = true;
+        } else {
+            prev_was_space = false;
+        }
+    }
+    if !needs_collapse && (!prev_was_space || s.is_empty()) {
+        return s;
+    }
+
+    let mut out = String::with_capacity(s.len());
+    for (i, word) in s.split_whitespace().enumerate() {
+        if i > 0 {
+            out.push(' ');
+        }
+        out.push_str(word);
+    }
+    out
+}
+
+#[cfg(test)]
+/// Asserts that the summary text with and w/o prefix is `expected`.
+pub async fn assert_summary_texts(msg: &Message, ctx: &Context, expected: &str) {
+    assert_eq!(msg.get_summary_text(ctx).await, expected);
+    assert_eq!(msg.get_summary_text_without_prefix(ctx).await, expected);
+}
+
+#[cfg(test)]
+#[path = "summary.spec.rs"]
+mod tests;
