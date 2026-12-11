@@ -1,6 +1,6 @@
 //! Message list queries, media queries, and noticed/fresh state updates.
 
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 use anyhow::Result;
 
@@ -217,7 +217,7 @@ pub(crate) async fn mark_old_messages_as_noticed(
         return Ok(());
     }
 
-    let mut msgs_by_chat: HashMap<ChatId, ReceivedMsg> = HashMap::new();
+    let mut msgs_by_chat: BTreeMap<ChatId, ReceivedMsg> = BTreeMap::new();
     for msg in msgs {
         let chat_id = msg.chat_id;
         if let Some(existing_msg) = msgs_by_chat.get(&chat_id) {

@@ -1,3 +1,5 @@
+//! Async network stream abstraction over TCP, TLS, and proxy connections.
+
 use anyhow::Result;
 use fast_socks5::client::Socks5Stream;
 use std::net::SocketAddr;

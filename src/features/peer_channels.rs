@@ -130,7 +130,7 @@ impl Iroh {
         let ctx = ctx.clone();
         let subscribe_loop = tokio::spawn(async move {
             if let Err(e) = subscribe_loop(&ctx, gossip_receiver, topic, msg_id, join_tx).await {
-                warn!(ctx, "subscribe_loop failed: {e}")
+                warn!(ctx, "Peer channel subscribe loop failed: {e:#}.");
             }
         });
 

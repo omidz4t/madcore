@@ -763,7 +763,8 @@ impl Imap {
                 download_later.len(),
             );
             let trans_fn = |t: &mut rusqlite::Transaction| {
-                let mut stmt = t.prepare("INSERT OR IGNORE INTO available_post_msgs VALUES (?)")?;
+                let mut stmt =
+                    t.prepare("INSERT OR IGNORE INTO available_post_msgs (rfc724_mid) VALUES (?)")?;
                 for rfc724_mid in available_post_msgs {
                     stmt.execute((rfc724_mid,))
                         .context("INSERT OR IGNORE INTO available_post_msgs")?;
@@ -813,7 +814,7 @@ impl Session {
                 let headers = match get_fetch_headers(&fetch) {
                     Ok(headers) => headers,
                     Err(err) => {
-                        warn!(context, "Failed to parse FETCH headers: {}", err);
+                        warn!(context, "Failed to parse FETCH headers: {err:#}.");
                         continue;
                     }
                 };

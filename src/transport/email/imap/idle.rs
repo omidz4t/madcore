@@ -1,3 +1,5 @@
+//! IMAP IDLE support for waiting on incoming mailbox updates.
+
 use std::time::Duration;
 
 use anyhow::{Context as _, Result};
@@ -112,7 +114,7 @@ impl Session {
                 info!(context, "{folder:?}: Idle wait was interrupted manually.");
             }
             Err(err) => {
-                warn!(context, "{folder:?}: Idle wait errored: {err:?}.");
+                warn!(context, "{folder:?}: Idle wait errored: {err:#}.");
             }
         }
 

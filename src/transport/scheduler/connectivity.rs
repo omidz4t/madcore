@@ -1,3 +1,5 @@
+//! Connectivity status tracking and HTML status page generation.
+
 use core::fmt;
 use std::cmp::min;
 use std::{ops::Deref, sync::Arc};

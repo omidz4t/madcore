@@ -675,7 +675,7 @@ impl<'a> Iterator for BlobDirIter<'a> {
             // silently skipping them is fine.
             match BlobObject::from_path(self.context, path) {
                 Ok(blob) => return Some(blob),
-                Err(err) => warn!(self.context, "{err}"),
+                Err(err) => warn!(self.context, "{err:#}."),
             }
         }
         None

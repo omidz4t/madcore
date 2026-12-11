@@ -295,7 +295,7 @@ async fn smtp_send(
     let status = match send_result {
         Err(send::Error::SmtpSend(err)) => {
             // Remote error, retry later.
-            info!(context, "SMTP failed to send: {:?}.", &err);
+            info!(context, "SMTP failed to send: {err:#}.");
 
             // Record failure on any error returned by the server, but not network errors.
             if matches!(
@@ -527,7 +527,7 @@ pub(crate) async fn send_msg_to_smtp(context: &Context, smtp: &mut Smtp, rowid: 
             |addr| match async_smtp::EmailAddress::new(addr.to_string()) {
                 Ok(addr) => Some(addr),
                 Err(err) => {
-                    warn!(context, "Invalid recipient: {} {:?}.", addr, err);
+                    warn!(context, "Invalid recipient {addr}: {err:#}.");
                     None
                 }
             },

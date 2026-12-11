@@ -143,15 +143,27 @@ These are enforced at compile time and denied in CI (`-D warnings`):
 
 ---
 
-## 8. Documentation Comments
+## 8. Comments & Documentation
 
-- Write summary doc comments (`/// ...`) on all public modules (`//! ...`), structs, enums, variants, fields, traits, constants, and functions following the [Rust API documentation summary-sentence convention](https://rust-lang.github.io/rfcs/1574-more-api-documentation-conventions.html#summary-sentence).
-- Document non-obvious private items too (`cargo doc --document-private-items` is used in CI).
-- Validate intra-doc links (`[`ChatId`]`, `[`Context::start_io`]`) with:
+### Doc Comments (`//!` and `///`)
+- **Module headers (`//!`):** Start every module file with a concise `//!` summary sentence describing its responsibility.
+- **Public API docs (`///`):** Document all `pub` modules, structs, enums, variants, fields, traits, constants, and functions (`missing_docs` is enforced). Start with a capitalized summary sentence ending in a period (following the [Rust API documentation summary-sentence convention](https://rust-lang.github.io/rfcs/1574-more-api-documentation-conventions.html#summary-sentence)).
+- **Private item docs:** Document non-obvious private functions and types too (`cargo doc --document-private-items` is used in CI).
+- **Intra-doc links:** Prefer Rustdoc links (`[`ChatId`]`, `[`Context::start_io`]`) and verify with:
   ```sh
   RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
   ```
-- Do not leave blank lines between a doc comment and the item it documents (`clippy::empty_line_after_doc_comments`).
+- **No blank lines after doc comments:** Never leave an empty line between `///` and the item it documents (`clippy::empty_line_after_doc_comments`).
+
+### Inline Code Comments (`//`)
+- **Explain *why*, not *what*:** Do not narrate obvious code. Use inline comments for invariants, protocol quirks, performance trade-offs, and non-obvious edge cases.
+- **Standardized tags only (no author tags):**
+  - Use plain `// TODO: <what & why>`, `// FIXME: <broken behavior>`, or `// NOTE: <important invariant>` when needed.
+  - **Never** use personal/author-tagged prefixes like `// note:(user):`, `// TODO(name):`, or `// FIXME(name):` — Git history already tracks authorship, and author tags clutter the codebase.
+  - Prefer linking an issue or stating the concrete condition for any `TODO`/`FIXME` so it stays actionable.
+- **IETF RFC citations:** Cite IETF standards as `RFC <number>` (e.g. `RFC 5322`, `RFC 3501`) so `tools/scripts/rfc/generate-rfc-map.py` automatically indexes them in `docs/rfc/rfcs.yml`. Do not write `RFC <number>` for non-IETF documents (such as Rust RFCs).
+- **No commented-out dead code:** Delete obsolete code instead of commenting it out; Git history preserves it.
+- **Keep comments accurate:** When modifying logic, update or delete stale comments in the same change.
 
 ---
 

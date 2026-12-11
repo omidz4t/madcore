@@ -196,12 +196,9 @@ pub(crate) fn gm2local_offset() -> i64 {
 /// Returns the last release timestamp as a unix timestamp compatible for comparison with time() and
 /// database times.
 pub(crate) fn get_release_timestamp() -> i64 {
-    NaiveDateTime::new(
-        *crate::release::DATE,
-        NaiveTime::from_hms_opt(0, 0, 0).unwrap(),
-    )
-    .and_utc()
-    .timestamp_millis()
+    NaiveDateTime::new(*crate::release::DATE, NaiveTime::MIN)
+        .and_utc()
+        .timestamp_millis()
         / 1_000
 }
 

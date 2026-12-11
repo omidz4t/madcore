@@ -212,7 +212,7 @@ impl ChatId {
             if let Err(err) = send_msg(context, self, &mut msg).await {
                 error!(
                     context,
-                    "Failed to send a message about ephemeral message timer change: {:?}", err
+                    "Failed to send a message about ephemeral message timer change: {err:#}."
                 );
             }
         }

@@ -287,7 +287,7 @@ pub(crate) fn render_queued_mail(
         let protected_timestamp = timestamp.saturating_sub(timestamp_offset);
         let unprotected_date =
             chrono::DateTime::<chrono::Utc>::from_timestamp(protected_timestamp, 0)
-                .unwrap()
+                .unwrap_or(chrono::DateTime::UNIX_EPOCH)
                 .to_rfc2822();
         outer_headers.extend(b"Date: ");
         outer_headers.extend(unprotected_date.as_bytes());
@@ -1083,7 +1083,7 @@ impl MimeFactory {
         };
 
         let date = chrono::DateTime::<chrono::Utc>::from_timestamp(self.timestamp, 0)
-            .unwrap()
+            .unwrap_or(chrono::DateTime::UNIX_EPOCH)
             .to_rfc2822();
         headers.push(("Date", mail_builder::headers::raw::Raw::new(date).into()));
 
@@ -2015,7 +2015,7 @@ impl MimeFactory {
                         "Chat-User-Avatar",
                         mail_builder::headers::raw::Raw::new(format!("base64:{avatar}")).into(),
                     )),
-                    Err(err) => warn!(context, "mimefactory: cannot attach selfavatar: {}", err),
+                    Err(err) => warn!(context, "Cannot attach selfavatar: {err:#}."),
                 },
                 None => headers.push((
                     "Chat-User-Avatar",
@@ -2210,7 +2210,7 @@ fn b_encode(value: &str) -> String {
 /// of messages that are not part of a chat.
 fn non_chat_headers(is_bot: bool, subject: &str) -> Vec<(&'static str, HeaderType<'static>)> {
     let date = chrono::DateTime::<chrono::Utc>::from_timestamp(time(), 0)
-        .unwrap()
+        .unwrap_or(chrono::DateTime::UNIX_EPOCH)
         .to_rfc2822();
     let mut headers = vec![
         ("To", Address::new_list(vec![hidden_recipients()]).into()),

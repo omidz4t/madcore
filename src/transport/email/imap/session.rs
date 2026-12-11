@@ -1,3 +1,5 @@
+//! Authenticated IMAP session wrapper and folder state tracking.
+
 use std::collections::BTreeMap;
 use std::ops::{Deref, DerefMut};
 

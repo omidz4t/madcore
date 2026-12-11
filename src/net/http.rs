@@ -211,7 +211,7 @@ async fn http_cache_get(context: &Context, url: &str) -> Result<Option<(Response
         Err(err) => {
             // This should not happen, but user may go into the blobdir and remove files,
             // antivirus may delete the file or there may be a bug in housekeeping.
-            warn!(context, "{err:?}.");
+            warn!(context, "{err:#}.");
             return Ok(None);
         }
     };

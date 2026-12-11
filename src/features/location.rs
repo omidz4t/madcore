@@ -578,7 +578,7 @@ pub async fn get_kml(context: &Context, chat_id: ChatId) -> Result<Option<(Strin
 fn get_kml_timestamp(utc: i64) -> String {
     // Returns a string formatted as YYYY-MM-DDTHH:MM:SSZ. The trailing `Z` indicates UTC.
     chrono::DateTime::<chrono::Utc>::from_timestamp(utc, 0)
-        .unwrap()
+        .unwrap_or(chrono::DateTime::UNIX_EPOCH)
         .format("%Y-%m-%dT%H:%M:%SZ")
         .to_string()
 }

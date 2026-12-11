@@ -1,3 +1,5 @@
+//! IMAP connection establishment, TLS/STARTTLS setup, and authentication.
+
 use std::net::SocketAddr;
 use std::ops::{Deref, DerefMut};
 
@@ -72,7 +74,10 @@ pub(crate) async fn identify_server(
     caps: async_imap::types::Capabilities,
 ) -> Result<Capabilities> {
     let server_id = if caps.has_str("ID") {
-        session.id([("name", Some("Delta Chat"))]).await?
+        session
+            .id([("name", Some("Delta Chat"))])
+            .await?
+            .map(|id| id.into_iter().collect())
     } else {
         None
     };
