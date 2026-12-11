@@ -6,6 +6,7 @@
 > - [`docs/guides/naming-conventions.md`](docs/guides/naming-conventions.md) — files, types, verbs, suffixes, events, SQL, and legacy-vs-target rules
 > - [`docs/guides/coding-guide.md`](docs/guides/coding-guide.md) — Rust 2024 lints, errors, locks, SQLite, comments, and testing
 > - [`docs/guides/contributing.md`](docs/guides/contributing.md) — branching, atomic signed commits, and PR workflow
+> - [`docs/guides/upstream-sync.md`](docs/guides/upstream-sync.md) — syncing upstream `chatmail/core` commits using `tools/upstream/upstream-map.py`
 
 ---
 
@@ -63,10 +64,11 @@ Read the local `README.md` inside any `src/**/` folder before editing it — eve
 1. **Branch off `main`:** `git checkout -b <type>/<short-kebab-description>` (`feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `chore/`). Never commit directly to `main`.
 2. **Atomic signed commits ("not too much, not too little"):** Group related changes into clean, self-contained, compiling commits signed with `git commit -S` using **Conventional Commits** (`<type>(<scope>): <imperative lowercase summary, <=72 chars, no trailing period>`, with `!` or `BREAKING CHANGE:` footer for breaking changes):
    - **Types:** `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert`.
-   - **Scopes:** Top-level domains (`common`, `storage`, `net`, `security`, `format`, `transport`, `messaging`, `account`, `features`), subsystems (`log`, `sql`, `blob`, `dns`, `http`, `proxy`, `tls`, `pgp`, `key`, `decrypt`, `securejoin`, `qr`, `imf`, `receive`, `text`, `scheduler`, `email`, `imap`, `smtp`, `configure`, `chat`, `chatlist`, `contact`, `message`, `reaction`, `ephemeral`, `download`, `accounts`, `context`, `config`, `events`, `imex`, `sync`, `push`, `webxdc`, `calls`, `location`, `peer-channels`), or repo-wide (`core`, `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `bench`, `deps`, `structure`, `guides`, `agents`, `rfc`, `ci`, `release`). See [`docs/guides/contributing.md`](docs/guides/contributing.md) for full rules and examples.
+   - **Scopes:** Top-level domains (`common`, `storage`, `net`, `security`, `format`, `transport`, `messaging`, `account`, `features`), subsystems (`log`, `sql`, `blob`, `dns`, `http`, `proxy`, `tls`, `pgp`, `key`, `decrypt`, `securejoin`, `qr`, `imf`, `receive`, `text`, `scheduler`, `email`, `imap`, `smtp`, `configure`, `chat`, `chatlist`, `contact`, `message`, `reaction`, `ephemeral`, `download`, `accounts`, `context`, `config`, `events`, `imex`, `sync`, `push`, `webxdc`, `calls`, `location`, `peer-channels`), or repo-wide (`core`, `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `bench`, `deps`, `structure`, `guides`, `agents`, `upstream`, `rfc`, `ci`, `release`). See [`docs/guides/contributing.md`](docs/guides/contributing.md) for full rules and examples.
 3. **Verify before pushing:**
    ```sh
    python3 tools/scripts/check-structure.py
+   python3 tools/upstream/upstream-map.py verify
    python3 tools/scripts/rfc/generate-rfc-map.py
    cargo fmt --check
    cargo check --all-targets
@@ -79,3 +81,11 @@ Read the local `README.md` inside any `src/**/` folder before editing it — eve
    ```
    *(Note: if a time-sensitive test flakes under parallel `SystemTime::shift`, re-run it individually or with `-- --test-threads=1` to confirm.)*
 4. **Push & open a PR** targeting `main` with a clear commit breakdown and verification summary.
+
+---
+
+## 5. Syncing with Upstream `chatmail/core`
+
+- **Never blindly `git merge` or `git rebase` `upstream/main`** — `madcore` reorganized `src/`, extracted inline `mod tests` to `.spec.rs`, split `chat.rs`/`receive_imf.rs`/`deltachat-jsonrpc-bindings/`, and added custom SQLite migrations (`v171` indexes, `v172` `chat_last_msg`) plus battery/chatlist optimizations.
+- Follow [`docs/guides/upstream-sync.md`](docs/guides/upstream-sync.md) and use [`tools/upstream/upstream-map.py`](tools/upstream/upstream-map.py) (`status`, `commits --json`, `inspect-commit`, `map`, `reverse`, `locate`, `rewrite-patch`, `suggest`, `add`, `update-baseline`, `verify`) backed by [`tools/upstream/file-map.json`](tools/upstream/file-map.json).
+- Whenever you move, split, rename, add, or delete files in `src/` or `tests/core/`, update `tools/upstream/file-map.json` and run `python3 tools/upstream/upstream-map.py verify`.

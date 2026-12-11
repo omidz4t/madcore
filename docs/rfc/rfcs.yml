@@ -334,7 +334,7 @@ rfcs:
       - path: docs/guides/coding-guide.md
         lines: [164]
       - path: docs/guides/project-structure.md
-        lines: [114]
+        lines: [115]
       - path: docs/wiki/Core-Specification.md
         lines: [45, 46]
       - path: docs/wiki/Standards.md
