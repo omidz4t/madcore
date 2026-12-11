@@ -1,6 +1,7 @@
 import { hrefFromRoute } from './docs.js';
 
 const REPO_BLOB = 'https://github.com/omidz4t/madcore/blob/main';
+const REPO_TREE = 'https://github.com/omidz4t/madcore/tree/main';
 const REPO_ROOT_PREFIXES = new Set([
 	'assets',
 	'crates',
@@ -11,6 +12,8 @@ const REPO_ROOT_PREFIXES = new Set([
 
 const DOCS_SUBTREES = [
 	'wiki',
+	'specs',
+	'guides',
 	'rfc',
 	'archive'
 ];
@@ -144,9 +147,20 @@ export function resolveRepoBlobHref(href, sourcePath) {
 
 	if (!docsRootFromSource(sourcePath)) return null;
 
+	const docDirParts = sourceDocDir(sourcePath).split('/').filter(Boolean);
+	const resolvedDocParts = href.startsWith('/')
+		? href.slice(1).split('/').filter(Boolean)
+		: resolveRelativeParts(['docs', ...docDirParts], href);
+
+	if (resolvedDocParts.length && resolvedDocParts[0] === 'docs' && !isDocFile(href)) {
+		const isDir = href.endsWith('/');
+		const target = resolvedDocParts.join('/');
+		return `${isDir ? REPO_TREE : REPO_BLOB}/${target}${isDir ? '/' : ''}`;
+	}
+
 	const parts = href.startsWith('/')
 		? href.slice(1).split('/').filter(Boolean)
-		: resolveRelativeParts(sourceDocDir(sourcePath).split('/').filter(Boolean), href);
+		: resolveRelativeParts(docDirParts, href);
 
 	if (!parts.length) return null;
 

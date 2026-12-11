@@ -43,7 +43,7 @@ HEADING_NUM_RE = re.compile(r"^#{2,6}\s+(\d+(?:\.\d+)*)\b")
 DCP_CITE_RE = re.compile(r"\bDCP-(\d{4})\b(?:\s*§(\d+(?:\.\d+)*))?")
 
 SCAN_DIRS = ("src", "tests", "crates", "docs", "sdk", "tools")
-SKIP_DIRS = {"target", "node_modules", "generated", "archive", "rfc", "references", ".git"}
+SKIP_DIRS = {"target", "node_modules", "generated", "archive", "rfc", "references", "wiki", ".git"}
 SCAN_EXTS = (".rs", ".md", ".txt", ".py", ".ts", ".js", ".h", ".hpp", ".rst", ".sh")
 
 VALID_CATEGORIES = (

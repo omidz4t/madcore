@@ -4,8 +4,14 @@ import { hrefFromRoute, sourcePathForRoute } from './docs.js';
 import { wrapTableOfContentsHtml } from './enhanceDocHtml.js';
 import { uniqueSlug } from './slugify.js';
 
+/** @param {string} markdown */
+function stripFrontmatter(markdown) {
+	return markdown.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+}
+
 /** @param {string} markdown @param {string} route */
 export function renderMarkdown(markdown, route) {
+	const body = stripFrontmatter(markdown);
 	const sourcePath = sourcePathForRoute(route);
 	const sourceHref = hrefFromRoute(route);
 	const languageSuffix = /[-_](en|fa|ru|es)$/;
@@ -33,5 +39,5 @@ export function renderMarkdown(markdown, route) {
 		}
 	});
 
-	return wrapTableOfContentsHtml(marked.parse(markdown, { async: false }));
+	return wrapTableOfContentsHtml(marked.parse(body, { async: false }));
 }

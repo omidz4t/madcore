@@ -44,6 +44,9 @@ export function labelFromSlug(slug) {
 	const rfcMatch = slug.match(/^rfc(\d+)$/i);
 	if (rfcMatch) return `RFC ${rfcMatch[1]}`;
 
+	const dcpMatch = slug.match(/^dcp-(\d{4})$/i);
+	if (dcpMatch) return `DCP-${dcpMatch[1]}`;
+
 	if (slug.startsWith('draft-')) {
 		return slug
 			.slice('draft-'.length)
