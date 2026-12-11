@@ -879,10 +879,12 @@
     "assets/logo.png",
     "docs/guides/",
     "docs/rfc/",
+    "docs/specs/",
     "docs/wiki",
     "landing/",
     "tools/scripts/check-structure.py",
     "tools/scripts/rfc/",
+    "tools/scripts/specs/",
     "tools/upstream/"
   ],
   "madcore_only_files": [
