@@ -1,0 +1,9 @@
+# CLAUDE.md
+
+@AGENTS.md
+
+## Claude Code Notes
+
+- Before editing a domain or submodule under `src/`, read its local `README.md` and consult the relevant full guide in `docs/guides/` (`project-structure.md`, `naming-conventions.md`, `coding-guide.md`, `contributing.md`).
+- Always run `python3 tools/scripts/check-structure.py` and workspace Clippy (`-D warnings`) before committing or opening a PR.
+- Keep commits atomic, GPG-signed (`git commit -S`), and pushed on a feature/chore branch — never commit directly to `main`.
