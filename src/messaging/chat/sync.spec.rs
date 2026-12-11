@@ -16,7 +16,6 @@ use crate::contact::{Contact, ContactId, Origin};
 use crate::events::EventType;
 use crate::message::Message;
 use crate::mimeparser::SystemMessage;
-use crate::receive_imf::receive_imf;
 use crate::securejoin::{get_securejoin_qr, join_securejoin};
 use crate::test_utils::{
     AVATAR_64x64_BYTES, AVATAR_64x64_DEDUPLICATED, TestContext, TestContextManager, sync,
@@ -391,53 +390,6 @@ async fn test_sync_delete_chat() -> Result<()> {
         .evtracker
         .get_matching(|evt| matches!(evt, EventType::ChatDeleted { .. }))
         .await;
-
-    Ok(())
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_sync_adhoc_grp() -> Result<()> {
-    let mut tcm = TestContextManager::new();
-    let alice0 = &tcm.alice().await;
-    let alice1 = &tcm.alice().await;
-    for a in [alice0, alice1] {
-        a.set_config_bool(Config::SyncMsgs, true).await?;
-        a.allow_unencrypted().await?;
-    }
-
-    let mut chat_ids = Vec::new();
-    for a in [alice0, alice1] {
-        let msg = receive_imf(
-            a,
-            b"Subject: =?utf-8?q?Message_from_alice=40example=2Eorg?=\r\n\
-                    From: alice@example.org\r\n\
-                    To: <bob@example.net>, <fiona@example.org> \r\n\
-                    Date: Mon, 2 Dec 2023 16:59:39 +0000\r\n\
-                    Message-ID: <Mr.alices_original_mail@example.org>\r\n\
-                    Chat-Version: 1.0\r\n\
-                    \r\n\
-                    hi\r\n",
-            false,
-        )
-        .await?
-        .unwrap();
-        chat_ids.push(msg.chat_id);
-    }
-    let chat1 = Chat::load_from_db(alice1, chat_ids[1]).await?;
-    assert_eq!(chat1.typ, Chattype::Group);
-    assert!(chat1.grpid.is_empty());
-
-    // Test synchronisation on chat blocking because it causes chat deletion currently and thus
-    // requires generating a sync message in advance.
-    chat_ids[0].block(alice0).await?;
-    sync(alice0, alice1).await;
-    assert!(Chat::load_from_db(alice1, chat_ids[1]).await.is_err());
-    assert!(
-        !alice1
-            .sql
-            .exists("SELECT COUNT(*) FROM chats WHERE id=?", (chat_ids[1],))
-            .await?
-    );
 
     Ok(())
 }

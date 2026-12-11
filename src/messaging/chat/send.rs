@@ -7,7 +7,7 @@ use chrono::TimeZone;
 use deltachat_contact_tools::sanitize_bidi_characters;
 use mail_builder::mime::MimePart;
 
-use super::{CantSendReason, Chat, ChatId, add_device_msg, add_info_msg_with_cmd};
+use super::{CantSendReason, Chat, ChatId, add_device_msg};
 use crate::config::Config;
 use crate::constants::{Chattype, EDITED_PREFIX};
 use crate::contact::ContactId;
@@ -651,8 +651,7 @@ pub(super) async fn create_send_msg_jobs(context: &Context, msg: &mut Message) -
         || (!msg
             .param
             .get_bool(Param::ForcePlaintext)
-            .unwrap_or_default()
-            && context.get_config_bool(Config::ForceEncryption).await?);
+            .unwrap_or_default());
     let mimefactory = match MimeFactory::from_msg(context, msg.clone()).await {
         Ok(mf) => mf,
         Err(err) => {
@@ -700,28 +699,8 @@ pub(super) async fn create_send_msg_jobs(context: &Context, msg: &mut Message) -
     let (queued_msg, side_effects) = queued_msg_pair;
 
     if needs_encryption && !is_encrypted {
-        let addr = context.get_primary_self_addr().await?;
-        let text =
-            stock_str::unencrypted_email(context, addr.split('@').nth(1).unwrap_or_default()).await;
-        message::set_msg_failed(context, msg, &text).await?;
-        add_info_msg_with_cmd(
-            context,
-            msg.chat_id,
-            &text,
-            SystemMessage::InvalidUnencryptedMail,
-            Some(msg.timestamp_sort),
-            msg.timestamp_sort,
-            None,
-            None,
-            None,
-            None,
-        )
-        .await?;
-        bail!(
-            "e2e encryption unavailable {} - {:?}",
-            msg.id,
-            needs_encryption
-        );
+        message::set_msg_failed(context, msg, "Can't send unencrypted messages.").await?;
+        bail!("Can't send unencrypted messages {}", msg.id);
     }
 
     msg.subject.clone_from(&side_effects.subject);

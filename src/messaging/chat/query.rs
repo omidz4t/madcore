@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use anyhow::Result;
+use anyhow::{Result, ensure};
 
 use super::{ChatId, ChatItem};
 use crate::chatlist_events;
@@ -431,6 +431,7 @@ pub(crate) async fn get_chat_id_by_grpid(
     context: &Context,
     grpid: &str,
 ) -> Result<Option<(ChatId, Blocked)>> {
+    ensure!(!grpid.is_empty(), "Can't lookup empty group ID");
     context
         .sql
         .query_row_optional(

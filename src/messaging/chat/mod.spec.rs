@@ -6,8 +6,7 @@ use deltachat_contact_tools::ContactAddress;
 use super::*;
 use crate::chat::{
     Chat, ChatId, ChatIdBlocked, ChatInfo, ChatVisibility, MuteDuration, add_contact_to_chat,
-    add_device_msg, add_info_msg, create_group, create_group_unencrypted, get_chat_msgs,
-    send_text_msg, set_chat_name, set_muted,
+    add_device_msg, add_info_msg, create_group, send_text_msg, set_chat_name, set_muted,
 };
 use crate::chatlist::{Chatlist, get_archived_cnt};
 use crate::config::Config;
@@ -18,6 +17,7 @@ use crate::message::{self, Message};
 use crate::receive_imf::receive_imf;
 use crate::securejoin::get_securejoin_qr;
 use crate::stock_str;
+use crate::sync::Sync::Nosync;
 use crate::test_utils::{self, TestContext, TestContextManager, sync};
 use crate::tools::SystemTime;
 
@@ -609,52 +609,45 @@ async fn test_contact_request_archive() -> Result<()> {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_classic_email_chat() -> Result<()> {
-    let alice = TestContext::new_alice().await;
-    alice.allow_unencrypted().await?;
-
-    // Alice receives a classic (non-chat) message from Bob.
-    receive_imf(
-        &alice,
-        b"From: bob@example.org\n\
-                 To: alice@example.org\n\
-                 Message-ID: <1@example.org>\n\
-                 Date: Sun, 22 Mar 2021 19:37:57 +0000\n\
-                 \n\
-                 hello\n",
-        false,
-    )
-    .await?;
-
-    let msg = alice.get_last_msg().await;
-    let chat_id = msg.chat_id;
-    assert_eq!(chat_id.get_fresh_msg_cnt(&alice).await?, 1);
-
-    let msgs = get_chat_msgs(&alice, chat_id).await?;
-    assert_eq!(msgs.len(), 1);
-
-    // Already received classic email should still be in the chat.
-    assert_eq!(chat_id.get_fresh_msg_cnt(&alice).await?, 1);
-
-    let msgs = get_chat_msgs(&alice, chat_id).await?;
-    assert_eq!(msgs.len(), 1);
-
-    Ok(())
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_chat_get_color() -> Result<()> {
     let t = TestContext::new().await;
-    let chat_id = create_group_unencrypted(&t, "a chat").await?;
+    let chat_id = create_legacy_adhoc_group(&t, "a chat").await?;
     let color1 = Chat::load_from_db(&t, chat_id).await?.get_color(&t).await?;
     assert_eq!(color1, 0x6239dc);
 
     // upper-/lowercase makes a difference for the colors, these are different groups
     // (in contrast to email addresses, where upper-/lowercase is ignored in practise)
     let t = TestContext::new().await;
-    let chat_id = create_group_unencrypted(&t, "A CHAT").await?;
+    let chat_id = create_legacy_adhoc_group(&t, "A CHAT").await?;
     let color2 = Chat::load_from_db(&t, chat_id).await?.get_color(&t).await?;
     assert_ne!(color2, color1);
+    Ok(())
+}
+
+async fn create_legacy_adhoc_group(t: &TestContext, name: &str) -> Result<ChatId> {
+    let row_id = t
+        .sql
+        .insert(
+            "INSERT INTO chats (type, name, grpid) VALUES (?, ?, '')",
+            (Chattype::Group, name),
+        )
+        .await?;
+    Ok(ChatId::new(u32::try_from(row_id)?))
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn test_group_needs_grpid() -> Result<()> {
+    let t = &TestContext::new_alice().await;
+    assert!(
+        create_group_ext(t, Nosync, "".to_string(), "foo")
+            .await
+            .is_err()
+    );
+    assert!(
+        ChatId::create_multiuser_record(t, Chattype::Group, "", "foo", Blocked::Not, None, time())
+            .await
+            .is_err()
+    );
     Ok(())
 }
 

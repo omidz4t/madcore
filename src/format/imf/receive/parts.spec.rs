@@ -3,9 +3,10 @@ use tokio::fs;
 
 use super::super::assign::tests::get_parent_message;
 use super::super::tests::encrypt_and_load_imf;
-use crate::chat::{self, add_contact_to_chat, create_group, get_chat_msgs};
+use crate::chat::{self, Chat, add_contact_to_chat, create_group, get_chat_msgs};
 use crate::chatlist::Chatlist;
 use crate::config::Config;
+use crate::constants::Chattype;
 use crate::contact::{self, Contact};
 use crate::events::EventType;
 use crate::message::{Message, MessageState, Viewtype};
@@ -107,51 +108,49 @@ async fn test_many_images() {
     );
 }
 
-/// Test that classical MUA messages are assigned to group chats based on the `In-Reply-To`
-/// header.
+/// Tests that classical MUA replies without group ID are assigned to the single chat
+/// with the sender, not to the chat of the message they reply to.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_in_reply_to() {
+async fn test_in_reply_to() -> Result<()> {
     let mut tcm = TestContextManager::new();
     let alice = &tcm.alice().await;
-    let t = &tcm.bob().await;
+    let bob = &tcm.bob().await;
     let charlie = &tcm.charlie().await;
 
-    // Receive message from Alice about group "foo".
-    let alice_chat_id = alice.create_group_with_members("foo", &[t, charlie]).await;
-    let sent = alice.send_text(alice_chat_id, "hello foo").await;
-    let rfc724_mid = sent.load_from_db().await.rfc724_mid;
-    let group_msg = t.recv_msg(&sent).await;
+    let alice_group_id = alice
+        .create_group_with_members("foo", &[bob, charlie])
+        .await;
+    let sent = alice.send_text(alice_group_id, "hello foo").await;
+    let group_msg = bob.recv_msg(&sent).await;
 
-    // Receive reply from Charlie without group ID but with In-Reply-To header.
     let raw = test_utils::encrypt_raw_message(
         charlie,
-        &[alice, t],
+        &[alice, bob],
         format!(
-            "Received: (Postfix, from userid 1000); Mon, 4 Dec 2006 14:51:39 +0100 (CET)\n\
-             From: charlie@example.net\n\
+            "From: charlie@example.net\n\
              To: alice@example.org, bob@example.net\n\
              Subject: Re: foo\n\
-             Message-ID: <message@example.net>\n\
-             In-Reply-To: <{rfc724_mid}>\n\
-             Date: Sun, 22 Mar 2020 22:37:57 +0000\n\
+             Message-ID: <reply-{parent_rfc724_mid}>\n\
+             In-Reply-To: <{parent_rfc724_mid}>\n\
+             Date: Sun, 22 Mar 2020 22:38:57 +0000\n\
              \n\
-             reply foo\n"
+             reply\n",
+            parent_rfc724_mid = group_msg.rfc724_mid.as_str()
         )
         .as_bytes(),
     )
-    .await
-    .unwrap();
-    receive_imf(t, raw.as_bytes(), false).await.unwrap();
+    .await?;
+    let reply = receive_imf(bob, raw.as_bytes(), false).await?.unwrap();
+    assert_ne!(reply.chat_id, group_msg.chat_id);
+    let chat = Chat::load_from_db(bob, reply.chat_id).await?;
+    assert_eq!(chat.typ, Chattype::Single);
+    let bob_charlie_id = bob.add_or_lookup_contact_id(charlie).await;
+    assert_eq!(
+        chat::get_chat_contacts(bob, chat.id).await?,
+        [bob_charlie_id]
+    );
 
-    let msg = t.get_last_msg().await;
-    assert_eq!(msg.get_text(), "reply foo");
-
-    // Check that reply got into the same chat as the original message.
-    assert_eq!(msg.chat_id, group_msg.chat_id);
-
-    // Make sure we looked at real chat ID and do not just
-    // test that both messages got into the same virtual chat.
-    assert!(!msg.chat_id.is_special());
+    Ok(())
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

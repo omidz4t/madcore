@@ -54,8 +54,8 @@ class UpstreamMapTests(unittest.TestCase):
         self.assertTrue(payload["ok"])
         self.assertEqual(payload["errors"], [])
         self.assertGreaterEqual(payload["stats"].get("madcore_checked_files", 0), 900)
-        if "upstream_baseline_files" in payload["stats"]:
-            self.assertEqual(payload["stats"]["upstream_baseline_files"], 582)
+        if "upstream_synced_files" in payload["stats"]:
+            self.assertGreaterEqual(payload["stats"]["upstream_synced_files"], 500)
 
     def test_forward_exact_and_inline_tests(self) -> None:
         res = self.mapper.map_upstream("a/src/accounts.rs")
@@ -71,8 +71,9 @@ class UpstreamMapTests(unittest.TestCase):
         self.assertTrue(res_dns["inline_tests_extracted"])
 
         res_mig = self.mapper.map_upstream("src/sql/migrations.rs")
-        self.assertEqual(res_mig["kind"], "exact")
-        self.assertEqual(res_mig["madcore"], "src/storage/sql/migrations.rs")
+        self.assertEqual(res_mig["kind"], "split")
+        self.assertIn("src/storage/sql/migrations/mod.rs", res_mig["madcore_paths"])
+        self.assertIn("src/storage/sql/migrations/key_contacts.rs", res_mig["madcore_paths"])
         self.assertTrue(len(res_mig["warnings"]) == 1)
         self.assertIn("v171", res_mig["warnings"][0]["warning"])
 
@@ -228,7 +229,7 @@ class UpstreamMapTests(unittest.TestCase):
         self.assertEqual(code, 0)
         st = json.loads(out)
         self.assertEqual(st["upstream_repo"], "chatmail/core")
-        self.assertEqual(st["stats"]["split_files"], 7)
+        self.assertEqual(st["stats"]["split_files"], 8)
 
         code2, out2, _ = self._run_cli(["list", "--kind", "prefix", "--markdown"])
         self.assertEqual(code2, 0)

@@ -23,8 +23,7 @@ use crate::tools::normalize_text;
 use super::contacts::{lookup_key_contact_by_address, lookup_key_contact_by_fingerprint};
 
 /// This function tries to extract the group-id from the message and create a new group
-/// chat with this ID. If there is no group-id and there are more
-/// than two members, a new ad hoc group is created.
+/// chat with this ID.
 ///
 /// On success the function returns the created (chat_id, chat_blocked) tuple.
 pub(super) async fn create_group(

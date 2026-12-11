@@ -6,13 +6,18 @@
     "remote_name": "upstream",
     "default_branch": "main",
     "baseline_commit": "b1db343944b36692fb0cb3b54a4d9d4731f5bab6",
-    "last_synced_commit": "b1db343944b36692fb0cb3b54a4d9d4731f5bab6",
-    "last_synced_date": "2026-12-09",
+    "last_synced_commit": "469597576662f6d2ced46c6bca9226c979115384",
+    "last_synced_date": "2026-12-11",
     "sync_history": [
       {
         "commit": "b1db343944b36692fb0cb3b54a4d9d4731f5bab6",
         "date": "2026-12-09",
         "note": "Initial fork baseline from chatmail/core main before Madcore workspace, 9-domain src/, split-module, and .spec.rs reorganization."
+      },
+      {
+        "commit": "469597576662f6d2ced46c6bca9226c979115384",
+        "date": "2026-12-11",
+        "note": "Synced chatmail/core b1db343944..4695975766 (serde 1.0.230, removal of unencrypted mail, NDN handling, and ad-hoc groups, plus Madcore migration v173)."
       }
     ]
   },
@@ -506,12 +511,8 @@
       "madcore": "src/storage/sql/mod.rs",
       "spec": "src/storage/sql/mod.spec.rs"
     },
-    "src/sql/migrations.rs": {
-      "madcore": "src/storage/sql/migrations.rs",
-      "spec": "src/storage/sql/migrations.spec.rs"
-    },
     "src/sql/migrations/migrations_tests.rs": {
-      "madcore": "src/storage/sql/migrations.spec.rs"
+      "madcore": "src/storage/sql/migrations/mod.spec.rs"
     },
     "src/sql/pool.rs": {
       "madcore": "src/storage/sql/pool/mod.rs"
@@ -773,6 +774,19 @@
         }
       ]
     },
+    "src/sql/migrations.rs": {
+      "note": "Split into src/storage/sql/migrations/{mod.rs,key_contacts.rs} to stay below the 3,000-line cap; Madcore owns custom v171 (indexes) & v172 (chat_last_msg), so upstream migrations starting at v171 map to Madcore v173+.",
+      "targets": [
+        {
+          "path": "src/storage/sql/migrations/mod.rs",
+          "role": "Sequential migration runner (run), version tracking, and base tables.sql loading"
+        },
+        {
+          "path": "src/storage/sql/migrations/key_contacts.rs",
+          "role": "Key-contact migrations (migrate_key_contacts, msgs_to_key_contacts) and legacy unencrypted chats migration (Madcore v173 / upstream v171)"
+        }
+      ]
+    },
     "src/receive_imf/receive_imf_tests.rs": {
       "note": "Split 1-to-1 into 6 sibling .spec.rs files matching each pipeline stage in src/format/imf/receive/.",
       "targets": [
@@ -791,10 +805,6 @@
         {
           "path": "src/format/imf/receive/group.spec.rs",
           "role": "Unit tests for incoming group state updates"
-        },
-        {
-          "path": "src/format/imf/receive/mailinglist.spec.rs",
-          "role": "Unit tests for mailing list and broadcast ingestion"
         },
         {
           "path": "src/format/imf/receive/parts.spec.rs",
@@ -852,7 +862,7 @@
     "src/security/aheader.rs": "Optimized in Madcore (Aheader::from_str_cached).",
     "src/security/decrypt.rs": "Heavily optimized in Madcore (spawn_blocking plaintext extraction, stack fast path for Salted SHA-256, release SQLite connection before decrypt, BTreeMap determinism).",
     "src/security/key.rs": "Heavily optimized in Madcore (versioned bounded PublicKeyCache & SelfSecretKeyringCache, pre-verified cert merge, BTreeMap determinism).",
-    "src/storage/sql/migrations.rs": "CRITICAL: Madcore added custom SQLite migrations v171 (covering/partial indexes) and v172 (chat_last_msg trigger table). Upstream migrations starting at v171 WILL collide — reconcile version numbers carefully and update tables.sql + migrations.spec.rs.",
+    "src/storage/sql/migrations/mod.rs": "CRITICAL: Madcore owns custom SQLite migrations v171 (covering/partial indexes) and v172 (chat_last_msg trigger table). Upstream migrations starting at v171 are offset by +2 (upstream v171 = Madcore v173). Reconcile version numbers carefully and update tables.sql + mod.spec.rs.",
     "src/storage/sql/mod.rs": "Optimized in Madcore (prepare_cached cap 128, journal_size_limit = 8 MiB, PRAGMA optimize, cache invalidation).",
     "src/storage/sql/pool/mod.rs": "Optimized in Madcore (per-connection query_only tracking).",
     "src/transport/email/smtp/queue.rs": "Optimized in Madcore (tokio::sync::Notify replacing sleep polling in wait_for_work_done)."

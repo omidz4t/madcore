@@ -451,7 +451,3 @@ pub(super) async fn apply_in_broadcast_changes(
         extra_msgs: vec![],
     })
 }
-
-#[cfg(test)]
-#[path = "mailinglist.spec.rs"]
-mod tests;

@@ -400,10 +400,13 @@ char*           dc_get_blobdir               (const dc_context_t* context);
  * - `mdns_enabled` = 0=do not send or request read receipts,
  *                    1=send and request read receipts
  *                    default=send and request read receipts, only send but not request if `bot` is set
- * - `bcc_self`     = 0=do not send a copy of outgoing messages to self,
- *                    1=send a copy of outgoing messages to self (default).
- *                    Sending messages to self is needed for a proper multi-account setup,
- *                    however, on the other hand, may lead to unwanted notifications in non-delta clients.
+ * - `bcc_self`     = 1=there are other devices using this profile (multi-device),
+ *                    0=this is the only device (single-device, default).
+ *                    Called `bcc_self` for historical reasons:
+ *                    If there are multiple devices, then outgoing messages need to
+ *                    be sent to self as a BCC-copy.
+ *                    This is automatically enabled when importing/exporting a backup,
+ *                    setting up a second device, or receiving a sync message.
  * - `delete_device_after` = 0=do not delete messages from device automatically (default),
  *                    >=1=seconds, after which messages are deleted automatically from the device.
  *                    Messages in the "saved messages" chat (see dc_chat_is_self_talk()) are skipped.
@@ -469,7 +472,6 @@ char*           dc_get_blobdir               (const dc_context_t* context);
  *                       0 = Everybody (except explicitly blocked contacts),
  *                       1 = Contacts (default, does not include contact requests),
  *                       2 = Nobody (calls never result in a notification).
- * - `force_encryption` = 1 (default) to force encryption, 0 to allow unencrypted messages.
  *
  * Also, there are configs that are only needed
  * if you want to use the deprecated dc_configure() API, such as:
@@ -4449,9 +4451,6 @@ int             dc_msg_is_info                (const dc_msg_t* msg);
  * - DC_INFO_MEMBER_REMOVED_FROM_GROUP (5) - "Member CONTACT removed by OTHER_CONTACT"
  * - DC_INFO_EPHEMERAL_TIMER_CHANGED (10) - "Disappearing messages CHANGED_TO by CONTACT"
  * - DC_INFO_PROTECTION_ENABLED (11) - Info-message for "Chat is protected"
- * - DC_INFO_INVALID_UNENCRYPTED_MAIL (13) - Info-message for "Provider requires end-to-end encryption which is not setup yet",
- *   the UI should change the corresponding string using #DC_STR_INVALID_UNENCRYPTED_MAIL
- *   and also offer a way to fix the encryption, eg. by a button offering a QR scan
  * - DC_INFO_WEBXDC_INFO_MESSAGE (32) - Info-message created by webxdc app sending `update.info`
  * - DC_INFO_CHAT_E2EE (50) - Info-message for "Chat is end-to-end-encrypted"
  * - DC_INFO_GROUP_DESCRIPTION_CHANGED (70) - Info-message "Description changed", UI should open the profile with the description
@@ -4512,7 +4511,6 @@ uint32_t        dc_msg_get_info_contact_id    (const dc_msg_t* msg);
 #define         DC_INFO_LOCATION_ONLY              9
 #define         DC_INFO_EPHEMERAL_TIMER_CHANGED   10
 #define         DC_INFO_PROTECTION_ENABLED        11
-#define         DC_INFO_INVALID_UNENCRYPTED_MAIL  13
 #define         DC_INFO_WEBXDC_INFO_MESSAGE       32
 #define         DC_INFO_CHAT_E2EE                 50
 #define         DC_INFO_GROUP_DESCRIPTION_CHANGED 70
@@ -4544,14 +4542,14 @@ char*           dc_msg_get_webxdc_href        (const dc_msg_t* msg);
  *
  * A message can have an associated error status if something went wrong when sending or
  * receiving message itself. The error status is free-form text and should not be further parsed,
- * rather it's presence is meant to indicate *something* went wrong with the message and the
+ * rather its presence is meant to indicate *something* went wrong with the message and the
  * text of the error is detailed information on what.
  * 
  * Some common reasons error can be associated with messages are:
  * * Lack of valid signature on an e2ee message, usually for received messages.
  * * Failure to decrypt an e2ee message, usually for received messages.
- * * When a message could not be delivered to one or more recipients the non-delivery
- *   notification text can be stored in the error status.
+ * * When a message could not be delivered to one or more recipients the
+ *   SMTP error text can be stored in the error status.
  *
  * @memberof dc_msg_t
  * @param msg The message object.
@@ -7098,13 +7096,6 @@ void dc_event_unref(dc_event_t* event);
 /// `%1$s` will be replaced by the added member's name.
 #define DC_STR_MESSAGE_ADD_MEMBER 173
 
-/// "Your email provider %1$s requires end-to-end encryption which is not setup yet."
-///
-/// Used as info messages when a message cannot be sent because it cannot be encrypted.
-///
-/// `%1$s` will be replaced by the provider's domain.
-#define DC_STR_INVALID_UNENCRYPTED_MAIL 174
-
 /// "You reacted %1$s to '%2$s'"
 ///
 /// `%1$s` will be replaced by the reaction, usually an emoji
@@ -7218,11 +7209,6 @@ void dc_event_unref(dc_event_t* event);
 /// Description in connectivity view when proxy is enabled.
 #define DC_STR_PROXY_ENABLED_DESCRIPTION  221
 
-/// "Messages in this chat use classic email and are not encrypted."
-///
-/// Used as the first info messages in newly created classic email threads.
-#define DC_STR_CHAT_UNENCRYPTED_EXPLANATON 230
-
 /// "Outgoing audio call"
 #define DC_STR_OUTGOING_AUDIO_CALL 232
 
@@ -7260,6 +7246,10 @@ void dc_event_unref(dc_event_t* event);
 
 /// "Message unpinned by %1$s."
 #define DC_STR_MESSAGE_UNPINNED_BY_OTHER 247
+
+/// Device message explaining that unencrypted messages
+/// can't be sent or received anymore.
+#define DC_STR_NO_MORE_UNENCRYPTED 250
 
 /**
  * @}
