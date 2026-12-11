@@ -21,6 +21,7 @@ All AI coding agents load their native workspace instruction file, anchored to [
 | Gemini CLI / Antigravity | [`GEMINI.md`](../../GEMINI.md) |
 | GitHub Copilot | [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) |
 | Cursor | [`.cursor/rules/madcore.mdc`](../../.cursor/rules/madcore.mdc) |
+| Workspace Skill (Upstream Sync) | [`.agents/skills/sync-upstream-core/SKILL.md`](../../.agents/skills/sync-upstream-core/SKILL.md) |
 
 ## Automated Enforcement
 

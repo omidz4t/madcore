@@ -858,6 +858,7 @@
     "src/transport/email/smtp/queue.rs": "Optimized in Madcore (tokio::sync::Notify replacing sleep polling in wait_for_work_done)."
   },
   "madcore_only_prefixes": [
+    ".agents/",
     ".cursor/",
     ".github/copilot-instructions.md",
     ".github/workflows/landing.yml",
