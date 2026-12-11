@@ -52,15 +52,57 @@ Each commit must represent **one coherent, reviewable, self-contained batch of c
 
 ### Commit Message Format (Conventional Commits)
 
+Every commit MUST follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/):
+
 ```text
 <type>(<scope>): <imperative lowercase summary without trailing period>
 
 - Optional concise bullets explaining *why* and key changes
+
+BREAKING CHANGE: Optional footer when breaking public APIs or storage contracts
 ```
 
-- **Types:** `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `ci`, `chore`.
-- **Scope:** Domain or subsystem name (`core`, `chat`, `receive`, `imap`, `smtp`, `sql`, `pgp`, `guides`, `ci`, etc.).
-- **Signing:** Always sign commits (`git commit -S`).
+#### Rules
+- **Header length:** Keep the first line ≤ 72 characters.
+- **Imperative mood:** Write `add`, `fix`, `split`, `remove`, `enforce` — never `added`, `fixes`, `splitting`, or `removed`.
+- **Casing & punctuation:** Start the summary with a lowercase letter (unless it begins with a proper noun or identifier) and omit any trailing period.
+- **Scope:** Strongly recommended (lowercase kebab-case); omit only for truly repo-wide changes (e.g. `chore: bump version to 2.0.0`).
+- **Breaking changes:** Append `!` after `<type>` or `<type>(<scope>)` (e.g. `feat(transport)!: replace legacy smtp trait`) and/or add a `BREAKING CHANGE:` footer.
+- **Signing:** Always GPG-sign every commit (`git commit -S`).
+
+#### Allowed Types
+
+| Type | When to Use | Example |
+| :--- | :--- | :--- |
+| `feat` | A new user-facing or library feature/capability | `feat(transport): add transport trait abstraction` |
+| `fix` | A bug fix, safety fix, or determinism fix | `fix(pgp): sort verified fingerprints deterministically` |
+| `refactor` | Code or folder restructuring with no behavior change | `refactor(receive): split receive_imf into 6 modules` |
+| `perf` | Performance, memory, or battery optimization | `perf(chatlist): avoid redundant contact queries` |
+| `docs` | Documentation, READMEs, guides, rustdoc, or agent rules | `docs(guides): add naming conventions and coding guide` |
+| `test` | Adding, fixing, or reorganizing tests only | `test(chat): split chat mod.spec.rs into sibling specs` |
+| `build` | Build system, `Cargo.toml`, MSRV, or dependency updates | `build(deps): bump tokio to 1.44` |
+| `ci` | CI workflows, scripts, or automated lint/check configs | `ci(structure): run check-structure.py on pull requests` |
+| `style` | Pure formatting/whitespace changes (`cargo fmt`) with no logic change | `style(core): apply rustfmt across workspace` |
+| `chore` | Maintenance, tooling scripts, hygiene sweeps, or non-production tasks | `chore(structure): enforce folder README.md law` |
+| `revert` | Reverting a previous commit (`revert: <original header>`) | `revert: fix(imap): retry idle loop immediately` |
+
+#### Valid Scopes
+
+Choose the **most specific** scope that covers the commit's changes:
+
+| Category | Scopes |
+| :--- | :--- |
+| **Top-level `src/` domains** | `common`, `storage`, `net`, `security`, `format`, `transport`, `messaging`, `account`, `features` |
+| **`common` subsystems** | `log`, `tools`, `stock-str` |
+| **`storage` subsystems** | `sql`, `blob`, `param` |
+| **`net` subsystems** | `dns`, `http`, `proxy`, `tls` |
+| **`security` subsystems** | `pgp`, `key`, `decrypt`, `securejoin`, `qr` |
+| **`format` subsystems** | `imf`, `receive`, `text` |
+| **`transport` subsystems** | `scheduler`, `email`, `imap`, `smtp`, `configure` |
+| **`messaging` subsystems** | `chat`, `chatlist`, `contact`, `message`, `reaction`, `ephemeral`, `download` |
+| **`account` subsystems** | `accounts`, `context`, `config`, `events`, `imex`, `sync`, `push` |
+| **`features` subsystems** | `webxdc`, `calls`, `location`, `peer-channels` |
+| **Workspace & repo-wide** | `core` (cross-domain `src/`), `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `bench`, `deps`, `structure`, `guides`, `agents`, `rfc`, `ci`, `release` |
 
 ---
 

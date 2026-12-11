@@ -9,10 +9,22 @@ Authoritative architecture, naming, and coding standards for human contributors 
 | [Rust Coding Guide](coding-guide.md) | Rust 2024 lints, safety rules, error handling, async/locking (`parking_lot` vs `tokio::sync`), SQLite & migrations, determinism, logging, comments & docs, testing, and pre-commit checks | Before writing or reviewing Rust code |
 | [Contributing Guide](contributing.md) | Branching, atomic signed commits ("not too much, not too little"), Conventional Commits, pre-push verification, and PR/merge workflow | Before committing, pushing, or opening a Pull Request |
 
+## AI Agent Entry Points
+
+All AI coding agents load their native workspace instruction file, anchored to [`AGENTS.md`](../../AGENTS.md) and this folder:
+
+| Agent / IDE | Instruction File |
+| :--- | :--- |
+| OpenAI Codex / ChatGPT / Universal | [`AGENTS.md`](../../AGENTS.md) |
+| Claude Code | [`CLAUDE.md`](../../CLAUDE.md) |
+| Gemini CLI / Antigravity | [`GEMINI.md`](../../GEMINI.md) |
+| GitHub Copilot | [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) |
+| Cursor | [`.cursor/rules/madcore.mdc`](../../.cursor/rules/madcore.mdc) |
+
 ## Automated Enforcement
 
 ```sh
-# Enforce top-level src/ purity, 1-to-1 .spec.rs colocation, single-folder rule, and 3,000-line cap
+# Enforce top-level src/ purity, folder README.md law, 1-to-1 .spec.rs colocation, single-folder rule, and 3,000-line cap
 python3 tools/scripts/check-structure.py
 
 # Keep docs/rfc/rfcs.yml synced after adding, moving, or splitting files
