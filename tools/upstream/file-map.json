@@ -1,0 +1,892 @@
+{
+  "$schema_version": 1,
+  "upstream": {
+    "repo": "chatmail/core",
+    "url": "https://github.com/chatmail/core.git",
+    "remote_name": "upstream",
+    "default_branch": "main",
+    "baseline_commit": "b1db343944b36692fb0cb3b54a4d9d4731f5bab6",
+    "last_synced_commit": "b1db343944b36692fb0cb3b54a4d9d4731f5bab6",
+    "last_synced_date": "2026-12-09",
+    "sync_history": [
+      {
+        "commit": "b1db343944b36692fb0cb3b54a4d9d4731f5bab6",
+        "date": "2026-12-09",
+        "note": "Initial fork baseline from chatmail/core main before Madcore workspace, 9-domain src/, split-module, and .spec.rs reorganization."
+      }
+    ]
+  },
+  "prefix_rules": [
+    {
+      "upstream": "benches/",
+      "madcore": "tools/profiling/",
+      "note": "Criterion benchmarks moved under tools/profiling/."
+    },
+    {
+      "upstream": "deltachat-contact-tools/",
+      "madcore": "crates/deltachat-contact-tools/",
+      "note": "Workspace helper crate moved under crates/."
+    },
+    {
+      "upstream": "deltachat-ffi/",
+      "madcore": "sdk/c-ffi/",
+      "note": "C FFI bindings moved under sdk/c-ffi/."
+    },
+    {
+      "upstream": "deltachat-jsonrpc/",
+      "madcore": "crates/deltachat-jsonrpc/",
+      "note": "JSON-RPC crate moved under crates/."
+    },
+    {
+      "upstream": "deltachat-jsonrpc-bindings/qt/",
+      "madcore": "sdk/qt/",
+      "note": "Qt JSON-RPC bindings split into standalone crate under sdk/qt/."
+    },
+    {
+      "upstream": "deltachat-jsonrpc-bindings/typescript/",
+      "madcore": "sdk/typescript/",
+      "note": "TypeScript JSON-RPC bindings split into standalone crate under sdk/typescript/."
+    },
+    {
+      "upstream": "deltachat-ratelimit/",
+      "madcore": "crates/deltachat-ratelimit/",
+      "note": "Workspace helper crate moved under crates/."
+    },
+    {
+      "upstream": "deltachat-repl/",
+      "madcore": "crates/deltachat-repl/",
+      "note": "REPL binary crate moved under crates/."
+    },
+    {
+      "upstream": "deltachat-rpc-client/",
+      "madcore": "sdk/python-rpc/",
+      "note": "Python JSON-RPC SDK moved under sdk/python-rpc/."
+    },
+    {
+      "upstream": "deltachat-rpc-server/",
+      "madcore": "crates/deltachat-rpc-server/",
+      "note": "JSON-RPC server binary crate moved under crates/."
+    },
+    {
+      "upstream": "deltachat-time/",
+      "madcore": "crates/deltachat-time/",
+      "note": "Workspace helper crate moved under crates/."
+    },
+    {
+      "upstream": "deltachat_derive/",
+      "madcore": "crates/deltachat-derive/",
+      "note": "Proc-macro crate moved and renamed directory to crates/deltachat-derive/."
+    },
+    {
+      "upstream": "draft/",
+      "madcore": "docs/archive/draft/",
+      "note": "Historical design drafts moved under docs/archive/draft/."
+    },
+    {
+      "upstream": "format-flowed/",
+      "madcore": "crates/format-flowed/",
+      "note": "Workspace helper crate moved under crates/."
+    },
+    {
+      "upstream": "fuzz/",
+      "madcore": "tools/fuzz/",
+      "note": "Fuzzing targets moved under tools/fuzz/."
+    },
+    {
+      "upstream": "nix/",
+      "madcore": "tools/nix/",
+      "note": "Nix packaging helpers moved under tools/nix/."
+    },
+    {
+      "upstream": "python/",
+      "madcore": "sdk/python-cffi/",
+      "note": "Legacy Python CFFI SDK moved under sdk/python-cffi/."
+    },
+    {
+      "upstream": "scripts/",
+      "madcore": "tools/scripts/",
+      "note": "CI and developer scripts moved under tools/scripts/."
+    },
+    {
+      "upstream": "test-data/",
+      "madcore": "assets/test-data/",
+      "note": "Test fixtures moved under assets/test-data/ (update relative include_bytes!/include_str! paths accordingly)."
+    }
+  ],
+  "exact_files": {
+    ".npmrc": {
+      "madcore": "sdk/typescript/.npmrc"
+    },
+    "CMakeLists.txt": {
+      "madcore": "sdk/c-ffi/CMakeLists.txt"
+    },
+    "cliff.toml": {
+      "madcore": "tools/cliff.toml"
+    },
+    "deny.toml": {
+      "madcore": ".cargo/deny.toml"
+    },
+    "src/accounts.rs": {
+      "madcore": "src/account/accounts.rs",
+      "spec": "src/account/accounts.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/aheader.rs": {
+      "madcore": "src/security/aheader.rs",
+      "spec": "src/security/aheader.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/appversions.rs": {
+      "madcore": "src/account/appversions.rs",
+      "spec": "src/account/appversions.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/autorelay.rs": {
+      "madcore": "src/transport/email/autorelay.rs",
+      "spec": "src/transport/email/autorelay.spec.rs"
+    },
+    "src/autorelay/autorelay_tests.rs": {
+      "madcore": "src/transport/email/autorelay.spec.rs"
+    },
+    "src/blob.rs": {
+      "madcore": "src/storage/blob.rs",
+      "spec": "src/storage/blob.spec.rs"
+    },
+    "src/blob/blob_tests.rs": {
+      "madcore": "src/storage/blob.spec.rs"
+    },
+    "src/calls.rs": {
+      "madcore": "src/features/calls.rs",
+      "spec": "src/features/calls.spec.rs"
+    },
+    "src/calls/calls_tests.rs": {
+      "madcore": "src/features/calls.spec.rs"
+    },
+    "src/chatlist.rs": {
+      "madcore": "src/messaging/chatlist.rs",
+      "spec": "src/messaging/chatlist.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/color.rs": {
+      "madcore": "src/common/color.rs",
+      "spec": "src/common/color.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/config.rs": {
+      "madcore": "src/account/config.rs",
+      "spec": "src/account/config.spec.rs"
+    },
+    "src/config/config_tests.rs": {
+      "madcore": "src/account/config.spec.rs"
+    },
+    "src/configure.rs": {
+      "madcore": "src/transport/email/configure/mod.rs",
+      "spec": "src/transport/email/configure/mod.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/configure/auto_mozilla.rs": {
+      "madcore": "src/transport/email/configure/auto_mozilla.rs",
+      "spec": "src/transport/email/configure/auto_mozilla.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/configure/auto_outlook.rs": {
+      "madcore": "src/transport/email/configure/auto_outlook.rs",
+      "spec": "src/transport/email/configure/auto_outlook.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/configure/server_params.rs": {
+      "madcore": "src/transport/email/configure/server_params.rs",
+      "spec": "src/transport/email/configure/server_params.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/constants.rs": {
+      "madcore": "src/common/constants.rs",
+      "spec": "src/common/constants.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/contact.rs": {
+      "madcore": "src/messaging/contact.rs",
+      "spec": "src/messaging/contact.spec.rs"
+    },
+    "src/contact/contact_tests.rs": {
+      "madcore": "src/messaging/contact.spec.rs"
+    },
+    "src/context.rs": {
+      "madcore": "src/account/context.rs",
+      "spec": "src/account/context.spec.rs"
+    },
+    "src/context/context_tests.rs": {
+      "madcore": "src/account/context.spec.rs"
+    },
+    "src/decrypt.rs": {
+      "madcore": "src/security/decrypt.rs",
+      "spec": "src/security/decrypt.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/dehtml.rs": {
+      "madcore": "src/format/text/dehtml.rs",
+      "spec": "src/format/text/dehtml.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/download.rs": {
+      "madcore": "src/messaging/download/mod.rs",
+      "spec": "src/messaging/download/mod.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/download/post_msg_metadata.rs": {
+      "madcore": "src/messaging/download/post_msg_metadata.rs",
+      "spec": "src/messaging/download/post_msg_metadata.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/e2ee.rs": {
+      "madcore": "tests/core/e2ee.spec.rs",
+      "note": "Upstream src/e2ee.rs contained only #[cfg(test)] cross-module E2EE tests; moved to tests/core/e2ee.spec.rs."
+    },
+    "src/ephemeral.rs": {
+      "madcore": "src/messaging/ephemeral.rs",
+      "spec": "src/messaging/ephemeral.spec.rs"
+    },
+    "src/ephemeral/ephemeral_tests.rs": {
+      "madcore": "src/messaging/ephemeral.spec.rs"
+    },
+    "src/events.rs": {
+      "madcore": "src/account/events/mod.rs"
+    },
+    "src/events/chatlist_events.rs": {
+      "madcore": "src/account/events/chatlist_events.rs",
+      "spec": "src/account/events/chatlist_events.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/events/payload.rs": {
+      "madcore": "src/account/events/payload.rs"
+    },
+    "src/headerdef.rs": {
+      "madcore": "src/format/imf/headerdef.rs",
+      "spec": "src/format/imf/headerdef.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/html.rs": {
+      "madcore": "src/format/text/html.rs",
+      "spec": "src/format/text/html.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/imap.rs": {
+      "madcore": "src/transport/email/imap/mod.rs",
+      "spec": "src/transport/email/imap/mod.spec.rs"
+    },
+    "src/imap/capabilities.rs": {
+      "madcore": "src/transport/email/imap/capabilities.rs"
+    },
+    "src/imap/client.rs": {
+      "madcore": "src/transport/email/imap/client.rs"
+    },
+    "src/imap/idle.rs": {
+      "madcore": "src/transport/email/imap/idle.rs"
+    },
+    "src/imap/imap_tests.rs": {
+      "madcore": "src/transport/email/imap/mod.spec.rs"
+    },
+    "src/imap/select_folder.rs": {
+      "madcore": "src/transport/email/imap/select_folder.rs"
+    },
+    "src/imap/session.rs": {
+      "madcore": "src/transport/email/imap/session.rs"
+    },
+    "src/imex.rs": {
+      "madcore": "src/account/imex/mod.rs",
+      "spec": "src/account/imex/mod.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/imex/transfer.rs": {
+      "madcore": "src/account/imex/transfer.rs",
+      "spec": "src/account/imex/transfer.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/internals_for_benches.rs": {
+      "madcore": "tools/profiling/internals.rs",
+      "note": "Benchmark internals helper moved out of src/ into tools/profiling/."
+    },
+    "src/key.rs": {
+      "madcore": "src/security/key.rs",
+      "spec": "src/security/key.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/keyupdate.rs": {
+      "madcore": "src/security/keyupdate.rs",
+      "spec": "src/security/keyupdate.spec.rs"
+    },
+    "src/keyupdate/keyupdate_tests.rs": {
+      "madcore": "src/security/keyupdate.spec.rs"
+    },
+    "src/location.rs": {
+      "madcore": "src/features/location.rs",
+      "spec": "src/features/location.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/log.rs": {
+      "madcore": "src/common/log/mod.rs",
+      "spec": "src/common/log/mod.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/log/stream.rs": {
+      "madcore": "src/common/log/stream.rs"
+    },
+    "src/login_param.rs": {
+      "madcore": "src/transport/email/login_param.rs",
+      "spec": "src/transport/email/login_param.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/message.rs": {
+      "madcore": "src/messaging/message.rs",
+      "spec": "src/messaging/message.spec.rs"
+    },
+    "src/message/message_tests.rs": {
+      "madcore": "src/messaging/message.spec.rs"
+    },
+    "src/mimefactory.rs": {
+      "madcore": "src/format/imf/mimefactory.rs",
+      "spec": "src/format/imf/mimefactory.spec.rs"
+    },
+    "src/mimefactory/mimefactory_tests.rs": {
+      "madcore": "src/format/imf/mimefactory.spec.rs"
+    },
+    "src/mimeparser.rs": {
+      "madcore": "src/format/imf/mimeparser.rs",
+      "spec": "src/format/imf/mimeparser.spec.rs"
+    },
+    "src/mimeparser/mimeparser_tests.rs": {
+      "madcore": "src/format/imf/mimeparser.spec.rs"
+    },
+    "src/mimeparser/shared_secret_decryption_tests.rs": {
+      "madcore": "tests/core/shared_secret_decryption.spec.rs",
+      "note": "Cross-module decryption spec moved to tests/core/ to obey 1-to-1 .spec.rs law."
+    },
+    "src/net.rs": {
+      "madcore": "src/net/mod.rs"
+    },
+    "src/net/dns.rs": {
+      "madcore": "src/net/dns.rs",
+      "spec": "src/net/dns.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/net/http.rs": {
+      "madcore": "src/net/http.rs",
+      "spec": "src/net/http.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/net/proxy.rs": {
+      "madcore": "src/net/proxy.rs",
+      "spec": "src/net/proxy.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/net/tls.rs": {
+      "madcore": "src/net/tls/mod.rs"
+    },
+    "src/param.rs": {
+      "madcore": "src/storage/param.rs",
+      "spec": "src/storage/param.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/peer_channels.rs": {
+      "madcore": "src/features/peer_channels.rs",
+      "spec": "src/features/peer_channels.spec.rs"
+    },
+    "src/peer_channels/peer_channels_tests.rs": {
+      "madcore": "src/features/peer_channels.spec.rs"
+    },
+    "src/pgp.rs": {
+      "madcore": "src/security/pgp.rs",
+      "spec": "src/security/pgp.spec.rs"
+    },
+    "src/pgp/pgp_tests.rs": {
+      "madcore": "src/security/pgp.spec.rs"
+    },
+    "src/pinned_messages.rs": {
+      "madcore": "src/messaging/pinned_messages.rs",
+      "spec": "src/messaging/pinned_messages.spec.rs"
+    },
+    "src/pinned_messages/pinned_messages_tests.rs": {
+      "madcore": "src/messaging/pinned_messages.spec.rs"
+    },
+    "src/plaintext.rs": {
+      "madcore": "src/format/text/plaintext.rs",
+      "spec": "src/format/text/plaintext.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/provider.rs": {
+      "madcore": "src/transport/email/provider.rs",
+      "spec": "src/transport/email/provider.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/push.rs": {
+      "madcore": "src/account/push.rs",
+      "spec": "src/account/push.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/qr.rs": {
+      "madcore": "src/security/qr/mod.rs",
+      "spec": "src/security/qr/mod.spec.rs"
+    },
+    "src/qr/dclogin_scheme.rs": {
+      "madcore": "src/security/qr/dclogin_scheme.rs",
+      "spec": "src/security/qr/dclogin_scheme.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/qr/qr_tests.rs": {
+      "madcore": "src/security/qr/mod.spec.rs"
+    },
+    "src/qr_code_generator.rs": {
+      "madcore": "src/security/qr_code_generator.rs",
+      "spec": "src/security/qr_code_generator.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/quota.rs": {
+      "madcore": "src/transport/email/quota.rs",
+      "spec": "src/transport/email/quota.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/reaction.rs": {
+      "madcore": "src/messaging/reaction/mod.rs",
+      "spec": "src/messaging/reaction/mod.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/reaction/broadcast_reactions.rs": {
+      "madcore": "src/messaging/reaction/broadcast_reactions.rs",
+      "spec": "src/messaging/reaction/broadcast_reactions.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/release.rs": {
+      "madcore": "src/common/release.rs"
+    },
+    "src/scheduler.rs": {
+      "madcore": "src/transport/scheduler/mod.rs"
+    },
+    "src/scheduler/connectivity.rs": {
+      "madcore": "src/transport/scheduler/connectivity.rs",
+      "spec": "src/transport/scheduler/connectivity.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/securejoin.rs": {
+      "madcore": "src/security/securejoin/mod.rs",
+      "spec": "src/security/securejoin/mod.spec.rs"
+    },
+    "src/securejoin/bob.rs": {
+      "madcore": "src/security/securejoin/bob.rs"
+    },
+    "src/securejoin/qrinvite.rs": {
+      "madcore": "src/security/securejoin/qrinvite.rs"
+    },
+    "src/securejoin/securejoin_tests.rs": {
+      "madcore": "src/security/securejoin/mod.spec.rs"
+    },
+    "src/simplify.rs": {
+      "madcore": "src/format/text/simplify.rs",
+      "spec": "src/format/text/simplify.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/smtp.rs": {
+      "madcore": "src/transport/email/smtp/mod.rs",
+      "spec": "src/transport/email/smtp/mod.spec.rs"
+    },
+    "src/smtp/connect.rs": {
+      "madcore": "src/transport/email/smtp/connect.rs",
+      "spec": "src/transport/email/smtp/connect.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/smtp/queue.rs": {
+      "madcore": "src/transport/email/smtp/queue.rs"
+    },
+    "src/smtp/send.rs": {
+      "madcore": "src/transport/email/smtp/send.rs"
+    },
+    "src/smtp/smtp_tests.rs": {
+      "madcore": "src/transport/email/smtp/mod.spec.rs"
+    },
+    "src/sql.rs": {
+      "madcore": "src/storage/sql/mod.rs",
+      "spec": "src/storage/sql/mod.spec.rs"
+    },
+    "src/sql/migrations.rs": {
+      "madcore": "src/storage/sql/migrations.rs",
+      "spec": "src/storage/sql/migrations.spec.rs"
+    },
+    "src/sql/migrations/migrations_tests.rs": {
+      "madcore": "src/storage/sql/migrations.spec.rs"
+    },
+    "src/sql/pool.rs": {
+      "madcore": "src/storage/sql/pool/mod.rs"
+    },
+    "src/sql/pool/wal_checkpoint.rs": {
+      "madcore": "src/storage/sql/pool/wal_checkpoint.rs"
+    },
+    "src/sql/sql_tests.rs": {
+      "madcore": "src/storage/sql/mod.spec.rs"
+    },
+    "src/sql/tables.sql": {
+      "madcore": "src/storage/sql/tables.sql"
+    },
+    "src/stats.rs": {
+      "madcore": "src/account/stats.rs",
+      "spec": "src/account/stats.spec.rs"
+    },
+    "src/stats/stats_tests.rs": {
+      "madcore": "src/account/stats.spec.rs"
+    },
+    "src/stock_str.rs": {
+      "madcore": "src/common/stock_str.rs",
+      "spec": "src/common/stock_str.spec.rs"
+    },
+    "src/stock_str/stock_str_tests.rs": {
+      "madcore": "src/common/stock_str.spec.rs"
+    },
+    "src/storage_usage.rs": {
+      "madcore": "src/storage/storage_usage.rs"
+    },
+    "src/summary.rs": {
+      "madcore": "src/messaging/summary.rs",
+      "spec": "src/messaging/summary.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/sync.rs": {
+      "madcore": "src/account/sync.rs",
+      "spec": "src/account/sync.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/test_utils.rs": {
+      "madcore": "tests/core/test_utils.rs",
+      "spec": "tests/core/test_utils.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/tests.rs": {
+      "madcore": "tests/core/mod.rs"
+    },
+    "src/tests/account_events.rs": {
+      "madcore": "tests/core/account_events.spec.rs"
+    },
+    "src/tests/aeap.rs": {
+      "madcore": "tests/core/aeap.spec.rs"
+    },
+    "src/tests/pre_messages.rs": {
+      "madcore": "tests/core/pre_messages/mod.rs"
+    },
+    "src/tests/pre_messages/additional_text.rs": {
+      "madcore": "tests/core/pre_messages/additional_text.spec.rs"
+    },
+    "src/tests/pre_messages/forward_and_save.rs": {
+      "madcore": "tests/core/pre_messages/forward_and_save.spec.rs"
+    },
+    "src/tests/pre_messages/legacy.rs": {
+      "madcore": "tests/core/pre_messages/legacy.spec.rs"
+    },
+    "src/tests/pre_messages/receiving.rs": {
+      "madcore": "tests/core/pre_messages/receiving.spec.rs"
+    },
+    "src/tests/pre_messages/sending.rs": {
+      "madcore": "tests/core/pre_messages/sending.spec.rs"
+    },
+    "src/tests/pre_messages/util.rs": {
+      "madcore": "tests/core/pre_messages/util.rs"
+    },
+    "src/tests/verified_chats.rs": {
+      "madcore": "tests/core/verified_chats.spec.rs"
+    },
+    "src/token.rs": {
+      "madcore": "src/security/token.rs"
+    },
+    "src/tools.rs": {
+      "madcore": "src/common/tools.rs",
+      "spec": "src/common/tools.spec.rs"
+    },
+    "src/tools/tools_tests.rs": {
+      "madcore": "src/common/tools.spec.rs"
+    },
+    "src/transport.rs": {
+      "madcore": "src/transport/mod.rs",
+      "spec": "src/transport/mod.spec.rs"
+    },
+    "src/transport/transport_tests.rs": {
+      "madcore": "src/transport/mod.spec.rs"
+    },
+    "src/update_helper.rs": {
+      "madcore": "src/storage/update_helper.rs",
+      "spec": "src/storage/update_helper.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/webxdc.rs": {
+      "madcore": "src/features/webxdc/mod.rs",
+      "spec": "src/features/webxdc/mod.spec.rs"
+    },
+    "src/webxdc/integration.rs": {
+      "madcore": "src/features/webxdc/integration.rs",
+      "spec": "src/features/webxdc/integration.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/webxdc/maps_integration.rs": {
+      "madcore": "src/features/webxdc/maps_integration.rs",
+      "spec": "src/features/webxdc/maps_integration.spec.rs",
+      "inline_tests_extracted": true
+    },
+    "src/webxdc/webxdc_tests.rs": {
+      "madcore": "src/features/webxdc/mod.spec.rs"
+    }
+  },
+  "split_files": {
+    "deltachat-jsonrpc-bindings/Cargo.toml": {
+      "note": "Split into independent TypeScript and Qt binding crates under sdk/.",
+      "targets": [
+        {
+          "path": "sdk/typescript/Cargo.toml",
+          "role": "TypeScript JSON-RPC binding crate manifest"
+        },
+        {
+          "path": "sdk/qt/Cargo.toml",
+          "role": "Qt JSON-RPC binding crate manifest"
+        }
+      ]
+    },
+    "deltachat-jsonrpc-bindings/build.rs": {
+      "note": "Split into independent TypeScript and Qt codegen build scripts.",
+      "targets": [
+        {
+          "path": "sdk/typescript/build.rs",
+          "role": "TypeScript JSON-RPC binding generator build script"
+        },
+        {
+          "path": "sdk/qt/build.rs",
+          "role": "Qt JSON-RPC binding generator build script"
+        }
+      ]
+    },
+    "deltachat-jsonrpc-bindings/src/lib.rs": {
+      "note": "Split into empty lib stubs for sdk/typescript and sdk/qt.",
+      "targets": [
+        {
+          "path": "sdk/typescript/bindings_stub.rs",
+          "role": "TypeScript crate library stub"
+        },
+        {
+          "path": "sdk/qt/bindings_stub.rs",
+          "role": "Qt crate library stub"
+        }
+      ]
+    },
+    "src/chat.rs": {
+      "note": "Split into 8 focused submodules under src/messaging/chat/ to keep every file well below the 3,000-line cap; mod.rs re-exports the full public/crate API.",
+      "targets": [
+        {
+          "path": "src/messaging/chat/mod.rs",
+          "role": "Core types (Chat, ChatId, ChatVisibility, ChatInfo, ChatItem, MuteDuration), loading, lifecycle, muting, icons, and re-exports"
+        },
+        {
+          "path": "src/messaging/chat/draft.rs",
+          "role": "Draft creation, retrieval, updates, and deletion on ChatId"
+        },
+        {
+          "path": "src/messaging/chat/send.rs",
+          "role": "Outgoing message preparation, blob handling, MIME rendering, send queuing, and text edits"
+        },
+        {
+          "path": "src/messaging/chat/forward.rs",
+          "role": "Forwarding (forward_msgs*), saving to Saved Messages (save_msgs), and resending (resend_msgs*)"
+        },
+        {
+          "path": "src/messaging/chat/query.rs",
+          "role": "Message list & media queries (get_chat_msgs*, get_chat_media), noticed/fresh state, and counts"
+        },
+        {
+          "path": "src/messaging/chat/group.rs",
+          "role": "Group & broadcast creation, secrets, membership management, and name/description/avatar updates"
+        },
+        {
+          "path": "src/messaging/chat/info_msg.rs",
+          "role": "Device messages (add_device_msg*) and in-chat info/E2EE notices (add_info_msg*)"
+        },
+        {
+          "path": "src/messaging/chat/sync.rs",
+          "role": "Multi-device chat state synchronization (SyncId, SyncAction, sync_alter_chat)"
+        }
+      ]
+    },
+    "src/chat/chat_tests.rs": {
+      "note": "Split 1-to-1 into 8 sibling .spec.rs files matching each submodule in src/messaging/chat/.",
+      "targets": [
+        {
+          "path": "src/messaging/chat/mod.spec.rs",
+          "role": "Unit tests for core Chat/ChatId lifecycle, muting, icons, and visibility"
+        },
+        {
+          "path": "src/messaging/chat/draft.spec.rs",
+          "role": "Unit tests for chat drafts"
+        },
+        {
+          "path": "src/messaging/chat/send.spec.rs",
+          "role": "Unit tests for message preparation, sending, and editing"
+        },
+        {
+          "path": "src/messaging/chat/forward.spec.rs",
+          "role": "Unit tests for forwarding, saving, and resending messages"
+        },
+        {
+          "path": "src/messaging/chat/query.spec.rs",
+          "role": "Unit tests for chat message/media queries and counts"
+        },
+        {
+          "path": "src/messaging/chat/group.spec.rs",
+          "role": "Unit tests for groups, broadcasts, and membership"
+        },
+        {
+          "path": "src/messaging/chat/info_msg.spec.rs",
+          "role": "Unit tests for device messages and in-chat info messages"
+        },
+        {
+          "path": "src/messaging/chat/sync.spec.rs",
+          "role": "Unit tests for multi-device chat sync"
+        }
+      ]
+    },
+    "src/receive_imf.rs": {
+      "note": "Split into 6 single-responsibility pipeline stages under src/format/imf/receive/ to stay well below the 3,000-line cap.",
+      "targets": [
+        {
+          "path": "src/format/imf/receive/mod.rs",
+          "role": "Pipeline entrypoints (receive_imf, receive_imf_from_inbox, receive_imf_inner) and ReceivedMsg"
+        },
+        {
+          "path": "src/format/imf/receive/contacts.rs",
+          "role": "Sender (from_field_to_contact_id), recipient, and OpenPGP key-contact resolution"
+        },
+        {
+          "path": "src/format/imf/receive/assign.rs",
+          "role": "ChatAssignment, chat routing decisions, reply-parent lookup, and ad-hoc group routing"
+        },
+        {
+          "path": "src/format/imf/receive/group.rs",
+          "role": "Group creation, GroupChangesInfo, and incoming member/name/avatar/description updates"
+        },
+        {
+          "path": "src/format/imf/receive/mailinglist.rs",
+          "role": "Mailing list and broadcast channel lookup and state updates"
+        },
+        {
+          "path": "src/format/imf/receive/parts.rs",
+          "role": "Inserting message parts (add_parts), edit/delete handling, post-messages, sort timestamps, and locations"
+        }
+      ]
+    },
+    "src/receive_imf/receive_imf_tests.rs": {
+      "note": "Split 1-to-1 into 6 sibling .spec.rs files matching each pipeline stage in src/format/imf/receive/.",
+      "targets": [
+        {
+          "path": "src/format/imf/receive/mod.spec.rs",
+          "role": "Unit tests for end-to-end receive_imf pipeline entrypoints"
+        },
+        {
+          "path": "src/format/imf/receive/contacts.spec.rs",
+          "role": "Unit tests for sender/recipient/key contact resolution"
+        },
+        {
+          "path": "src/format/imf/receive/assign.spec.rs",
+          "role": "Unit tests for chat assignment and routing"
+        },
+        {
+          "path": "src/format/imf/receive/group.spec.rs",
+          "role": "Unit tests for incoming group state updates"
+        },
+        {
+          "path": "src/format/imf/receive/mailinglist.spec.rs",
+          "role": "Unit tests for mailing list and broadcast ingestion"
+        },
+        {
+          "path": "src/format/imf/receive/parts.spec.rs",
+          "role": "Unit tests for part insertion, edits, deletes, timestamps, and locations"
+        }
+      ]
+    }
+  },
+  "wiki_or_docs_moved": {
+    "CHANGELOG.md": {
+      "madcore": "docs/wiki/Changelog.md",
+      "note": "Moved into the docs/wiki git submodule."
+    },
+    "CONTRIBUTING.md": {
+      "madcore": "docs/wiki/Contributing.md",
+      "superseded_by": "docs/guides/contributing.md",
+      "note": "Original doc moved to docs/wiki/; Madcore workflow is governed by docs/guides/contributing.md."
+    },
+    "RELEASE.md": {
+      "madcore": "docs/wiki/Releasing.md",
+      "note": "Moved into the docs/wiki git submodule."
+    },
+    "STYLE.md": {
+      "madcore": "docs/wiki/Coding-Style.md",
+      "superseded_by": "docs/guides/coding-guide.md",
+      "note": "Original doc moved to docs/wiki/; Madcore standards are governed by docs/guides/coding-guide.md."
+    },
+    "spec.md": {
+      "madcore": "docs/wiki/Core-Specification.md",
+      "note": "Moved into the docs/wiki git submodule."
+    },
+    "standards.md": {
+      "madcore": "docs/wiki/Standards.md",
+      "note": "Moved into the docs/wiki git submodule."
+    },
+    "webxdc.md": {
+      "madcore": "docs/wiki/WebXDC.md",
+      "note": "Moved into the docs/wiki git submodule."
+    }
+  },
+  "removed_files": {
+    ".npmignore": {
+      "reason": "Obsolete root .npmignore removed; npm packaging lives in sdk/typescript/.npmignore."
+    }
+  },
+  "high_divergence_warnings": {
+    "Cargo.toml": "Workspace members live under crates/ and sdk/, benches under tools/profiling/, and release profile includes per-crate opt-level = 3 overrides for crypto/compression/image crates.",
+    "crates/deltachat-jsonrpc/src/api/types/chat_list.rs": "Optimized in Madcore (deduplicated last-message and single-chat contact queries).",
+    "src/format/text/dehtml.rs": "Heavily optimized in Madcore (escaper removal and reduced allocations).",
+    "src/format/text/plaintext.rs": "Heavily optimized in Madcore (encode_minimal_html zero-alloc fast path and PlainText::to_html optimizations).",
+    "src/messaging/chatlist.rs": "Heavily optimized in Madcore (chat_last_msg materialized table, single-connection loads, Rust sorting, summary fast paths).",
+    "src/messaging/contact.rs": "Heavily optimized in Madcore (e2ee_avail existence query, batched add_address_book, battery optimizations).",
+    "src/messaging/message.rs": "Optimized in Madcore (compact summary loading and chatlist optimizations).",
+    "src/messaging/summary.rs": "Heavily optimized in Madcore (single-read-connection get_summary2, zero-DB fast paths, single-pass truncation).",
+    "src/security/aheader.rs": "Optimized in Madcore (Aheader::from_str_cached).",
+    "src/security/decrypt.rs": "Heavily optimized in Madcore (spawn_blocking plaintext extraction, stack fast path for Salted SHA-256, release SQLite connection before decrypt, BTreeMap determinism).",
+    "src/security/key.rs": "Heavily optimized in Madcore (versioned bounded PublicKeyCache & SelfSecretKeyringCache, pre-verified cert merge, BTreeMap determinism).",
+    "src/storage/sql/migrations.rs": "CRITICAL: Madcore added custom SQLite migrations v171 (covering/partial indexes) and v172 (chat_last_msg trigger table). Upstream migrations starting at v171 WILL collide — reconcile version numbers carefully and update tables.sql + migrations.spec.rs.",
+    "src/storage/sql/mod.rs": "Optimized in Madcore (prepare_cached cap 128, journal_size_limit = 8 MiB, PRAGMA optimize, cache invalidation).",
+    "src/storage/sql/pool/mod.rs": "Optimized in Madcore (per-connection query_only tracking).",
+    "src/transport/email/smtp/queue.rs": "Optimized in Madcore (tokio::sync::Notify replacing sleep polling in wait_for_work_done)."
+  },
+  "madcore_only_prefixes": [
+    ".cursor/",
+    ".github/copilot-instructions.md",
+    ".github/workflows/landing.yml",
+    ".gitmodules",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "assets/logo.png",
+    "docs/guides/",
+    "docs/rfc/",
+    "docs/wiki",
+    "landing/",
+    "tools/scripts/check-structure.py",
+    "tools/scripts/rfc/",
+    "tools/upstream/"
+  ],
+  "madcore_only_files": [
+    "src/account/mod.rs",
+    "src/common/mod.rs",
+    "src/features/mod.rs",
+    "src/format/imf/mod.rs",
+    "src/format/mod.rs",
+    "src/format/text/mod.rs",
+    "src/messaging/mod.rs",
+    "src/security/mod.rs",
+    "src/storage/mod.rs",
+    "src/transport/email/mod.rs"
+  ],
+  "madcore_only_patterns": [
+    "src/**/README.md"
+  ]
+}
