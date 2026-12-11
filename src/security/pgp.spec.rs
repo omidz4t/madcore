@@ -46,7 +46,7 @@ async fn pk_decrypt_and_validate<'a>(
     public_keys_for_validation: &[SignedPublicKey],
 ) -> Result<(
     pgp::composed::Message<'static>,
-    HashMap<Fingerprint, Vec<Fingerprint>>,
+    BTreeMap<Fingerprint, Vec<Fingerprint>>,
     Vec<u8>,
 )> {
     let mut msg = decrypt_bytes(ctext.to_vec(), private_keys_for_decryption, &[]).await?;

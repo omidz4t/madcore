@@ -794,7 +794,9 @@ pub async fn preconfigure_keypair(context: &Context, secret_data: &str) -> Resul
 }
 
 /// A key fingerprint
-#[derive(Clone, Eq, PartialEq, Hash, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Clone, Eq, PartialEq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub struct Fingerprint(Vec<u8>);
 
 impl Fingerprint {

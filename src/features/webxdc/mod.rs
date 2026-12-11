@@ -19,7 +19,7 @@ mod integration;
 mod maps_integration;
 
 use std::cmp::max;
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 use std::io::Cursor;
 use std::path::Path;
 
@@ -218,7 +218,7 @@ pub struct StatusUpdateItem {
 
     /// Array of other users `selfAddr` that should be notified about this update.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub notify: Option<HashMap<String, String>>,
+    pub notify: Option<BTreeMap<String, String>>,
 }
 
 /// Update items as passed to the UIs.

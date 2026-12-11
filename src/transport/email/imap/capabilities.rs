@@ -1,7 +1,7 @@
 //! # IMAP capabilities
 //!
 //! IMAP server capabilities are determined with a `CAPABILITY` command.
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 #[derive(Debug)]
 pub(crate) struct Capabilities {
@@ -22,5 +22,5 @@ pub(crate) struct Capabilities {
     pub can_compress: bool,
 
     /// Server ID if the server supports ID capability.
-    pub server_id: Option<HashMap<String, String>>,
+    pub server_id: Option<BTreeMap<String, String>>,
 }

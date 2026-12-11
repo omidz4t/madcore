@@ -1,7 +1,7 @@
 //! Helper functions for decryption.
 //! The actual decryption is done in the [`crate::pgp`] module.
 
-use std::collections::HashSet;
+use std::collections::BTreeSet;
 use std::io::Cursor;
 use std::sync::atomic::Ordering;
 
@@ -525,7 +525,7 @@ fn get_autocrypt_mime<'a, 'b>(mail: &'a ParsedMail<'b>) -> Option<&'a ParsedMail
 pub(crate) fn validate_detached_signature<'a, 'b>(
     mail: &'a ParsedMail<'b>,
     public_keyring_for_validate: &[SignedPublicKey],
-) -> Option<(&'a ParsedMail<'b>, HashSet<Fingerprint>)> {
+) -> Option<(&'a ParsedMail<'b>, BTreeSet<Fingerprint>)> {
     if mail.ctype.mimetype != "multipart/signed" {
         return None;
     }

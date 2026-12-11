@@ -1,7 +1,7 @@
 //! OpenPGP helper module using [rPGP facilities](https://github.com/rpgp/rpgp).
 
 use std::cmp::Ordering;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::Cursor;
 
 use anyhow::{Context as _, Result, ensure};
@@ -283,8 +283,8 @@ pub fn pk_encrypt(
 pub fn valid_signature_fingerprints(
     msg: &pgp::composed::Message,
     public_keys_for_validation: &[SignedPublicKey],
-) -> HashMap<Fingerprint, Vec<Fingerprint>> {
-    let mut ret_signature_fingerprints = HashMap::new();
+) -> BTreeMap<Fingerprint, Vec<Fingerprint>> {
+    let mut ret_signature_fingerprints = BTreeMap::new();
     if msg.is_signed() {
         for pkey in public_keys_for_validation {
             if let Ok(signature) = msg.verify(&pkey.primary_key) {
@@ -309,8 +309,8 @@ pub fn pk_validate(
     content: &[u8],
     signature: &[u8],
     public_keys_for_validation: &[SignedPublicKey],
-) -> Result<HashSet<Fingerprint>> {
-    let mut ret: HashSet<Fingerprint> = Default::default();
+) -> Result<BTreeSet<Fingerprint>> {
+    let mut ret: BTreeSet<Fingerprint> = Default::default();
 
     let detached_signature = DetachedSignature::from_armor_single(Cursor::new(signature))?.0;
 

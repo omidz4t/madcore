@@ -1,6 +1,6 @@
 //! Context module.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
@@ -278,7 +278,7 @@ pub struct InnerContext {
     /// Server ID response if ID capability is supported
     /// and the server returned non-NIL on the inbox connection.
     /// <https://datatracker.ietf.org/doc/html/rfc2971>
-    pub(crate) server_id: RwLock<Option<HashMap<String, String>>>,
+    pub(crate) server_id: RwLock<Option<BTreeMap<String, String>>>,
 
     /// IMAP METADATA, per transport id.
     pub(crate) metadata: RwLock<BTreeMap<u32, ServerMetadata>>,

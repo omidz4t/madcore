@@ -478,18 +478,14 @@ impl MimeMessage {
         let mut signatures = if let Some(ref decrypted_msg) = decrypted_msg {
             crate::pgp::valid_signature_fingerprints(decrypted_msg, &public_keyring)
         } else {
-            HashMap::new()
+            BTreeMap::new()
         };
 
         let mail = mail.as_ref().map(|mail| {
             let (content, signatures_detached) = validate_detached_signature(mail, &public_keyring)
                 .unwrap_or((mail, Default::default()));
             if is_encrypted {
-                let signatures_detached = signatures_detached
-                    .into_iter()
-                    .map(|fp| (fp, Vec::new()))
-                    .collect::<HashMap<_, _>>();
-                signatures.extend(signatures_detached);
+                signatures.extend(signatures_detached.into_iter().map(|fp| (fp, Vec::new())));
             }
             content
         });
@@ -612,7 +608,7 @@ impl MimeMessage {
 
         let signature = signatures
             .into_iter()
-            .last()
+            .next_back()
             .map(|(fp, recipient_fps)| (fp, recipient_fps.into_iter().collect::<HashSet<_>>()));
 
         let incoming = if let Some((ref sig_fp, _)) = signature {
@@ -2453,7 +2449,8 @@ async fn handle_mdn(
         .await?;
     if !has_mdns {
         context.emit_event(EventType::MsgRead { chat_id, msg_id });
-        // note(treefit): only matters if it is the last message in chat (but probably too expensive to check, debounce also solves it)
+        // NOTE: Only matters if this is the last message in the chat,
+        // but checking is too expensive and UI debounce handles it.
         chatlist_events::emit_chatlist_item_changed(context, chat_id);
     }
     context.emit_event(EventType::MsgReadCountChanged { chat_id, msg_id });
