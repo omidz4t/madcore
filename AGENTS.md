@@ -7,6 +7,7 @@
 > - [`docs/guides/coding-guide.md`](docs/guides/coding-guide.md) — Rust 2024 lints, errors, locks, SQLite, comments, and testing
 > - [`docs/guides/contributing.md`](docs/guides/contributing.md) — branching, atomic signed commits, and PR workflow
 > - [`docs/guides/upstream-sync.md`](docs/guides/upstream-sync.md) — syncing upstream `chatmail/core` commits using `tools/upstream/upstream-map.py`
+> - [`docs/specs/README.md`](docs/specs/README.md) — formal XEP-style Delta Chat Protocol specifications (`DCP-0001`..`DCP-NNNN`) verified via `tools/scripts/specs/spec-tool.py`
 
 ---
 
@@ -43,7 +44,7 @@ Read the local `README.md` inside any `src/**/` folder before editing it — eve
 4. **3,000-line cap:** No `.rs` or `.spec.rs` file in `src/` may exceed 3,000 lines.
 5. **Folder `README.md` law:** Every directory under `src/` MUST have a `README.md` with `## Philosophy` and `## Contents` tables kept in sync with disk.
 6. **Backwards-compatible `src/lib.rs`:** Keep flat public re-exports in `src/lib.rs` so `crates/`, `sdk/`, and `tools/profiling/` never break.
-7. **Asset & RFC paths:** Keep `include_bytes!`/`include_str!` relative depths exact and re-run `python3 tools/scripts/rfc/generate-rfc-map.py` after moving/splitting files.
+7. **Asset, RFC & DCP spec paths:** Keep `include_bytes!`/`include_str!` relative depths exact, re-run `python3 tools/scripts/rfc/generate-rfc-map.py` after moving/splitting files, and keep `docs/specs/` synced via `python3 tools/scripts/specs/spec-tool.py generate` + `verify` whenever changing wire protocols or `HeaderDef`.
 
 ---
 
@@ -64,11 +65,12 @@ Read the local `README.md` inside any `src/**/` folder before editing it — eve
 1. **Branch off `main`:** `git checkout -b <type>/<short-kebab-description>` (`feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `chore/`). Never commit directly to `main`.
 2. **Atomic signed commits ("not too much, not too little"):** Group related changes into clean, self-contained, compiling commits signed with `git commit -S` using **Conventional Commits** (`<type>(<scope>): <imperative lowercase summary, <=72 chars, no trailing period>`, with `!` or `BREAKING CHANGE:` footer for breaking changes):
    - **Types:** `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert`.
-   - **Scopes:** Top-level domains (`common`, `storage`, `net`, `security`, `format`, `transport`, `messaging`, `account`, `features`), subsystems (`log`, `sql`, `blob`, `dns`, `http`, `proxy`, `tls`, `pgp`, `key`, `decrypt`, `securejoin`, `qr`, `imf`, `receive`, `text`, `scheduler`, `email`, `imap`, `smtp`, `configure`, `chat`, `chatlist`, `contact`, `message`, `reaction`, `ephemeral`, `download`, `accounts`, `context`, `config`, `events`, `imex`, `sync`, `push`, `webxdc`, `calls`, `location`, `peer-channels`), or repo-wide (`core`, `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `bench`, `deps`, `structure`, `guides`, `agents`, `upstream`, `rfc`, `ci`, `release`). See [`docs/guides/contributing.md`](docs/guides/contributing.md) for full rules and examples.
+   - **Scopes:** Top-level domains (`common`, `storage`, `net`, `security`, `format`, `transport`, `messaging`, `account`, `features`), subsystems (`log`, `sql`, `blob`, `dns`, `http`, `proxy`, `tls`, `pgp`, `key`, `decrypt`, `securejoin`, `qr`, `imf`, `receive`, `text`, `scheduler`, `email`, `imap`, `smtp`, `configure`, `chat`, `chatlist`, `contact`, `message`, `reaction`, `ephemeral`, `download`, `accounts`, `context`, `config`, `events`, `imex`, `sync`, `push`, `webxdc`, `calls`, `location`, `peer-channels`), or repo-wide (`core`, `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `bench`, `deps`, `structure`, `guides`, `agents`, `upstream`, `rfc`, `specs`, `ci`, `release`). See [`docs/guides/contributing.md`](docs/guides/contributing.md) for full rules and examples.
 3. **Verify before pushing:**
    ```sh
    python3 tools/scripts/check-structure.py
    python3 tools/upstream/upstream-map.py verify
+   python3 tools/scripts/specs/spec-tool.py verify
    python3 tools/scripts/rfc/generate-rfc-map.py
    cargo fmt --check
    cargo check --all-targets

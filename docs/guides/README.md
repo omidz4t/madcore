@@ -9,6 +9,7 @@ Authoritative architecture, naming, and coding standards for human contributors 
 | [Rust Coding Guide](coding-guide.md) | Rust 2024 lints, safety rules, error handling, async/locking (`parking_lot` vs `tokio::sync`), SQLite & migrations, determinism, logging, comments & docs, testing, and pre-commit checks | Before writing or reviewing Rust code |
 | [Contributing Guide](contributing.md) | Branching, atomic signed commits ("not too much, not too little"), Conventional Commits, pre-push verification, and PR/merge workflow | Before committing, pushing, or opening a Pull Request |
 | [Upstream Sync Guide](upstream-sync.md) | Bidirectional `chatmail/core` <-> `madcore` file mapping (`tools/upstream/file-map.json`), CLI workflow (`upstream-map.py`), split-module & migration conflict handling, and AI agent sync playbook | Before syncing upstream `chatmail/core` commits or moving/splitting files |
+| [Protocol Specifications (DCP)](../specs/README.md) | Formal XEP-style Delta Chat Protocol specs (`DCP-0001`..`DCP-0029`), wire registrar (`registry.yml`), and core citation map (`specs.yml`) | Before changing wire headers, MIME formats, crypto profiles, or transport protocols |
 
 ## AI Agent Entry Points
 
@@ -31,6 +32,9 @@ python3 tools/scripts/check-structure.py
 
 # Verify 100% upstream chatmail/core <-> madcore file mapping coverage
 python3 tools/upstream/upstream-map.py verify
+
+# Keep docs/specs/ index, registry, and HeaderDef coverage verified
+python3 tools/scripts/specs/spec-tool.py verify
 
 # Keep docs/rfc/rfcs.yml synced after adding, moving, or splitting files
 python3 tools/scripts/rfc/generate-rfc-map.py
