@@ -200,7 +200,7 @@ The folder scaffolding is ready for multiple transports, while the following inh
 
 ## 4. Mandatory Structural Laws (Enforced by `check-structure.py`)
 
-1. **Top-Level `src/` Purity:** Only `src/lib.rs` and the 9 domain directories are allowed directly in `src/`.
+1. **Top-Level `src/` Purity:** Only `src/lib.rs`, `src/README.md`, and the 9 domain directories are allowed directly in `src/`.
 2. **1-to-1 `.spec.rs` Law:** Every unit test file in `src/` MUST be named `<stem>.spec.rs` right next to `<stem>.rs` and wired via:
    ```rust
    #[cfg(test)]
@@ -213,6 +213,10 @@ The folder scaffolding is ready for multiple transports, while the following inh
 4. **3,000-Line Cap:** No `.rs` or `.spec.rs` file in `src/` may exceed 3,000 lines.
 5. **Backwards-Compatible `src/lib.rs` Facade:** Keep flat public re-exports in `src/lib.rs` so `crates/`, `sdk/`, and `tools/profiling/` never break. Keep `#[macro_use] pub mod common;` and `#[macro_use] pub mod storage;` declared first so `info!`, `error!`, and `params_slice!` remain in scope everywhere.
 6. **Compile-Time Paths & RFC Map:** Keep relative `include_bytes!`/`include_str!` depths exact (counting folders back to repo root), and re-run `python3 tools/scripts/rfc/generate-rfc-map.py` after any move or split.
+7. **Folder `README.md` Law:** Every folder under `src/` (including `src/` itself and every nested submodule directory) MUST contain a `README.md` with:
+   - `## Philosophy` — why the folder exists, its architectural role, and its boundaries (what does *not* belong there).
+   - `## Contents` — a concise table listing every direct file (excluding `.spec.rs`) and subfolder and its responsibility.
+   Keep the folder's `README.md` updated whenever adding, moving, renaming, or splitting modules.
 
 ---
 
@@ -244,4 +248,5 @@ The folder scaffolding is ready for multiple transports, while the following inh
 2. Split cohesive responsibilities into `<name>/<submod>.rs` and keep all existing `pub` / `pub(crate)` items explicitly re-exported from `<name>/mod.rs` (no wildcard re-exports).
 3. Split tests from `<name>/mod.spec.rs` into matching `<name>/<submod>.spec.rs` files and wire `#[cfg(test)] #[path = "<submod>.spec.rs"] mod tests;` in each `<submod>.rs`.
 4. Update `include_bytes!`/`include_str!` relative `../` prefixes for every file whose directory depth changed.
-5. Run `python3 tools/scripts/check-structure.py`, `python3 tools/scripts/rfc/generate-rfc-map.py`, and the full verification checklist in [coding-guide.md](coding-guide.md#10-pre-commit-verification-checklist).
+5. Add a `README.md` (`## Philosophy` + `## Contents`) inside the new `<name>/` folder and update the parent folder's `README.md`.
+6. Run `python3 tools/scripts/check-structure.py`, `python3 tools/scripts/rfc/generate-rfc-map.py`, and the full verification checklist in [coding-guide.md](coding-guide.md#10-pre-commit-verification-checklist).

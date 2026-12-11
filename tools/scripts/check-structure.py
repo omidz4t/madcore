@@ -25,16 +25,31 @@ ALLOWED_TOP_LEVEL_DIRS = {
     "transport",
 }
 
+ALLOWED_TOP_LEVEL_FILES = {"lib.rs", "README.md"}
+
 errors: list[str] = []
 
-# 1. Top-level src/ entries: only lib.rs + allowed domain folders
+# 1. Top-level src/ entries: only lib.rs, README.md, and allowed domain folders
 for entry in sorted(os.listdir("src")):
     full = os.path.join("src", entry)
     if os.path.isdir(full):
         if entry not in ALLOWED_TOP_LEVEL_DIRS:
             errors.append(f"Unexpected top-level folder in src/: {full}")
-    elif entry != "lib.rs":
+    elif entry not in ALLOWED_TOP_LEVEL_FILES:
         errors.append(f"Unexpected top-level file in src/: {full} (place inside a domain folder)")
+
+# 1b. Every directory in src/ must have a README.md explaining its philosophy and contents
+for root, _, _ in sorted(os.walk("src")):
+    readme = os.path.join(root, "README.md")
+    if not os.path.isfile(readme):
+        errors.append(f"Missing folder README.md: {readme}")
+    else:
+        with open(readme) as f:
+            txt = f.read()
+        if "## Philosophy" not in txt or "## Contents" not in txt:
+            errors.append(
+                f"Folder README.md must include '## Philosophy' and '## Contents' sections: {readme}"
+            )
 
 # 2. Every src/**/*.spec.rs must have a matching <stem>.rs sibling
 for spec in sorted(glob.glob("src/**/*.spec.rs", recursive=True)):
