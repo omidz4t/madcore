@@ -102,7 +102,7 @@ Choose the **most specific** scope that covers the commit's changes:
 | **`messaging` subsystems** | `chat`, `chatlist`, `contact`, `message`, `reaction`, `ephemeral`, `download` |
 | **`account` subsystems** | `accounts`, `context`, `config`, `events`, `imex`, `sync`, `push` |
 | **`features` subsystems** | `webxdc`, `calls`, `location`, `peer-channels` |
-| **Workspace & repo-wide** | `core` (cross-domain `src/`), `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `bench`, `deps`, `structure`, `guides`, `agents`, `rfc`, `ci`, `release` |
+| **Workspace & repo-wide** | `core` (cross-domain `src/`), `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `bench`, `deps`, `structure`, `guides`, `agents`, `upstream`, `rfc`, `ci`, `release` |
 
 ---
 
@@ -113,6 +113,9 @@ Before pushing a branch and opening a PR, verify:
 ```sh
 # 1. Folder, .spec.rs, and 3,000-line laws
 python3 tools/scripts/check-structure.py
+
+# 1b. Upstream chatmail/core <-> madcore file-map coverage
+python3 tools/upstream/upstream-map.py verify
 
 # 2. Keep docs/rfc/rfcs.yml in sync if files were added, moved, or split
 python3 tools/scripts/rfc/generate-rfc-map.py

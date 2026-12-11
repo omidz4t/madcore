@@ -29,6 +29,7 @@ madcore/
 │   ├── nix/              #   Nix packaging helpers
 │   ├── profiling/        #   Criterion benchmarks + `internals.rs` (`feature = "internals"`)
 │   ├── scripts/          #   CI & maintenance scripts (`clippy.sh`, `check-structure.py`, `rfc/`, ...)
+│   ├── upstream/         #   Bidirectional `chatmail/core` <-> `madcore` file map (`file-map.json`) & CLI (`upstream-map.py`)
 │   └── cliff.toml        #   Changelog generator config
 ├── assets/               # Embedded icons, QR SVG parts, `welcome-image.jpg`, `statistics-bot.vcf`, `test-data/`
 ├── docs/                 # Documentation
@@ -249,4 +250,5 @@ The folder scaffolding is ready for multiple transports, while the following inh
 3. Split tests from `<name>/mod.spec.rs` into matching `<name>/<submod>.spec.rs` files and wire `#[cfg(test)] #[path = "<submod>.spec.rs"] mod tests;` in each `<submod>.rs`.
 4. Update `include_bytes!`/`include_str!` relative `../` prefixes for every file whose directory depth changed.
 5. Add a `README.md` (`## Philosophy` + `## Contents`) inside the new `<name>/` folder and update the parent folder's `README.md`.
-6. Run `python3 tools/scripts/check-structure.py`, `python3 tools/scripts/rfc/generate-rfc-map.py`, and the full verification checklist in [coding-guide.md](coding-guide.md#10-pre-commit-verification-checklist).
+6. Update `tools/upstream/file-map.json` (move the split file from `exact_files` to `split_files`, or register new files) and run `python3 tools/upstream/upstream-map.py verify`.
+7. Run `python3 tools/scripts/check-structure.py`, `python3 tools/scripts/rfc/generate-rfc-map.py`, and the full verification checklist in [coding-guide.md](coding-guide.md#10-pre-commit-verification-checklist).
