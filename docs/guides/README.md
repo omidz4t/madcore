@@ -20,7 +20,6 @@ All AI coding agents load their native workspace instruction file, anchored to [
 | Gemini CLI / Antigravity | [`GEMINI.md`](../../GEMINI.md) |
 | GitHub Copilot | [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) |
 | Cursor | [`.cursor/rules/madcore.mdc`](../../.cursor/rules/madcore.mdc) |
-| Windsurf | [`.windsurf/rules/madcore.md`](../../.windsurf/rules/madcore.md) |
 
 ## Automated Enforcement
 
