@@ -231,9 +231,11 @@ class FileMapper:
     def _get_baseline_files(self) -> set[str] | None:
         if not self._baseline_files_loaded:
             self._baseline_files_loaded = True
-            baseline = self.data["upstream"].get("baseline_commit", "")
-            if baseline and git_object_exists(baseline, self.repo_root):
-                self._baseline_files_cache = set(git_ls_tree(baseline, self.repo_root))
+            ref = self.data["upstream"].get("last_synced_commit") or self.data["upstream"].get(
+                "baseline_commit", ""
+            )
+            if ref and git_object_exists(ref, self.repo_root):
+                self._baseline_files_cache = set(git_ls_tree(ref, self.repo_root))
         return self._baseline_files_cache
 
     def _collect_warnings(self, madcore_paths: list[str]) -> list[dict[str, str]]:
@@ -1416,10 +1418,11 @@ def cmd_verify(args: argparse.Namespace, mapper: FileMapper) -> int:
         if not (mapper.repo_root / p).exists():
             errors.append(f"high_divergence_warnings key does not exist on disk: {p}")
 
-    # 3. Verify 100% upstream baseline coverage (if baseline commit exists in git)
-    if baseline and git_object_exists(baseline, mapper.repo_root):
-        base_files = git_ls_tree(baseline, mapper.repo_root)
-        stats["upstream_baseline_files"] = len(base_files)
+    # 3. Verify 100% upstream coverage at last_synced_commit (falling back to baseline_commit)
+    verify_ref = last_synced if (last_synced and git_object_exists(last_synced, mapper.repo_root)) else baseline
+    if verify_ref and git_object_exists(verify_ref, mapper.repo_root):
+        base_files = git_ls_tree(verify_ref, mapper.repo_root)
+        stats["upstream_synced_files"] = len(base_files)
         unmapped_base = []
         missing_target_base = []
         for f in base_files:
@@ -1430,13 +1433,13 @@ def cmd_verify(args: argparse.Namespace, mapper: FileMapper) -> int:
                 missing_target_base.append((f, res.get("madcore")))
         if unmapped_base:
             for f in unmapped_base:
-                errors.append(f"Upstream baseline file is unmapped: {f}")
+                errors.append(f"Upstream synced file is unmapped: {f}")
         if missing_target_base:
             for f, t in missing_target_base:
-                errors.append(f"Upstream baseline file '{f}' maps to missing target '{t}'")
+                errors.append(f"Upstream synced file '{f}' maps to missing target '{t}'")
     else:
         warnings.append(
-            f"Baseline commit {baseline} not present in local git objects; skipped upstream baseline coverage check."
+            f"Synced commit {verify_ref} not present in local git objects; skipped upstream coverage check."
         )
 
     # 4. Verify 100% reverse coverage for src/ and tests/core/ (plus all git-tracked files)
@@ -1477,8 +1480,8 @@ def cmd_verify(args: argparse.Namespace, mapper: FileMapper) -> int:
             for e in errors:
                 print(f"  - {e}", file=sys.stderr)
         else:
-            up_cnt = stats.get("upstream_baseline_files")
-            up_msg = f"{up_cnt} upstream baseline files and " if up_cnt is not None else ""
+            up_cnt = stats.get("upstream_synced_files")
+            up_msg = f"{up_cnt} upstream synced files and " if up_cnt is not None else ""
             print(
                 f"Upstream file-map verified: {up_msg}{stats['madcore_checked_files']} madcore files covered with 0 errors."
             )

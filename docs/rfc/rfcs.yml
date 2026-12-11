@@ -31,11 +31,11 @@ rfcs:
       - path: src/format/imf/mimefactory.spec.rs
         lines: [266]
       - path: src/format/imf/mimeparser.rs
-        lines: [1099, 1854]
+        lines: [1088]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [597, 651, 673, 718, 1640, 1707]
+        lines: [596, 650, 672, 717, 1639, 1668]
       - path: src/format/imf/receive/mod.spec.rs
-        lines: [73]
+        lines: [72]
       - path: src/format/text/html.rs
         lines: [73]
       - path: src/transport/email/imap/session.rs
@@ -46,7 +46,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc1341
     files:
       - path: src/format/imf/mimeparser.rs
-        lines: [2233]
+        lines: [2077]
   - rfc: 1847
     title: "Security Multiparts for MIME: Multipart/Signed and Multipart/Encrypted"
     file: docs/rfc/drafts/rfc1847.txt
@@ -55,9 +55,9 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [15, 33]
       - path: src/format/imf/mimeparser.rs
-        lines: [1213]
+        lines: [1202]
       - path: src/format/imf/receive/mod.spec.rs
-        lines: [553]
+        lines: [236]
       - path: src/security/decrypt.rs
         lines: [519]
   - rfc: 1928
@@ -86,9 +86,9 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [7, 36]
       - path: src/format/imf/mimeparser.rs
-        lines: [1143]
+        lines: [1132]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [1922, 1933, 2147, 2148]
+        lines: [1883, 1894, 2086, 2087]
   - rfc: 2047
     title: "MIME (Multipurpose Internet Mail Extensions) Part Three: Message Header Extensions for Non-ASCII Text"
     file: docs/rfc/drafts/rfc2047.txt
@@ -97,7 +97,7 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [10, 37]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [71]
+        lines: [70]
   - rfc: 2087
     title: "IMAP4 QUOTA extension"
     file: docs/rfc/drafts/rfc2087.txt
@@ -126,7 +126,7 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [7, 40]
       - path: src/format/imf/mimefactory.rs
-        lines: [2150]
+        lines: [2183]
   - rfc: 2231
     title: "MIME Parameter Value and Encoded Word Extensions: Character Sets, Languages, and Continuations"
     file: docs/rfc/drafts/rfc2231.txt
@@ -137,9 +137,9 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [10, 41]
       - path: src/format/imf/mimeparser.rs
-        lines: [2291]
+        lines: [2135]
       - path: src/format/imf/receive/parts.spec.rs
-        lines: [61]
+        lines: [62]
   - rfc: 2369
     title: "The Use of URLs as Meta-Syntax for Core Mail List Commands and their Transport through Message Header Fields"
     file: docs/rfc/drafts/rfc2369.txt
@@ -176,7 +176,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2683
     files:
       - path: src/transport/email/imap/mod.rs
-        lines: [1707]
+        lines: [1754]
   - rfc: 2821
     title: "Simple Mail Transfer Protocol"
     file: docs/rfc/drafts/rfc2821.txt
@@ -226,14 +226,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc3463
     files:
       - path: src/transport/email/smtp/mod.rs
-        lines: [318, 359]
-  - rfc: 3464
-    title: "An Extensible Message Format for Delivery Status Notifications"
-    file: docs/rfc/drafts/rfc3464.txt
-    url: https://datatracker.ietf.org/doc/html/rfc3464
-    files:
-      - path: src/format/imf/mimeparser.rs
-        lines: [1816, 2104]
+        lines: [316, 357]
   - rfc: 3501
     title: "INTERNET MESSAGE ACCESS PROTOCOL - VERSION 4rev1"
     file: docs/rfc/drafts/rfc3501.txt
@@ -244,7 +237,7 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [5, 45]
       - path: src/transport/email/imap/mod.rs
-        lines: [1431, 1643, 1663]
+        lines: [1444, 1690, 1710]
       - path: src/transport/email/imap/select_folder.rs
         lines: [36, 72, 149]
   - rfc: 3503
@@ -281,7 +274,7 @@ rfcs:
       - path: src/format/imf/headerdef.rs
         lines: [53]
       - path: src/format/imf/mimefactory.rs
-        lines: [1174, 1676, 2220, 2358]
+        lines: [1210, 1709, 2253, 2391]
   - rfc: 4880
     title: "OpenPGP Message Format"
     file: docs/rfc/drafts/rfc4880.txt
@@ -344,7 +337,7 @@ rfcs:
       - path: src/format/imf/README.md
         lines: [5]
       - path: src/format/imf/mimefactory.rs
-        lines: [1157]
+        lines: [1193]
       - path: src/format/imf/mod.rs
         lines: [1]
       - path: src/format/imf/receive/README.md
@@ -361,14 +354,14 @@ rfcs:
       - path: src/transport/email/imap/capabilities.rs
         lines: [17]
       - path: src/transport/email/imap/mod.rs
-        lines: [131, 135, 1212, 1213]
+        lines: [132, 136, 1225, 1226]
   - rfc: 6047
     title: "iCalendar Message-Based Interoperability Protocol (iMIP)"
     file: docs/rfc/drafts/rfc6047.txt
     url: https://datatracker.ietf.org/doc/html/rfc6047
     files:
       - path: src/format/imf/mimeparser.rs
-        lines: [1169]
+        lines: [1158]
   - rfc: 6154
     title: "IMAP LIST Extension for Special-Use Mailboxes"
     file: docs/rfc/drafts/rfc6154.txt
@@ -395,18 +388,11 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [23, 53]
       - path: src/format/imf/mimefactory.rs
-        lines: [2272, 2275, 2280, 2398]
+        lines: [2305, 2308, 2313, 2431]
       - path: src/format/imf/mimeparser.rs
-        lines: [1228]
+        lines: [1217]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [620]
-  - rfc: 6533
-    title: "Internationalized Delivery Status and Disposition Notifications"
-    file: docs/rfc/drafts/rfc6533.txt
-    url: https://datatracker.ietf.org/doc/html/rfc6533
-    files:
-      - path: src/format/imf/mimeparser.rs
-        lines: [1817, 2104]
+        lines: [619]
   - rfc: 6749
     title: "The OAuth 2.0 Authorization Framework"
     file: docs/rfc/drafts/rfc6749.txt
@@ -454,9 +440,9 @@ rfcs:
       - path: src/format/imf/headerdef.rs
         lines: [20]
       - path: src/format/imf/mimefactory.rs
-        lines: [2283]
+        lines: [2316]
       - path: src/format/imf/mimeparser.rs
-        lines: [2092, 2097]
+        lines: [1946, 1951]
   - rfc: 8446
     title: "The Transport Layer Security (TLS) Protocol Version 1.3"
     file: docs/rfc/drafts/rfc8446.txt
@@ -481,9 +467,9 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [9, 57]
       - path: src/format/imf/mimeparser.rs
-        lines: [2200]
+        lines: [2044]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [1723]
+        lines: [1684]
       - path: src/messaging/reaction/mod.rs
         lines: [7, 9, 15]
       - path: src/messaging/reaction/mod.spec.rs
@@ -511,7 +497,7 @@ rfcs:
       - path: src/security/pgp.rs
         lines: [153, 280, 446, 447]
       - path: src/security/securejoin/mod.rs
-        lines: [425]
+        lines: [430]
   - rfc: 9787
     title: "Internet Engineering Task Force (IETF) D. K. Gillmor, Ed. Request for Comments: 9787 ACLU Category: Informational A. Melnikov, Ed. ISSN: 2070-1721 Isode Ltd B. Hoeneisen, Ed. pEp Project August 2025"
     file: docs/rfc/drafts/rfc9787.txt
@@ -533,8 +519,8 @@ rfcs:
       - path: src/format/imf/headerdef.rs
         lines: [162]
       - path: src/format/imf/mimeparser.rs
-        lines: [1389, 1705, 1720, 2132]
+        lines: [1362, 1677, 1692, 1979]
       - path: src/format/imf/mimeparser.spec.rs
-        lines: [1435]
+        lines: [1434]
       - path: src/messaging/chat/group.spec.rs
-        lines: [2678]
+        lines: [2580]
