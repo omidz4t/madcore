@@ -1,4 +1,4 @@
-//! Color generation.
+//! Color generation (`DCP-0029`).
 //!
 //! This is similar to Consistent Color Generation defined in XEP-0392,
 //! but uses OKLCh colorspace instead of HSLuv

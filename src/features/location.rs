@@ -1,4 +1,4 @@
-//! Location handling.
+//! Location handling (`DCP-0028`).
 //!
 //! Delta Chat handles two kind of locations.
 //!

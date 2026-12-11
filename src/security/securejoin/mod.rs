@@ -1,4 +1,4 @@
-//! Implementation of [SecureJoin protocols](https://securejoin.delta.chat/).
+//! Implementation of [SecureJoin protocols](https://securejoin.delta.chat/) (`DCP-0006`).
 
 use anyhow::{Context as _, Error, Result, bail, ensure};
 use deltachat_contact_tools::ContactAddress;

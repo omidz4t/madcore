@@ -1,4 +1,4 @@
-//! Mailing list and broadcast channel lookup and state updates for incoming messages.
+//! Mailing list and broadcast channel lookup and state updates for incoming messages (`DCP-0014`).
 
 use std::sync::LazyLock;
 

@@ -1,4 +1,4 @@
-//! # Automatic multi-relay onboarding
+//! # Automatic multi-relay onboarding (`DCP-0011 §5.2`)
 //!
 //! Support for automatically onboarding a profile on transport
 //! candidates without the user choosing a relay.

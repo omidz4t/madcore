@@ -1,4 +1,4 @@
-//! Transfer a backup to an other device.
+//! Transfer a backup to an other device (`DCP-0023 §4.3`).
 //!
 //! This module provides support for using [iroh](https://iroh.computer/)
 //! to initiate transfer of a backup to another device using a QR code.

@@ -1,4 +1,7 @@
 //! OpenPGP helper module using [rPGP facilities](https://github.com/rpgp/rpgp).
+//!
+//! Implements `DCP-0003 §4.2`–`§4.4` (Autocrypt 1.1.0 & OpenPGP key management),
+//! `DCP-0007 §4.1` (`relays@chatmail.at` notation), and `DCP-0014 §4.2` (symmetric broadcasts).
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};

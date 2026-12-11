@@ -1,4 +1,4 @@
-//! Email/Chatmail transport backend (IMAP, SMTP, autoconfiguration, and relay parameters).
+//! Email/Chatmail transport backend (IMAP, SMTP, autoconfiguration, and relay parameters; `DCP-0010`, `DCP-0011`).
 
 pub(crate) mod autorelay;
 pub(crate) mod configure;

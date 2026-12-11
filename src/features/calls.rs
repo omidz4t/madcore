@@ -1,4 +1,4 @@
-//! # Handle calls.
+//! # Handle calls (`DCP-0027`).
 //!
 //! Internally, calls are bound a user-visible message initializing the call.
 //! This means, the "Call ID" is a "Message ID" - similar to Webxdc IDs.

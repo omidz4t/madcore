@@ -1,3 +1,5 @@
+//! Optional anonymous weekly usage statistics (`DCP-0024 §4.3`).
+//!
 //! Delta Chat has an advanced option
 //! "Send statistics to the developers of Delta Chat".
 //! If this is enabled, a JSON file with some anonymous statistics

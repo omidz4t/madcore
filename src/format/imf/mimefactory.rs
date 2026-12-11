@@ -1,4 +1,7 @@
 //! # MIME message production.
+//!
+//! Implements outbound wire encoding for `DCP-0003`, `DCP-0004`, `DCP-0005`, `DCP-0009`,
+//! `DCP-0013`–`DCP-0020`, `DCP-0022`, `DCP-0025`, `DCP-0026`, `DCP-0027`, and `DCP-0028`.
 
 use std::collections::{BTreeSet, HashSet};
 

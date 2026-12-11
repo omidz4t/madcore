@@ -1,4 +1,4 @@
-//! # Handle webxdc messages.
+//! # Handle webxdc messages (`DCP-0025`).
 //!
 //! Internally status updates are stored in the `msgs_status_updates` SQL table.
 //! `msgs_status_updates` contains the following columns:

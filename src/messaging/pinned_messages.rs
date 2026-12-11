@@ -1,4 +1,4 @@
-//! # Handle pinned messages.
+//! # Handle pinned messages (`DCP-0021`).
 //!
 //! Pinned messages can be used in all types of chats
 //! and for all but info-messages.

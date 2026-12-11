@@ -1,4 +1,4 @@
-//! # Download large messages manually.
+//! # Download large messages manually (`DCP-0019`).
 
 use std::collections::BTreeMap;
 

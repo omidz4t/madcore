@@ -12,8 +12,11 @@ const SEARCH_OUT_FILE = join(__dirname, '../src/lib/assets/search-index.json');
 /** @type {Record<string, string>} */
 const DIR_LABELS = {
 	wiki: 'Wiki',
+	specs: 'Protocol Specs (DCP)',
+	guides: 'Guides',
 	rfc: 'RFC Reference',
 	drafts: 'IETF RFCs',
+	references: 'External References',
 	archive: 'Archive',
 	draft: 'Drafts'
 };
@@ -79,11 +82,16 @@ function hrefForRoute(route) {
 }
 
 /** @param {string} markdown */
+function stripFrontmatter(markdown) {
+	return markdown.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+}
+
+/** @param {string} markdown */
 function extractHeadings(markdown) {
 	/** @type {string[]} */
 	const headings = [];
 
-	for (const line of markdown.split('\n')) {
+	for (const line of stripFrontmatter(markdown).split('\n')) {
 		const match = line.match(/^#{1,3}\s+(.+?)\s*#*\s*$/);
 		if (!match) continue;
 		headings.push(match[1].replace(/[*_`[\]()]/g, '').trim());
@@ -94,7 +102,7 @@ function extractHeadings(markdown) {
 
 /** @param {string} markdown */
 function markdownToPlainText(markdown) {
-	return markdown
+	return stripFrontmatter(markdown)
 		.replace(/```[\s\S]*?```/g, ' ')
 		.replace(/`[^`]+`/g, ' ')
 		.replace(/!\[[^\]]*]\([^)]+\)/g, ' ')

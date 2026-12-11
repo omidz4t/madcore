@@ -1,4 +1,4 @@
-//! # QR code module.
+//! # QR code module (`DCP-0008`).
 
 mod dclogin_scheme;
 use std::collections::BTreeMap;

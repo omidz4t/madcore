@@ -1,4 +1,4 @@
-//! # Email accounts autoconfiguration process.
+//! # Email accounts autoconfiguration process (`DCP-0011`).
 //!
 //! The module provides automatic lookup of configuration for email providers
 //! using [Mozilla Thunderbird Autoconfiguration protocol]

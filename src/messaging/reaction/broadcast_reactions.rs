@@ -1,4 +1,4 @@
-//! # Broadcasting Reactions.
+//! # Broadcasting Reactions (`DCP-0016 §4.2`, `DCP-0021 §4.3`).
 //!
 //! For broadcast channels, reactions are sent from the subscriber to the broadcast channel owner as usual.
 //! The owner then remembers these changes by adding a record to `reactions_need_broadcast`,

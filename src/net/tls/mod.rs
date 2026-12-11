@@ -1,4 +1,4 @@
-//! TLS support.
+//! TLS support (`DCP-0012 §5`).
 use parking_lot::Mutex;
 use std::collections::HashMap;
 use std::sync::Arc;

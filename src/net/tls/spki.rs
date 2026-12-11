@@ -1,4 +1,4 @@
-//! SPKI hash storage.
+//! SPKI hash storage (`DCP-0012 §5.3`).
 //!
 //! We store hashes of Subject Public Key Info from TLS certificates
 //! after successful connection to allow connecting when

@@ -1,4 +1,4 @@
-//! # Push notifications module.
+//! # Push notifications module (`DCP-0024 §4.1`).
 //!
 //! This module is responsible for Apple Push Notification Service
 //! and Firebase Cloud Messaging push notifications.

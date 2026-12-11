@@ -25,13 +25,14 @@ Follow the repository's canonical standards in [`AGENTS.md`](../AGENTS.md) and [
 
 - Branch off `main` (`feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `chore/`), make atomic GPG-signed (`git commit -S`) Conventional Commits (`<type>(<scope>): <imperative lowercase summary, no trailing period>`), push, and open a PR.
 - **Commit types:** `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert` (append `!` for breaking changes).
-- **Commit scopes:** Domain (`common`, `storage`, `net`, `security`, `format`, `transport`, `messaging`, `account`, `features`), subsystem (`sql`, `blob`, `dns`, `http`, `tls`, `pgp`, `securejoin`, `qr`, `imf`, `receive`, `text`, `scheduler`, `email`, `imap`, `smtp`, `configure`, `chat`, `contact`, `message`, `reaction`, `events`, `imex`, `webxdc`, `calls`, `location`, etc.), or repo-wide (`core`, `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `deps`, `structure`, `guides`, `agents`, `upstream`, `rfc`, `ci`, `release`).
+- **Commit scopes:** Domain (`common`, `storage`, `net`, `security`, `format`, `transport`, `messaging`, `account`, `features`), subsystem (`sql`, `blob`, `dns`, `http`, `tls`, `pgp`, `securejoin`, `qr`, `imf`, `receive`, `text`, `scheduler`, `email`, `imap`, `smtp`, `configure`, `chat`, `contact`, `message`, `reaction`, `events`, `imex`, `webxdc`, `calls`, `location`, etc.), or repo-wide (`core`, `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `deps`, `structure`, `guides`, `agents`, `upstream`, `rfc`, `specs`, `ci`, `release`).
 - **Upstream sync (`chatmail/core`):** Never blindly `git merge upstream/main`. Follow `docs/guides/upstream-sync.md` and use `python3 tools/upstream/upstream-map.py` (`commits`, `inspect-commit`, `map`, `locate`, `rewrite-patch`, `verify`) backed by `tools/upstream/file-map.json`.
 - Verify with:
   1. `python3 tools/scripts/check-structure.py`
   2. `python3 tools/upstream/upstream-map.py verify`
-  3. `python3 tools/scripts/rfc/generate-rfc-map.py` (if files moved/split)
-  4. `cargo fmt --check`
-  5. `cargo clippy --locked --workspace --exclude deltachat-ts-jsonrpc-bindings --exclude deltachat-qt-jsonrpc-bindings --all-targets --all-features -- -D warnings`
-  6. `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`
-  7. `cargo test --lib -- <affected::module>`
+  3. `python3 tools/scripts/specs/spec-tool.py verify`
+  4. `python3 tools/scripts/rfc/generate-rfc-map.py` (if files moved/split)
+  5. `cargo fmt --check`
+  6. `cargo clippy --locked --workspace --exclude deltachat-ts-jsonrpc-bindings --exclude deltachat-qt-jsonrpc-bindings --all-targets --all-features -- -D warnings`
+  7. `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`
+  8. `cargo test --lib -- <affected::module>`

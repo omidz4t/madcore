@@ -1,4 +1,4 @@
-//! # Reactions.
+//! # Reactions (`DCP-0016 §4.1`).
 //!
 //! Reactions are short messages representing an emoji sent in reply to
 //! messages. Unlike normal messages which are added to the end of the chat,
