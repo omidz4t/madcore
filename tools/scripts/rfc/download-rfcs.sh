@@ -43,7 +43,7 @@ for sub in ('src', 'crates', 'docs', 'sdk'):
     if not os.path.isdir(base):
         continue
     for dirpath, dirnames, filenames in os.walk(base):
-        dirnames[:] = [d for d in dirnames if d not in ('target', 'node_modules', 'generated', 'archive', 'rfc')]
+        dirnames[:] = [d for d in dirnames if d not in ('target', 'node_modules', 'generated', 'archive', 'rfc', 'references')]
         for fn in filenames:
             if not fn.endswith(('.rs', '.md', '.txt', '.py', '.ts', '.h', '.hpp', '.rst')):
                 continue

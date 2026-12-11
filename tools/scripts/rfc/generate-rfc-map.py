@@ -13,7 +13,7 @@ OUT_YML = os.path.join(RFC_DIR, "rfcs.yml")
 
 RFC_RE = re.compile(r"\bRFC[\s-]?(\d{3,4})\b", re.IGNORECASE)
 SCAN_DIRS = ("src", "tests", "crates", "docs", "sdk", "tools")
-SKIP_DIRS = {"target", "node_modules", "generated", "archive", "rfc", ".git"}
+SKIP_DIRS = {"target", "node_modules", "generated", "archive", "rfc", "references", ".git"}
 EXTS = (".rs", ".md", ".txt", ".py", ".ts", ".js", ".h", ".hpp", ".rst", ".sh")
 
 TITLE_OVERRIDES = {

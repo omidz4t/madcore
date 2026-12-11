@@ -41,6 +41,16 @@ and an own build machine.
   This can be helpful because Async Rust can lead to huge futures,
   increasing RAM usage and compilation times.
 
+- `check-structure.py` enforces `madcore`'s `src/` domain layout, `.spec.rs` colocation,
+  folder `README.md` law, and 3,000-line file cap.
+
+- `rfc/download-rfcs.sh` and `rfc/generate-rfc-map.py` archive referenced IETF RFCs in
+  `docs/rfc/drafts/` and keep `docs/rfc/rfcs.yml` synchronized.
+
+- `specs/spec-tool.py` generates and verifies the formal XEP-style Delta Chat Protocol
+  specifications (`docs/specs/dcp-*.md`), `docs/specs/README.md`, `docs/specs/specs.yml`,
+  `docs/specs/registry.yml`, and `HeaderDef` coverage.
+
 ## Triggering runs on the build machine locally (fast!)
 
 There is experimental support for triggering a remote Python or Rust test run 
