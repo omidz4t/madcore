@@ -112,10 +112,6 @@ pub(super) async fn decide_chat_assignment(
     let mut should_trash = if !mime_parser.mdn_reports.is_empty() {
         info!(context, "Message is an MDN (TRASH).");
         true
-    } else if mime_parser.delivery_report.is_some() {
-        info!(context, "Message is a DSN (TRASH).");
-        markseen_on_imap_table(context, rfc724_mid).await.ok();
-        true
     } else if mime_parser.get_header(HeaderDef::ChatEdit).is_some()
         || mime_parser.get_header(HeaderDef::ChatDelete).is_some()
         || mime_parser.get_header(HeaderDef::IrohNodeAddr).is_some()
