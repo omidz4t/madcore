@@ -31,7 +31,7 @@ rfcs:
       - path: src/format/imf/mimefactory.spec.rs
         lines: [266]
       - path: src/format/imf/mimeparser.rs
-        lines: [1103, 1858]
+        lines: [1099, 1854]
       - path: src/format/imf/mimeparser.spec.rs
         lines: [597, 651, 673, 718, 1640, 1707]
       - path: src/format/imf/receive/mod.spec.rs
@@ -39,14 +39,14 @@ rfcs:
       - path: src/format/text/html.rs
         lines: [73]
       - path: src/transport/email/imap/session.rs
-        lines: [19]
+        lines: [21]
   - rfc: 1341
     title: "MIME (Multipurpose Internet Mail Extensions): Mechanisms for Specifying and Describing the Format of Internet Message Bodies"
     file: docs/rfc/drafts/rfc1341.txt
     url: https://datatracker.ietf.org/doc/html/rfc1341
     files:
       - path: src/format/imf/mimeparser.rs
-        lines: [2237]
+        lines: [2233]
   - rfc: 1847
     title: "Security Multiparts for MIME: Multipart/Signed and Multipart/Encrypted"
     file: docs/rfc/drafts/rfc1847.txt
@@ -55,7 +55,7 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [15, 33]
       - path: src/format/imf/mimeparser.rs
-        lines: [1217]
+        lines: [1213]
       - path: src/format/imf/receive/mod.spec.rs
         lines: [553]
       - path: src/security/decrypt.rs
@@ -86,7 +86,7 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [7, 36]
       - path: src/format/imf/mimeparser.rs
-        lines: [1147]
+        lines: [1143]
       - path: src/format/imf/mimeparser.spec.rs
         lines: [1922, 1933, 2147, 2148]
   - rfc: 2047
@@ -137,7 +137,7 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [10, 41]
       - path: src/format/imf/mimeparser.rs
-        lines: [2295]
+        lines: [2291]
       - path: src/format/imf/receive/parts.spec.rs
         lines: [61]
   - rfc: 2369
@@ -176,7 +176,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2683
     files:
       - path: src/transport/email/imap/mod.rs
-        lines: [1706]
+        lines: [1707]
   - rfc: 2821
     title: "Simple Mail Transfer Protocol"
     file: docs/rfc/drafts/rfc2821.txt
@@ -203,7 +203,7 @@ rfcs:
       - path: src/account/context.rs
         lines: [280]
       - path: src/transport/email/imap/client.rs
-        lines: [101]
+        lines: [106]
   - rfc: 3156
     title: "MIME Security with OpenPGP"
     file: docs/rfc/drafts/rfc3156.txt
@@ -233,7 +233,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc3464
     files:
       - path: src/format/imf/mimeparser.rs
-        lines: [1820, 2108]
+        lines: [1816, 2104]
   - rfc: 3501
     title: "INTERNET MESSAGE ACCESS PROTOCOL - VERSION 4rev1"
     file: docs/rfc/drafts/rfc3501.txt
@@ -244,7 +244,7 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [5, 45]
       - path: src/transport/email/imap/mod.rs
-        lines: [1430, 1642, 1662]
+        lines: [1431, 1643, 1663]
       - path: src/transport/email/imap/select_folder.rs
         lines: [36, 72, 149]
   - rfc: 3503
@@ -339,10 +339,16 @@ rfcs:
         lines: [45, 46]
       - path: docs/wiki/Standards.md
         lines: [5, 50]
+      - path: src/format/README.md
+        lines: [7, 14]
+      - path: src/format/imf/README.md
+        lines: [5]
       - path: src/format/imf/mimefactory.rs
         lines: [1157]
       - path: src/format/imf/mod.rs
         lines: [1]
+      - path: src/format/imf/receive/README.md
+        lines: [5]
       - path: src/messaging/chat/send.rs
         lines: [79, 105]
       - path: src/security/aheader.rs
@@ -355,14 +361,14 @@ rfcs:
       - path: src/transport/email/imap/capabilities.rs
         lines: [17]
       - path: src/transport/email/imap/mod.rs
-        lines: [131, 135, 1211, 1212]
+        lines: [131, 135, 1212, 1213]
   - rfc: 6047
     title: "iCalendar Message-Based Interoperability Protocol (iMIP)"
     file: docs/rfc/drafts/rfc6047.txt
     url: https://datatracker.ietf.org/doc/html/rfc6047
     files:
       - path: src/format/imf/mimeparser.rs
-        lines: [1173]
+        lines: [1169]
   - rfc: 6154
     title: "IMAP LIST Extension for Special-Use Mailboxes"
     file: docs/rfc/drafts/rfc6154.txt
@@ -391,7 +397,7 @@ rfcs:
       - path: src/format/imf/mimefactory.rs
         lines: [2272, 2275, 2280, 2398]
       - path: src/format/imf/mimeparser.rs
-        lines: [1232]
+        lines: [1228]
       - path: src/format/imf/mimeparser.spec.rs
         lines: [620]
   - rfc: 6533
@@ -400,7 +406,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc6533
     files:
       - path: src/format/imf/mimeparser.rs
-        lines: [1821, 2108]
+        lines: [1817, 2104]
   - rfc: 6749
     title: "The OAuth 2.0 Authorization Framework"
     file: docs/rfc/drafts/rfc6749.txt
@@ -450,7 +456,7 @@ rfcs:
       - path: src/format/imf/mimefactory.rs
         lines: [2283]
       - path: src/format/imf/mimeparser.rs
-        lines: [2096, 2101]
+        lines: [2092, 2097]
   - rfc: 8446
     title: "The Transport Layer Security (TLS) Protocol Version 1.3"
     file: docs/rfc/drafts/rfc8446.txt
@@ -475,7 +481,7 @@ rfcs:
       - path: docs/wiki/Standards.md
         lines: [9, 57]
       - path: src/format/imf/mimeparser.rs
-        lines: [2204]
+        lines: [2200]
       - path: src/format/imf/mimeparser.spec.rs
         lines: [1723]
       - path: src/messaging/reaction/mod.rs
@@ -483,7 +489,7 @@ rfcs:
       - path: src/messaging/reaction/mod.spec.rs
         lines: [34]
       - path: src/storage/param.rs
-        lines: [77]
+        lines: [79]
   - rfc: 9143
     title: "Internet Engineering Task Force (IETF) C. Holmberg Request for Comments: 9143 Ericsson Obsoletes: 8843 H. Alvestrand Updates: 3264, 5888, 7941 Google Category: Standards Track C. Jennings ISSN: 2070-1721 Cisco February 2022"
     file: docs/rfc/drafts/rfc9143.txt
@@ -527,7 +533,7 @@ rfcs:
       - path: src/format/imf/headerdef.rs
         lines: [162]
       - path: src/format/imf/mimeparser.rs
-        lines: [1393, 1709, 1724, 2136]
+        lines: [1389, 1705, 1720, 2132]
       - path: src/format/imf/mimeparser.spec.rs
         lines: [1435]
       - path: src/messaging/chat/group.spec.rs
