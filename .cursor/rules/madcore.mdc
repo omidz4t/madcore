@@ -25,5 +25,7 @@ Follow the canonical standards in `AGENTS.md` and `docs/guides/` (`project-struc
 - Comments: `//!` module header on every file; plain `// TODO:`/`// FIXME:`/`// NOTE:` (never `note:(user):` author tags); no commented-out dead code.
 
 ## Workflow & Verification
-- Never commit directly to `main`. Branch (`feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `chore/`), make atomic GPG-signed (`-S`) Conventional Commits, push, and open a PR.
+- Never commit directly to `main`. Branch (`feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `chore/`), make atomic GPG-signed (`-S`) Conventional Commits (`<type>(<scope>): <imperative lowercase summary, no trailing period>`, `!` for breaking changes), push, and open a PR.
+- **Commit types:** `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert`.
+- **Commit scopes:** Domains (`common`, `storage`, `net`, `security`, `format`, `transport`, `messaging`, `account`, `features`), subsystems (`sql`, `blob`, `dns`, `http`, `tls`, `pgp`, `securejoin`, `qr`, `imf`, `receive`, `text`, `scheduler`, `email`, `imap`, `smtp`, `configure`, `chat`, `contact`, `message`, `reaction`, `events`, `imex`, `webxdc`, `calls`, `location`, etc.), or repo-wide (`core`, `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `deps`, `structure`, `guides`, `agents`, `rfc`, `ci`, `release`).
 - Verify with `python3 tools/scripts/check-structure.py`, `python3 tools/scripts/rfc/generate-rfc-map.py` (when paths change), `cargo fmt --check`, workspace `clippy --all-targets --all-features -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`, and targeted `cargo test --lib`.

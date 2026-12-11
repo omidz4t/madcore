@@ -61,7 +61,9 @@ Read the local `README.md` inside any `src/**/` folder before editing it — eve
 ## 4. Git, Commit & PR Workflow
 
 1. **Branch off `main`:** `git checkout -b <type>/<short-kebab-description>` (`feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `chore/`). Never commit directly to `main`.
-2. **Atomic signed commits ("not too much, not too little"):** Group related changes into clean, self-contained, compiling commits using Conventional Commits (`<type>(<scope>): <summary>`) signed with `git commit -S`.
+2. **Atomic signed commits ("not too much, not too little"):** Group related changes into clean, self-contained, compiling commits signed with `git commit -S` using **Conventional Commits** (`<type>(<scope>): <imperative lowercase summary, <=72 chars, no trailing period>`, with `!` or `BREAKING CHANGE:` footer for breaking changes):
+   - **Types:** `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert`.
+   - **Scopes:** Top-level domains (`common`, `storage`, `net`, `security`, `format`, `transport`, `messaging`, `account`, `features`), subsystems (`log`, `sql`, `blob`, `dns`, `http`, `proxy`, `tls`, `pgp`, `key`, `decrypt`, `securejoin`, `qr`, `imf`, `receive`, `text`, `scheduler`, `email`, `imap`, `smtp`, `configure`, `chat`, `chatlist`, `contact`, `message`, `reaction`, `ephemeral`, `download`, `accounts`, `context`, `config`, `events`, `imex`, `sync`, `push`, `webxdc`, `calls`, `location`, `peer-channels`), or repo-wide (`core`, `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `bench`, `deps`, `structure`, `guides`, `agents`, `rfc`, `ci`, `release`). See [`docs/guides/contributing.md`](docs/guides/contributing.md) for full rules and examples.
 3. **Verify before pushing:**
    ```sh
    python3 tools/scripts/check-structure.py

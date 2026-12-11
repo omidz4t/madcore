@@ -23,7 +23,9 @@ Follow the repository's canonical standards in [`AGENTS.md`](../AGENTS.md) and [
 
 ## Git & Verification Workflow
 
-- Branch off `main` (`feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `chore/`), make atomic GPG-signed Conventional Commits (`git commit -S`), push, and open a PR.
+- Branch off `main` (`feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `chore/`), make atomic GPG-signed (`git commit -S`) Conventional Commits (`<type>(<scope>): <imperative lowercase summary, no trailing period>`), push, and open a PR.
+- **Commit types:** `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert` (append `!` for breaking changes).
+- **Commit scopes:** Domain (`common`, `storage`, `net`, `security`, `format`, `transport`, `messaging`, `account`, `features`), subsystem (`sql`, `blob`, `dns`, `http`, `tls`, `pgp`, `securejoin`, `qr`, `imf`, `receive`, `text`, `scheduler`, `email`, `imap`, `smtp`, `configure`, `chat`, `contact`, `message`, `reaction`, `events`, `imex`, `webxdc`, `calls`, `location`, etc.), or repo-wide (`core`, `src`, `ffi`, `jsonrpc`, `sdk`, `tests`, `deps`, `structure`, `guides`, `agents`, `rfc`, `ci`, `release`).
 - Verify with:
   1. `python3 tools/scripts/check-structure.py`
   2. `python3 tools/scripts/rfc/generate-rfc-map.py` (if files moved/split)
