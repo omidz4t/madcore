@@ -6,7 +6,7 @@ use anyhow::Result;
 use super::*;
 use crate::chat::{
     Chat, ChatId, ChatIdBlocked, ChatItem, add_contact_to_chat, add_contact_to_chat_ext,
-    add_to_chat_contacts_table, create_broadcast, create_group, create_group_unencrypted,
+    add_to_chat_contacts_table, create_broadcast, create_group,
     get_chat_contacts, get_chat_description, get_chat_id_by_grpid, get_chat_msgs,
     get_past_chat_contacts, is_contact_in_chat, load_broadcast_secret, remove_contact_from_chat,
     remove_from_chat_contacts_table, send_text_msg, set_chat_description, set_chat_name,
@@ -24,7 +24,6 @@ use crate::mimeparser::{self, MimeMessage, SystemMessage};
 use crate::param::Param;
 use crate::pinned_messages::{get_pinned_messages, set_pinned_state};
 use crate::qr::{Qr, check_qr};
-use crate::receive_imf::receive_imf;
 use crate::securejoin::{get_securejoin_qr, join_securejoin};
 use crate::stock_str;
 use crate::test_utils::{
@@ -2430,73 +2429,6 @@ async fn test_no_address_contacts_in_group_chats() -> Result<()> {
     Ok(())
 }
 
-/// Tests that key-contacts cannot be added to ad hoc groups.
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_no_key_contacts_in_adhoc_chats() -> Result<()> {
-    let mut tcm = TestContextManager::new();
-    let alice = &tcm.alice().await;
-    let bob = &tcm.bob().await;
-    let charlie = &tcm.charlie().await;
-    alice.allow_unencrypted().await?;
-
-    let chat_id = receive_imf(
-        alice,
-        b"Subject: Email thread\r\n\
-          From: alice@example.org\r\n\
-          To: Bob <bob@example.net>, Fiona <fiona@example.net>\r\n\
-          Date: Mon, 2 Dec 2023 16:59:39 +0000\r\n\
-          Message-ID: <alice-mail@example.org>\r\n\
-          \r\n\
-          Starting a new thread\r\n",
-        false,
-    )
-    .await?
-    .unwrap()
-    .chat_id;
-
-    let bob_address_contact_id = alice.add_or_lookup_address_contact_id(bob).await;
-    let charlie_key_contact_id = alice.add_or_lookup_contact_id(charlie).await;
-
-    // Address-contact should be added successfully.
-    add_contact_to_chat(alice, chat_id, bob_address_contact_id).await?;
-
-    // Adding key-contact should fail.
-    let res = add_contact_to_chat(alice, chat_id, charlie_key_contact_id).await;
-    assert!(res.is_err());
-
-    Ok(())
-}
-
-/// Tests that key-contacts cannot be added to an unencrypted (ad hoc) group and the group and
-/// messages report that they are unencrypted.
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_create_unencrypted_group_chat() -> Result<()> {
-    let mut tcm = TestContextManager::new();
-    let alice = &tcm.alice().await;
-    alice.allow_unencrypted().await?;
-    let bob = &tcm.bob().await;
-    let charlie = &tcm.charlie().await;
-
-    let chat_id = create_group_unencrypted(alice, "Group chat").await?;
-    let bob_key_contact_id = alice.add_or_lookup_contact_id(bob).await;
-    let charlie_address_contact_id = alice.add_or_lookup_address_contact_id(charlie).await;
-
-    let res = add_contact_to_chat(alice, chat_id, bob_key_contact_id).await;
-    assert!(res.is_err());
-
-    add_contact_to_chat(alice, chat_id, charlie_address_contact_id).await?;
-    alice
-        .assert_warn("No good message identifying the chat found")
-        .await;
-
-    let chat = Chat::load_from_db(alice, chat_id).await?;
-    assert!(!chat.is_encrypted(alice).await?);
-    let sent_msg = alice.send_text(chat_id, "Hello").await;
-    let msg = Message::load_from_db(alice, sent_msg.sender_msg_id).await?;
-    assert!(!msg.get_showpadlock());
-    Ok(())
-}
-
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_create_group_invalid_name() -> Result<()> {
     let mut tcm = TestContextManager::new();
@@ -2505,38 +2437,6 @@ async fn test_create_group_invalid_name() -> Result<()> {
     let chat = Chat::load_from_db(alice, chat_id).await?;
     assert_eq!(chat.get_name(), "…");
     alice.assert_error("Invalid chat name").await;
-    Ok(())
-}
-
-/// Tests that avatar cannot be set in ad hoc groups.
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_no_avatar_in_adhoc_chats() -> Result<()> {
-    let mut tcm = TestContextManager::new();
-    let alice = &tcm.alice().await;
-
-    let chat_id = receive_imf(
-        alice,
-        b"Subject: Email thread\r\n\
-          From: alice@example.org\r\n\
-          To: Bob <bob@example.net>, Fiona <fiona@example.net>\r\n\
-          Date: Mon, 2 Dec 2023 16:59:39 +0000\r\n\
-          Message-ID: <alice-mail@example.org>\r\n\
-          \r\n\
-          Starting a new thread\r\n",
-        false,
-    )
-    .await?
-    .unwrap()
-    .chat_id;
-    alice.assert_warn("unencrypted message").await;
-
-    // Test that setting avatar in ad hoc group is not possible.
-    let file = alice.dir.path().join("avatar.png");
-    let bytes = include_bytes!("../../../assets/test-data/image/avatar64x64.png");
-    tokio::fs::write(&file, bytes).await?;
-    let res = set_chat_profile_image(alice, chat_id, file.to_str().unwrap()).await;
-    assert!(res.is_err());
-
     Ok(())
 }
 

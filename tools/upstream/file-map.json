@@ -793,10 +793,6 @@
           "role": "Unit tests for incoming group state updates"
         },
         {
-          "path": "src/format/imf/receive/mailinglist.spec.rs",
-          "role": "Unit tests for mailing list and broadcast ingestion"
-        },
-        {
           "path": "src/format/imf/receive/parts.spec.rs",
           "role": "Unit tests for part insertion, edits, deletes, timestamps, and locations"
         }

@@ -4,7 +4,7 @@
 
 `format/imf/receive/` is the incoming message ingestion pipeline that turns a raw RFC 5322/MIME email into database rows, contact/group updates, and UI events.
 
-It is decomposed into 6 single-responsibility pipeline stages — each under 1,000 lines with its own matching `.spec.rs` test file — so every step from contact resolution to chat assignment and part storage can be understood and tested independently.
+It is decomposed into 6 single-responsibility pipeline stages — each under 1,000 lines with sibling `.spec.rs` unit tests — so every step from contact resolution to chat assignment and part storage can be understood and tested independently.
 
 ## Contents
 

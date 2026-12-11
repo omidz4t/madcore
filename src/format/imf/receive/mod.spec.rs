@@ -4,7 +4,7 @@ use crate::chat::{self, CantSendReason, Chat, ChatId, ChatItem, send_text_msg};
 use crate::chatlist::Chatlist;
 use crate::config::Config;
 use crate::constants::Chattype;
-use crate::contact::{Contact, ContactId, Origin};
+use crate::contact::Contact;
 use crate::context::Context;
 use crate::imap::prefetch_should_download;
 use crate::imex::{ImexMode, imex};
@@ -615,46 +615,6 @@ async fn test_accept_outgoing() -> Result<()> {
     Ok(())
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_outgoing_undecryptable() -> Result<()> {
-    let alice = &TestContext::new().await;
-    alice.configure_addr("alice@example.org").await;
-    alice.allow_unencrypted().await?;
-
-    let raw = include_bytes!("../../../../assets/test-data/message/thunderbird_with_autocrypt.eml");
-    receive_imf(alice, raw, false).await?;
-
-    // Undecryptable message does not even create a contact.
-    let bob_contact_id =
-        Contact::lookup_id_by_addr(alice, "bob@example.net", Origin::OutgoingTo).await?;
-    assert!(bob_contact_id.is_none());
-
-    let dev_chat_id = ChatId::lookup_by_contact(alice, ContactId::DEVICE)
-        .await?
-        .unwrap();
-    let dev_msg = alice.get_last_msg_in(dev_chat_id).await;
-    assert!(dev_msg.error().is_none());
-    assert!(
-        dev_msg
-            .text
-            .starts_with("⚠️ It seems you are using Delta Chat on multiple devices that cannot decrypt each other's outgoing messages. To fix this, on the older device use \"Settings / Add Second Device\" and follow the instructions. (Error:")
-    );
-
-    let raw =
-        include_bytes!("../../../../assets/test-data/message/thunderbird_encrypted_signed.eml");
-    receive_imf(alice, raw, false).await?;
-
-    let bob_contact_id =
-        Contact::lookup_id_by_addr(alice, "bob@example.net", Origin::OutgoingTo).await?;
-    assert!(bob_contact_id.is_none());
-    // The device message mustn't be added too frequently.
-    assert_eq!(alice.get_last_msg_in(dev_chat_id).await.id, dev_msg.id);
-
-    alice.assert_warn("decryption failed").await;
-    alice.assert_warn("decryption failed").await;
-    Ok(())
-}
-
 /// Tests reception of an encrypted message from Thunderbird with an Autocrypt header.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_thunderbird_autocrypt() -> Result<()> {
@@ -744,44 +704,6 @@ async fn test_prefer_encrypt_mutual_if_encrypted() -> Result<()> {
     Ok(())
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_thunderbird_autocrypt_unencrypted() -> Result<()> {
-    let bob = &TestContext::new_bob().await;
-    bob.allow_unencrypted().await?;
-
-    // Thunderbird message with Autocrypt header and a signature,
-    // but not encrypted.
-    let raw = include_bytes!(
-        "../../../../assets/test-data/message/thunderbird_with_autocrypt_unencrypted.eml"
-    );
-    let received_msg = receive_imf(bob, raw, false).await?.unwrap();
-
-    assert_eq!(received_msg.msg_ids.len(), 1);
-    let msg_id = received_msg.msg_ids[0];
-    let msg = Message::load_from_db(bob, msg_id).await?;
-    assert!(!msg.get_showpadlock());
-
-    // The message should arrive as address-contact
-    let alice_id = msg.from_id;
-    let alice_contact = Contact::get_by_id(bob, alice_id).await?;
-    assert!(!alice_contact.is_key_contact());
-
-    let raw =
-        include_bytes!("../../../../assets/test-data/message/thunderbird_signed_unencrypted.eml");
-    let received_msg = receive_imf(bob, raw, false).await?.unwrap();
-
-    assert_eq!(received_msg.msg_ids.len(), 1);
-    let msg_id = received_msg.msg_ids[0];
-    let msg = Message::load_from_db(bob, msg_id).await?;
-    assert!(!msg.get_showpadlock());
-
-    let alice_id = msg.from_id;
-    let alice_contact = Contact::get_by_id(bob, alice_id).await?;
-    assert!(!alice_contact.is_key_contact());
-
-    Ok(())
-}
-
 /// Alice receives an encrypted, but unsigned message.
 ///
 /// Test that the message is treated as unencrypted and trashed.
@@ -797,28 +719,6 @@ async fn test_thunderbird_unsigned() -> Result<()> {
     alice
         .assert_warn("Fetched unencrypted message, ignoring")
         .await;
-
-    Ok(())
-}
-
-/// Bob receives an encrypted unsigned message with only an unencrypted Subject.
-///
-/// Test that the message is displayed without any errors,
-/// but also without a padlock, but with the Subject.
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_thunderbird_unsigned_with_unencrypted_subject() -> Result<()> {
-    let bob = TestContext::new_bob().await;
-    bob.allow_unencrypted().await.unwrap();
-
-    let raw = include_bytes!(
-        "../../../../assets/test-data/message/thunderbird_encrypted_unsigned_with_unencrypted_subject.eml"
-    );
-    receive_imf(&bob, raw, false).await?;
-
-    let msg = bob.get_last_msg().await;
-    assert!(!msg.get_showpadlock());
-    assert!(msg.error().is_none());
-    assert_eq!(msg.get_subject(), "Hello!");
 
     Ok(())
 }

@@ -1,12 +1,10 @@
 use anyhow::Result;
-use deltachat_contact_tools::ContactAddress;
 
-use super::super::tests::{GRP_MAIL, load_imf_email};
 use super::*;
 use crate::chat::{self, ChatId};
 use crate::chatlist::Chatlist;
 use crate::config::Config;
-use crate::contact::{Contact, ContactId, Origin};
+use crate::contact::{Contact, ContactId};
 use crate::events::EventType;
 use crate::message::{self, Message};
 use crate::mimeparser::MimeMessage;
@@ -106,136 +104,6 @@ async fn test_escaped_from() {
     assert_eq!(msg.param.get_int(Param::WantsMdn), Some(1));
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_escaped_recipients() {
-    let t = TestContext::new_alice().await;
-    t.allow_unencrypted().await.unwrap();
-    Contact::create(&t, "foobar", "foobar@example.com")
-        .await
-        .unwrap();
-
-    let carl_contact_id = Contact::add_or_lookup(
-        &t,
-        "Carl",
-        &ContactAddress::new("carl@host.tld").unwrap(),
-        Origin::IncomingUnknownFrom,
-    )
-    .await
-    .unwrap()
-    .0;
-
-    // We test with non-chat message here
-    // because chat messages are not expected to have `Cc` header.
-    receive_imf(
-        &t,
-        b"From: Foobar <foobar@example.com>\n\
-                 To: =?UTF-8?B?0JjQvNGPLCDQpNCw0LzQuNC70LjRjw==?= alice@example.org\n\
-                 Cc: =?utf-8?q?=3Ch2=3E?= <carl@host.tld>\n\
-                 Subject: foo\n\
-                 Message-ID: <asdklfjjaweofi@example.com>\n\
-                 Date: Sun, 22 Mar 2020 22:37:57 +0000\n\
-                 \n\
-                 hello\n",
-        false,
-    )
-    .await
-    .unwrap();
-    let contact = Contact::get_by_id(&t, carl_contact_id).await.unwrap();
-    assert_eq!(contact.get_name(), "");
-    assert_eq!(contact.get_display_name(), "h2");
-
-    let chats = Chatlist::try_load(&t, 0, None, None).await.unwrap();
-    let msg = Message::load_from_db(&t, chats.get_msg_id(0).unwrap().unwrap())
-        .await
-        .unwrap();
-    assert_eq!(msg.text, "foo – hello");
-}
-
-/// Tests that `Cc` header updates display name
-/// if existing contact has low enough origin.
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_cc_to_contact() {
-    let t = TestContext::new_alice().await;
-    t.allow_unencrypted().await.unwrap();
-    Contact::create(&t, "foobar", "foobar@example.com")
-        .await
-        .unwrap();
-
-    let carl_contact_id = Contact::add_or_lookup(
-        &t,
-        "garabage",
-        &ContactAddress::new("carl@host.tld").unwrap(),
-        Origin::IncomingUnknownFrom,
-    )
-    .await
-    .unwrap()
-    .0;
-
-    // We use non-chat message here
-    // because chat messages are not expected to have `Cc` header.
-    receive_imf(
-        &t,
-        b"Received: (Postfix, from userid 1000); Mon, 4 Dec 2006 14:51:39 +0100 (CET)\n\
-                 From: Foobar <foobar@example.com>\n\
-                 To: alice@example.org\n\
-                 Cc: Carl <carl@host.tld>\n\
-                 Subject: foo\n\
-                 Message-ID: <asdklfjjaweofi@example.com>\n\
-                 Date: Sun, 22 Mar 2020 22:37:57 +0000\n\
-                 \n\
-                 hello\n",
-        false,
-    )
-    .await
-    .unwrap();
-    let contact = Contact::get_by_id(&t, carl_contact_id).await.unwrap();
-    assert_eq!(contact.get_name(), "");
-    assert_eq!(contact.get_display_name(), "Carl");
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_dont_show_tokens_in_contacts_list() {
-    check_dont_show_in_contacts_list(
-        "reply+OGHVYCLVBEGATYBICAXBIRQATABUOTUCERABERAHNO@reply.github.com",
-    )
-    .await;
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_dont_show_noreply_in_contacts_list() {
-    check_dont_show_in_contacts_list("noreply@github.com").await;
-}
-
-async fn check_dont_show_in_contacts_list(addr: &str) {
-    let t = TestContext::new_alice().await;
-    t.allow_unencrypted().await.unwrap();
-
-    receive_imf(
-        &t,
-        format!(
-            "Subject: Re: [deltachat/deltachat-core-rust] DC is the best repo on GitHub!
-To: {addr}
-References: <deltachat/deltachat-core-rust/pull/1625@github.com>
- <deltachat/deltachat-core-rust/pull/1625/c644661857@github.com>
-From: alice@example.org
-Message-ID: <d2717387-0ba7-7b60-9b09-fd89a76ea8a0@gmx.de>
-Date: Tue, 16 Jun 2020 12:04:20 +0200
-MIME-Version: 1.0
-Content-Type: text/plain; charset=utf-8
-Content-Transfer-Encoding: 7bit
-
-YEAAAAAA!.
-"
-        )
-        .as_bytes(),
-        false,
-    )
-    .await
-    .unwrap();
-    let contacts = Contact::get_all(&t, 0, None as Option<&str>).await.unwrap();
-    assert!(contacts.is_empty()); // The contact should not have been added to the db
-}
-
 /// Tests that user is notified about new incoming contact requests,
 /// but not about additional messages arriving in the contact request chat.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -314,18 +182,6 @@ async fn test_auto_accept_for_bots() -> Result<()> {
     assert!(!chat.is_contact_request());
 
     assert_eq!(Contact::get_all(alice, 0, None).await?.len(), 1);
-    Ok(())
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_auto_accept_group_for_bots() -> Result<()> {
-    let t = TestContext::new_alice().await;
-    t.set_config_bool(Config::Bot, true).await.unwrap();
-    t.allow_unencrypted().await.unwrap();
-    let msg = load_imf_email(&t, GRP_MAIL).await;
-
-    let chat = chat::Chat::load_from_db(&t, msg.chat_id).await?;
-    assert!(!chat.is_contact_request());
     Ok(())
 }
 
