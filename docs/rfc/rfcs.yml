@@ -239,6 +239,8 @@ rfcs:
     file: docs/rfc/drafts/rfc3501.txt
     url: https://datatracker.ietf.org/doc/html/rfc3501
     files:
+      - path: docs/guides/coding-guide.md
+        lines: [164]
       - path: docs/wiki/Standards.md
         lines: [5, 45]
       - path: src/transport/email/imap/mod.rs
@@ -329,6 +331,8 @@ rfcs:
     file: docs/rfc/drafts/rfc5322.txt
     url: https://datatracker.ietf.org/doc/html/rfc5322
     files:
+      - path: docs/guides/coding-guide.md
+        lines: [164]
       - path: docs/guides/project-structure.md
         lines: [114]
       - path: docs/wiki/Core-Specification.md
