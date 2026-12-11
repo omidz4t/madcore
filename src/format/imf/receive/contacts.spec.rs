@@ -269,8 +269,7 @@ async fn test_forged_from_and_no_valid_signatures() -> Result<()> {
     let t = &tcm.bob().await;
     let raw =
         include_bytes!("../../../../assets/test-data/message/thunderbird_encrypted_signed.eml");
-    let received_msg = receive_imf(t, raw, false).await?.unwrap();
-    assert!(received_msg.chat_id.is_trash());
+    assert!(receive_imf(t, raw, false).await?.is_none());
     t.assert_warn("Fetched unencrypted message, ignoring").await;
 
     let t = &tcm.bob().await;

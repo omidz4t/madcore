@@ -380,8 +380,7 @@ async fn test_prefer_encrypt_mutual_if_encrypted() -> Result<()> {
     // but this is not done yet.
     let raw =
         include_bytes!("../../../../assets/test-data/message/thunderbird_encrypted_signed.eml");
-    let received_msg = receive_imf(&t, raw, false).await?.unwrap();
-    assert!(received_msg.chat_id.is_trash());
+    assert!(receive_imf(&t, raw, false).await?.is_none());
     t.assert_warn("Fetched unencrypted message, ignoring").await;
 
     Ok(())
@@ -389,7 +388,7 @@ async fn test_prefer_encrypt_mutual_if_encrypted() -> Result<()> {
 
 /// Alice receives an encrypted, but unsigned message.
 ///
-/// Test that the message is treated as unencrypted and trashed.
+/// Test that the message is treated as unencrypted and ignored.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_thunderbird_unsigned() -> Result<()> {
     let alice = TestContext::new_alice().await;
@@ -397,8 +396,7 @@ async fn test_thunderbird_unsigned() -> Result<()> {
     // Alice receives an unsigned message from Bob.
     let raw =
         include_bytes!("../../../../assets/test-data/message/thunderbird_encrypted_unsigned.eml");
-    let received = receive_imf(&alice, raw, false).await?.unwrap();
-    assert!(received.chat_id.is_trash());
+    assert!(receive_imf(&alice, raw, false).await?.is_none());
     alice
         .assert_warn("Fetched unencrypted message, ignoring")
         .await;
