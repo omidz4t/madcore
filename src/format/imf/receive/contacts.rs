@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use anyhow::Result;
+use anyhow::{Result, ensure};
 use deltachat_contact_tools::{ContactAddress, addr_normalize, may_be_valid_addr};
 use mailparse::SingleInfo;
 
@@ -15,7 +15,6 @@ use crate::headerdef::HeaderDef;
 use crate::key::self_fingerprint_opt;
 use crate::key::{DcKey, Fingerprint, SignedPublicKey};
 use crate::log::warn;
-use crate::logged_debug_assert;
 use crate::message::Message;
 use crate::mimeparser::MimeMessage;
 
@@ -552,15 +551,10 @@ pub(super) async fn lookup_key_contact_by_fingerprint(
     context: &Context,
     fingerprint: &str,
 ) -> Result<Option<ContactId>> {
-    logged_debug_assert!(
-        context,
+    ensure!(
         !fingerprint.is_empty(),
         "lookup_key_contact_by_fingerprint: fingerprint is empty."
     );
-    if fingerprint.is_empty() {
-        // Avoid accidentally looking up a non-key-contact.
-        return Ok(None);
-    }
     if let Some(contact_id) = context
         .sql
         .query_row_optional(
