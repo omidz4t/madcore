@@ -1,3 +1,5 @@
+//! Metadata for deferred post-message attachments in pre-messages.
+
 use anyhow::{Context as _, Result};
 use num_traits::ToPrimitive;
 use serde::{Deserialize, Serialize};

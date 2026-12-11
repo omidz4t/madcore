@@ -1,3 +1,5 @@
+//! Parser for `dclogin:` QR code login schemes.
+
 use std::collections::HashMap;
 
 use anyhow::{Context as _, Result, bail};

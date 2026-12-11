@@ -1,3 +1,5 @@
+//! Chatlist change event emission helpers.
+
 use crate::{EventType, chat::ChatId, contact::ContactId, context::Context};
 
 /// order or content of chatlist changes (chat ids, not the actual chatlist item)
@@ -32,7 +34,7 @@ pub(crate) async fn emit_chatlist_item_changed_for_contact_chat(
         Ok(None) => {}
         Err(error) => error!(
             context,
-            "failed to find chat id for contact for chatlist event: {error:?}"
+            "Failed to find chat id for contact for chatlist event: {error:#}."
         ),
     }
 }
@@ -44,12 +46,9 @@ pub(crate) async fn emit_chatlist_item_changed_for_contact_chat(
 /// and their name should be updated in the chatlistitems for the chats
 /// where they sent the last message as there their name is shown in the summary on those
 pub(crate) fn emit_chatlist_items_changed_for_contact(context: &Context, _contact_id: ContactId) {
-    // note:(treefit): it is too expensive to find the right chats
-    // so we'll just tell ui to reload every loaded item
+    // NOTE: Finding all affected chats is too expensive, so we reload every loaded chatlist item.
+    // TODO: Emit a dedicated contact-changed chatlist event and track author contact IDs per item.
     emit_unknown_chatlist_items_changed(context)
-    // note:(treefit): in the future we could instead emit an extra event for this and also store contact id in the chatlistitems
-    // (contact id for dm chats and contact id of contact that wrote the message in the summary)
-    // the ui could then look for this info in the cache and only reload the needed chats.
 }
 
 /// Tests for chatlist events

@@ -1,3 +1,5 @@
+//! Key-value parameter serialization for chats, contacts, and messages.
+
 use std::collections::BTreeMap;
 use std::fmt;
 use std::path::PathBuf;

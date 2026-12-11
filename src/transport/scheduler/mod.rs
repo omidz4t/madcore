@@ -1,3 +1,5 @@
+//! Background IO scheduler orchestrating IMAP, SMTP, and periodic tasks.
+
 use std::cmp;
 use std::future::Future;
 use std::num::NonZeroUsize;

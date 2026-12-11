@@ -330,7 +330,7 @@ impl Context {
             let configured_param = get_configured_param(self, param, skip_network).await;
             warn!(
                 self,
-                "configure failed: Entered params: {}. Used params: {}. Error: {error}.",
+                "Configure failed: Entered params: {}. Used params: {}. Error: {error:#}.",
                 param.to_string(),
                 configured_param
                     .map(|param| param.to_string())

@@ -352,7 +352,7 @@ impl MsgId {
         let headers2 = headers.clone();
         let compressed = match tokio::task::block_in_place(move || buf_compress(&headers2)) {
             Err(e) => {
-                warn!(context, "get_mime_headers: buf_compress() failed: {}", e);
+                warn!(context, "Failed to compress MIME headers: {e:#}.");
                 return from_rawmime(headers).await;
             }
             Ok(o) => o,
@@ -366,17 +366,14 @@ WHERE id=? AND mime_headers!='' AND mime_compressed=0",
             ) {
                 Ok(rows_updated) => ensure!(rows_updated <= 1),
                 Err(e) => {
-                    warn!(context, "get_mime_headers: UPDATE failed: {}", e);
+                    warn!(context, "Failed to update MIME headers in DB: {e:#}.");
                     return Err(e.into());
                 }
             }
             Ok(())
         };
         if let Err(e) = context.sql.call_write(update).await {
-            warn!(
-                context,
-                "get_mime_headers: failed to update mime_headers: {}", e
-            );
+            warn!(context, "Failed to update MIME headers: {e:#}.");
         }
         from_rawmime(headers).await
     }

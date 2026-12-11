@@ -1,3 +1,5 @@
+//! WebXDC integration helper for attaching a test/custom WebXDC app.
+
 use std::path::Path;
 
 use crate::chat::{ChatId, send_msg};

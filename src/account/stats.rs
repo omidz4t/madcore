@@ -27,7 +27,6 @@ use crate::tools::time;
 pub(crate) const STATISTICS_BOT_EMAIL: &str = "self_reporting@testrun.org";
 const STATISTICS_BOT_VCARD: &str = include_str!("../../assets/statistics-bot.vcf");
 const SENDING_INTERVAL_SECONDS: i64 = 3600 * 24 * 7; // 1 week
-// const SENDING_INTERVAL_SECONDS: i64 = 60; // 1 minute (for testing)
 const MESSAGE_STATS_UPDATE_INTERVAL_SECONDS: i64 = 4 * 60; // 4 minutes (less than the lowest ephemeral messages timeout)
 
 #[derive(Serialize)]
@@ -183,7 +182,10 @@ pub(crate) async fn pre_sending_config_change(
 
         context
             .sql
-            .execute(&format!("INSERT INTO {sql_table} VALUES(?)"), (time(),))
+            .execute(
+                &format!("INSERT INTO {sql_table} (timestamp) VALUES (?)"),
+                (time(),),
+            )
             .await?;
     }
 
@@ -537,7 +539,7 @@ async fn update_message_stats_inner(context: &Context, chattype: Chattype) -> Re
         // id>9 because chat ids 0..9 are "special" chats like the trash chat,
         // and contact ids 0..9 are "special" contact ids like the 'device'.
         t.execute(
-            "INSERT INTO temp.empty_chats
+            "INSERT INTO temp.empty_chats (id)
             SELECT id FROM chats
             WHERE id>9 AND NOT EXISTS(
                 SELECT *
@@ -557,7 +559,7 @@ async fn update_message_stats_inner(context: &Context, chattype: Chattype) -> Re
         )?;
 
         t.execute(
-            "INSERT INTO temp.chat_with_correct_type
+            "INSERT INTO temp.chat_with_correct_type (id)
             SELECT id FROM chats
             WHERE type=?;",
             (chattype,),
@@ -655,13 +657,13 @@ pub(crate) async fn count_securejoin_ux_info(
         .sql
         .transaction(|conn| {
             conn.execute(
-                "INSERT INTO stats_securejoin_sources VALUES (?, 1)
+                "INSERT INTO stats_securejoin_sources (source, count) VALUES (?, 1)
                 ON CONFLICT (source) DO UPDATE SET count=count+1;",
                 (source.to_u32(),),
             )?;
 
             conn.execute(
-                "INSERT INTO stats_securejoin_uipaths VALUES (?, 1)
+                "INSERT INTO stats_securejoin_uipaths (uipath, count) VALUES (?, 1)
                 ON CONFLICT (uipath) DO UPDATE SET count=count+1;",
                 (uipath.to_u32(),),
             )?;
