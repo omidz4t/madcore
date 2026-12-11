@@ -1,4 +1,4 @@
-//! Peer channels for realtime communication in webxdcs.
+//! Peer channels for realtime communication in webxdcs (`DCP-0026`).
 //!
 //! We use Iroh as an ephemeral peer channels provider to create direct communication
 //! channels between webxdcs. See [here](https://webxdc.org/docs/spec/joinRealtimeChannel.html) for the webxdc specs.

@@ -1,4 +1,4 @@
-//! Get version information of clients.
+//! Get version information of clients (`DCP-0024 §4.2`).
 //!
 //! Used by clients to inform about updates.
 //! The version information comes in via IMAP METADATA,

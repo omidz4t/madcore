@@ -1,4 +1,4 @@
-//! # Keyupdate messages.
+//! # Keyupdate messages (`DCP-0007`).
 //!
 //! Contacts learn our relay list from the key our messages carry,
 //! so after a relay change a "mutually silent" contact may keep writing

@@ -1,4 +1,4 @@
-//! # Proxy support.
+//! # Proxy support (`DCP-0012 §4`).
 //!
 //! Delta Chat supports HTTP(S) CONNECT, SOCKS5 and Shadowsocks protocols.
 

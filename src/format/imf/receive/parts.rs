@@ -1,4 +1,5 @@
-//! Storing parsed MIME parts, handling edits/deletes, post-messages, and locations.
+//! Storing parsed MIME parts, handling edits/deletes, post-messages, and locations
+//! (`DCP-0015`, `DCP-0018`, `DCP-0019`, `DCP-0021`, `DCP-0026`, `DCP-0028`).
 
 use std::collections::BTreeSet;
 use std::str::FromStr as _;

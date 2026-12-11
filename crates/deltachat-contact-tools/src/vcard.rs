@@ -1,3 +1,5 @@
+//! RFC 6350 vCard 4.0 contact serialization and parsing (`DCP-0020 §4.3`).
+
 use anyhow::Context as _;
 use anyhow::Result;
 use chrono::DateTime;

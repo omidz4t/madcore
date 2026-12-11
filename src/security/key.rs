@@ -1,4 +1,4 @@
-//! Cryptographic key module.
+//! Cryptographic key module (`DCP-0003 §4.2`, `DCP-0007 §4.1`).
 
 use std::collections::HashMap;
 use std::fmt::{self, Write as _};

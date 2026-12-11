@@ -1,6 +1,7 @@
 //! # Autocrypt header module.
 //!
-//! Parse and create [Autocrypt-headers](https://autocrypt.org/en/latest/level1.html#the-autocrypt-header).
+//! Parse and create [Autocrypt-headers](https://autocrypt.org/en/latest/level1.html#the-autocrypt-header)
+//! per `DCP-0003 §4.1` (Autocrypt 1.1.0) and `DCP-0004 §4.1` (Autocrypt Key Gossip).
 
 use std::fmt;
 use std::sync::Arc;

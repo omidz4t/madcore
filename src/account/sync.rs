@@ -1,4 +1,4 @@
-//! # Synchronize items between devices.
+//! # Synchronize items between devices (`DCP-0022`).
 
 use anyhow::Result;
 use mail_builder::mime::MimePart;

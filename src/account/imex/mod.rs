@@ -1,4 +1,4 @@
-//! # Import/export module.
+//! # Import/export module (`DCP-0023 §4.1`).
 
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};

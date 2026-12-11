@@ -1,4 +1,4 @@
-//! Group and broadcast creation, membership management, and chat metadata updates.
+//! Group and broadcast creation, membership management, and chat metadata updates (`DCP-0013`, `DCP-0014`).
 
 use std::collections::BTreeSet;
 use std::path::Path;

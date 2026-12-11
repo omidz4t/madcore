@@ -1,4 +1,4 @@
-//! Helper functions for decryption.
+//! Helper functions for decryption (`DCP-0003 §4.5`, `DCP-0006 §4.2`, `DCP-0014 §5`).
 //! The actual decryption is done in the [`crate::pgp`] module.
 
 use std::collections::BTreeSet;

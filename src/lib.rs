@@ -1,4 +1,42 @@
 //! # Delta Chat Core Library
+//!
+//! ## Protocol Specifications (`docs/specs/`)
+//!
+//! Formal XEP-style protocol specifications for `madcore` live in `docs/specs/`
+//! (`DCP-0001` through `DCP-0029`, indexed in `docs/specs/README.md` and
+//! verified against `src/` via `tools/scripts/specs/spec-tool.py`):
+//!
+//! | ID | Short Name | Primary Core Module(s) |
+//! | :--- | :--- | :--- |
+//! | `DCP-0001` | `spec-process` | Specification process & authoring guidelines |
+//! | `DCP-0002` | `protocol-registry` | `format::imf::headerdef`, `docs/specs/registry.yml` |
+//! | `DCP-0003` | `autocrypt-level1` | `security::{aheader, pgp, key, decrypt}` |
+//! | `DCP-0004` | `autocrypt-gossip` | `security::aheader`, `format::imf::{mimefactory, mimeparser}` |
+//! | `DCP-0005` | `protected-headers` | `format::imf::{mimefactory, mimeparser, headerdef}` |
+//! | `DCP-0006` | `securejoin` | `security::securejoin`, `security::token` |
+//! | `DCP-0007` | `key-relay-update` | `security::{keyupdate, key, pgp}` |
+//! | `DCP-0008` | `qr-uri-schemes` | `security::{qr, qr_code_generator}` |
+//! | `DCP-0009` | `chat-over-email` | `format::imf`, `format::text` |
+//! | `DCP-0010` | `chatmail-transport` | `transport`, `transport::email::{imap, smtp, quota}` |
+//! | `DCP-0011` | `autoconfig` | `transport::email::{configure, autorelay, provider}` |
+//! | `DCP-0012` | `proxy-tls` | `net::{proxy, tls, dns, http}` |
+//! | `DCP-0013` | `group-chats` | `messaging::chat::group`, `format::imf::receive::group` |
+//! | `DCP-0014` | `broadcast-channels` | `format::imf::receive::mailinglist`, `messaging::chat::group` |
+//! | `DCP-0015` | `message-edit-delete` | `format::imf::receive::parts`, `messaging::{chat, message}` |
+//! | `DCP-0016` | `reactions` | `messaging::reaction` |
+//! | `DCP-0017` | `read-receipts` | `format::imf::{mimefactory, mimeparser}`, `messaging::message` |
+//! | `DCP-0018` | `ephemeral-messages` | `messaging::ephemeral` |
+//! | `DCP-0019` | `pre-post-messages` | `messaging::download` |
+//! | `DCP-0020` | `media-and-vcards` | `format::imf`, `storage::blob`, `deltachat_contact_tools::vcard` |
+//! | `DCP-0021` | `pinned-messages` | `messaging::pinned_messages` |
+//! | `DCP-0022` | `multidevice-sync` | `account::sync`, `messaging::chat::sync` |
+//! | `DCP-0023` | `backup-transfer` | `account::imex` |
+//! | `DCP-0024` | `push-and-versions` | `account::{push, appversions, stats}` |
+//! | `DCP-0025` | `webxdc` | `features::webxdc` |
+//! | `DCP-0026` | `peer-channels` | `features::peer_channels` |
+//! | `DCP-0027` | `webrtc-calls` | `features::calls` |
+//! | `DCP-0028` | `locations` | `features::location` |
+//! | `DCP-0029` | `consistent-colors` | `common::color` |
 
 #![recursion_limit = "256"]
 #![forbid(unsafe_code)]

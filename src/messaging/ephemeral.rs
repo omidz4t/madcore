@@ -1,4 +1,4 @@
-//! # Ephemeral messages.
+//! # Ephemeral messages (`DCP-0018`).
 //!
 //! Ephemeral messages are messages that have an Ephemeral-Timer
 //! header attached to them, which specifies time in seconds after
