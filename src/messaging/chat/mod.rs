@@ -24,10 +24,9 @@ pub(crate) use forward::{resend_msgs_ext, save_copy_in_self_talk};
 #[cfg(test)]
 pub(crate) use group::remove_from_chat_contacts_table;
 pub use group::{
-    add_contact_to_chat, create_broadcast, create_group, create_group_unencrypted,
-    get_chat_contacts, get_chat_description, get_past_chat_contacts, is_contact_in_chat,
-    load_first_chat_contact, remove_contact_from_chat, set_chat_description, set_chat_name,
-    set_chat_profile_image,
+    add_contact_to_chat, create_broadcast, create_group, get_chat_contacts, get_chat_description,
+    get_past_chat_contacts, is_contact_in_chat, load_first_chat_contact, remove_contact_from_chat,
+    set_chat_description, set_chat_name, set_chat_profile_image,
 };
 pub(crate) use group::{
     add_contact_to_chat_ext, add_to_chat_contacts_table, create_group_ext,
@@ -315,6 +314,10 @@ impl ChatId {
         param: Option<String>,
         timestamp: i64,
     ) -> Result<Self> {
+        ensure!(
+            !grpid.is_empty(),
+            "Can't create {chattype} without group ID"
+        );
         let grpname = sanitize_single_line(grpname);
         let timestamp = cmp::min(timestamp, time());
         let row_id =

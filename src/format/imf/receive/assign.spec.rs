@@ -7,175 +7,35 @@ use crate::chatlist::Chatlist;
 use crate::config::Config;
 use crate::constants::{Blocked, Chattype};
 use crate::contact::{Contact, ContactId};
-use crate::context::Context;
 use crate::headerdef::HeaderDef;
 use crate::message::Message;
 use crate::mimeparser::MimeMessage;
-use crate::receive_imf::{ReceivedMsg, receive_imf};
-use crate::test_utils::{
-    self, E2EE_INFO_MSGS, TestContext, TestContextManager, get_chat_msg, receive_encrypted_imf,
-};
+use crate::receive_imf::receive_imf;
+use crate::test_utils::{self, TestContext, TestContextManager};
 use crate::tools::time;
 
-static MSGRMSG: &[u8] =
-    b"Received: (Postfix, from userid 1000); Mon, 4 Dec 2006 14:51:39 +0100 (CET)\n\
-                    From: Bob <bob@example.net>\n\
-                    To: alice@example.org\n\
-                    Chat-Version: 1.0\n\
-                    Subject: Chat: hello\n\
-                    Message-ID: <Mr.1111@example.net>\n\
-                    Date: Sun, 22 Mar 2020 22:37:55 +0000\n\
-                    \n\
-                    hello\n";
-
-static SINGLE_NOREPLY_MAIL: &[u8] =
-    b"Received: (Postfix, from userid 1000); Mon, 4 Dec 2006 14:51:39 +0100 (CET)\n\
-                    From: Bob <bob@example.net>\n\
-                    To: alice@example.org\n\
-                    Subject: Chat: hello\n\
-                    Message-ID: <2222@example.net>\n\
-                    Date: Sun, 22 Mar 2020 22:37:56 +0000\n\
-                    \n\
-                    hello\n";
-
-/// Receives `GRP_MAIL`, sent by Bob to Alice and Charlie, on Alice's device.
-async fn receive_grp_mail(
-    alice: &TestContext,
-    bob: &TestContext,
-    charlie: &TestContext,
-) -> Result<Option<ReceivedMsg>> {
-    let raw = test_utils::encrypt_raw_message(bob, &[alice, charlie], GRP_MAIL).await?;
-    receive_imf(alice, raw.as_bytes(), false).await
-}
-
+/// Tests that an encrypted message without group ID to multiple recipients
+/// is assigned to the single chat with the sender rather than some group.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_adhoc_group_show_accepted_contact_accepted() {
-    let mut tcm = TestContextManager::new();
-    let t = &tcm.alice().await;
-    let bob = &tcm.bob().await;
-    let charlie = &tcm.charlie().await;
-
-    // accept Bob by accepting a delta-message from Bob
-    receive_encrypted_imf(t, bob, MSGRMSG).await.unwrap();
-    let chats = Chatlist::try_load(t, 0, None, None).await.unwrap();
-    assert_eq!(chats.len(), 1);
-    let chat_id = chats.get_chat_id(0).unwrap();
-    assert!(!chat_id.is_special());
-    let chat = chat::Chat::load_from_db(t, chat_id).await.unwrap();
-    assert!(chat.is_contact_request());
-    chat_id.accept(t).await.unwrap();
-    let chat = chat::Chat::load_from_db(t, chat_id).await.unwrap();
-    assert_eq!(chat.typ, Chattype::Single);
-    assert_eq!(chat.name, "Bob");
-    assert_eq!(chat::get_chat_contacts(t, chat_id).await.unwrap().len(), 1);
-    assert_eq!(
-        chat::get_chat_msgs(t, chat_id).await.unwrap().len(),
-        E2EE_INFO_MSGS + 1
-    );
-
-    // receive a non-delta-message from Bob, shows up because of the show_emails setting
-    receive_encrypted_imf(t, bob, SINGLE_NOREPLY_MAIL)
-        .await
-        .unwrap();
-
-    assert_eq!(
-        chat::get_chat_msgs(t, chat_id).await.unwrap().len(),
-        E2EE_INFO_MSGS + 2
-    );
-
-    // let Bob create an adhoc-group by a non-delta-message, shows up because of the show_emails setting
-    receive_grp_mail(t, bob, charlie).await.unwrap();
-    let chats = Chatlist::try_load(t, 0, None, None).await.unwrap();
-    assert_eq!(chats.len(), 2);
-    let chat_id = chats.get_chat_id(0).unwrap();
-    let chat = chat::Chat::load_from_db(t, chat_id).await.unwrap();
-    assert_eq!(chat.typ, Chattype::Group);
-    assert_eq!(chat.name, "group with Alice, Bob and Charlie");
-    // The encrypted message created an unencrypted ad-hoc group where self is not a member,
-    // i.e. only Bob and Charlie are members:
-    assert_eq!(chat::get_chat_contacts(t, chat_id).await.unwrap().len(), 2);
-    assert!(!chat.is_self_in_chat(t).await.unwrap());
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_adhoc_group_show_all() {
-    let mut tcm = TestContextManager::new();
-    let t = &tcm.alice().await;
-    let bob = &tcm.bob().await;
-    let charlie = &tcm.charlie().await;
-    receive_grp_mail(t, bob, charlie).await.unwrap();
-
-    // adhoc-group with unknown contacts with show_emails=all will show up in a single chat
-    let chats = Chatlist::try_load(t, 0, None, None).await.unwrap();
-    assert_eq!(chats.len(), 1);
-    let chat_id = chats.get_chat_id(0).unwrap();
-    let chat = chat::Chat::load_from_db(t, chat_id).await.unwrap();
-    assert!(chat.is_contact_request());
-    chat_id.accept(t).await.unwrap();
-    let chat = chat::Chat::load_from_db(t, chat_id).await.unwrap();
-    assert_eq!(chat.typ, Chattype::Group);
-    assert_eq!(chat.name, "group with Alice, Bob and Charlie");
-    // The encrypted message created an unencrypted ad-hoc group where self is not a member,
-    // i.e. only Bob and Charlie are members:
-    assert_eq!(chat::get_chat_contacts(t, chat_id).await.unwrap().len(), 2);
-    assert!(!chat.is_self_in_chat(t).await.unwrap());
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_dont_assign_to_trash_by_parent() {
+async fn test_mail_without_grpid_to_multiple_recipients() -> Result<()> {
     let mut tcm = TestContextManager::new();
     let alice = &tcm.alice().await;
     let bob = &tcm.bob().await;
     let charlie = &tcm.charlie().await;
 
-    tcm.section("Receive a message");
-    let encrypted_message = test_utils::encrypt_raw_message(
-        charlie,
-        &[alice, bob],
-        b"From: Charlie <charlie@example.net>\r\n\
-          To: alice@example.org, bob@example.org\r\n\
-          Subject: Hi\r\n\
-          Message-ID: <4444@example.org>\r\n\
-          \r\n\
-          hello\r\n",
-    )
-    .await
-    .unwrap();
-    receive_imf(alice, encrypted_message.as_bytes(), false)
-        .await
-        .unwrap();
-    let chat_id = alice.get_last_msg().await.chat_id;
-    chat_id.accept(alice).await.unwrap();
-    let msg = get_chat_msg(alice, chat_id, 0, 1).await; // Make sure that the message is actually in the chat
-    assert!(!msg.chat_id.is_special());
-    assert_eq!(msg.text, "Hi – hello");
+    let raw = test_utils::encrypt_raw_message(bob, &[alice, charlie], GRP_MAIL).await?;
+    let received = receive_imf(alice, raw.as_bytes(), false).await?.unwrap();
 
-    tcm.section("Delete the message");
-    msg.id.trash(alice, false).await.unwrap();
+    let chat = Chat::load_from_db(alice, received.chat_id).await?;
+    assert_eq!(chat.typ, Chattype::Single);
+    assert_eq!(chat.is_contact_request(), true);
+    let alice_bob_id = alice.add_or_lookup_contact_id(bob).await;
+    assert_eq!(get_chat_contacts(alice, chat.id).await?, vec![alice_bob_id]);
+    let msg = Message::load_from_db(alice, received.msg_ids[0]).await?;
+    assert_eq!(msg.from_id, alice_bob_id);
+    assert_eq!(Chatlist::try_load(alice, 0, None, None).await?.len(), 1);
 
-    let msgs = chat::get_chat_msgs(alice, chat_id).await.unwrap();
-    assert_eq!(msgs.len(), 0);
-
-    tcm.section("Receive a message that is a reply to the deleted message");
-    let encrypted_message = test_utils::encrypt_raw_message(
-        charlie,
-        &[alice, bob],
-        b"From: Charlie <charlie@example.net>\r\n\
-          To: alice@example.org, bob@example.org\r\n\
-          Subject: Re: Hi\r\n\
-          Message-ID: <5555@example.org>\r\n\
-          In-Reply-To: <4444@example.org\r\n\
-          \r\n\
-          Reply\r\n",
-    )
-    .await
-    .unwrap();
-    receive_imf(alice, encrypted_message.as_bytes(), false)
-        .await
-        .unwrap();
-    let msg = alice.get_last_msg().await;
-    assert!(!msg.chat_id.is_special()); // Esp. check that the chat_id is not TRASH
-    assert_eq!(msg.text, "Reply");
+    Ok(())
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -515,90 +375,6 @@ async fn test_no_private_reply_to_blocked_account() -> Result<()> {
     assert_eq!(chat.typ, Chattype::Single);
     let received = bob.get_last_msg().await;
     assert_eq!(received.text, "Private reply");
-
-    Ok(())
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_adhoc_grp_name_no_prefix() -> Result<()> {
-    let mut tcm = TestContextManager::new();
-    let alice = &tcm.alice().await;
-    let bob = &tcm.bob().await;
-    let charlie = &tcm.charlie().await;
-
-    let raw = test_utils::encrypt_raw_message(
-        bob,
-        &[alice, charlie],
-        b"Subject: Re: Once upon a time this was with the only Re: here\n\
-          From: <bob@example.net>\n\
-          To: <charlie@example.net>, <alice@example.org>\n\
-          Date: Mon, 12 Dec 3000 14:32:39 +0000\n\
-          Message-ID: <thisone@example.net>\n\
-          In-Reply-To: <previous@example.net>\n\
-          \n\
-          Adding Alice the Delta Chat lover",
-    )
-    .await?;
-    let chat_id = receive_imf(alice, raw.as_bytes(), false)
-        .await?
-        .unwrap()
-        .chat_id;
-    let chat = Chat::load_from_db(alice, chat_id).await.unwrap();
-    assert_eq!(
-        chat.get_name(),
-        "Once upon a time this was with the only Re: here"
-    );
-    Ok(())
-}
-
-/// Tests reception of an encrypted group message
-/// without Chat-Group-ID.
-///
-/// The message should be displayed as
-/// encrypted and have key-contact `from_id`,
-/// but all group members should be address-contacts.
-///
-/// Due to a bug in v2.10.0 this resulted
-/// in creation of an ad hoc group with a key-contact.
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn test_encrypted_adhoc_group_message() -> Result<()> {
-    let mut tcm = TestContextManager::new();
-    let alice = &tcm.alice().await;
-    let bob = &tcm.bob().await;
-
-    // Bob receives encrypted message from Alice
-    // sent to multiple recipients,
-    // but without a group ID.
-    let received = receive_imf(
-        bob,
-        include_bytes!("../../../../assets/test-data/message/encrypted-group-without-id.eml"),
-        false,
-    )
-    .await?
-    .unwrap();
-    let msg = Message::load_from_db(bob, *received.msg_ids.last().unwrap())
-        .await
-        .unwrap();
-
-    let chat = Chat::load_from_db(bob, msg.chat_id).await.unwrap();
-    assert_eq!(chat.typ, Chattype::Group);
-    assert_eq!(chat.is_encrypted(bob).await?, false);
-
-    let contact_ids = get_chat_contacts(bob, chat.id).await?;
-    assert_eq!(contact_ids.len(), 2);
-    assert!(!chat.is_self_in_chat(bob).await?);
-
-    // Since the group is unencrypted, all contacts have
-    // to be address-contacts.
-    for contact_id in contact_ids {
-        let contact = Contact::get_by_id(bob, contact_id).await?;
-        assert_eq!(contact.is_key_contact(), false);
-    }
-
-    // `from_id` of the message corresponds to key-contact of Alice
-    // even though the message is assigned to unencrypted chat.
-    let alice_contact_id = bob.add_or_lookup_contact_id(alice).await;
-    assert_eq!(msg.from_id, alice_contact_id);
 
     Ok(())
 }

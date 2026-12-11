@@ -514,7 +514,8 @@ async fn test_recv_outgoing_msg_before_securejoin() -> Result<()> {
 }
 
 /// Tests that outgoing message cannot be assigned to a single chat
-/// without the intended recipient fingerprint.
+/// without the intended recipient fingerprint
+/// and in particular is not assigned to "Saved messages".
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn test_recv_outgoing_msg_no_intended_recipient_fingerprint() -> Result<()> {
     let mut tcm = TestContextManager::new();
@@ -525,24 +526,8 @@ async fn test_recv_outgoing_msg_no_intended_recipient_fingerprint() -> Result<()
     );
 
     // Alice does not have Bob's key.
-    // Message is encrypted, but is received in ad hoc group with Bob's address.
     let rcvd_msg = receive_imf(alice, payload, false).await?.unwrap();
-    alice
-        .assert_warn("No key-contact looked up. Downgrading to AdHocGroup.")
-        .await;
-    let msg_alice = Message::load_from_db(alice, rcvd_msg.msg_ids[0]).await?;
-
-    assert!(msg_alice.get_showpadlock());
-    let chat_alice = Chat::load_from_db(alice, msg_alice.chat_id).await?;
-    assert_eq!(chat_alice.typ, Chattype::Group);
-    assert!(!chat_alice.is_encrypted(alice).await?);
-
-    // Cannot send because Bob's key is unknown.
-    assert!(!chat_alice.can_send(alice).await?);
-    assert_eq!(
-        chat_alice.why_cant_send(alice).await?,
-        Some(CantSendReason::NotAMember)
-    );
+    assert_eq!(rcvd_msg.chat_id, ChatId::TRASH);
 
     Ok(())
 }

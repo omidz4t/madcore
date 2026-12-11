@@ -242,7 +242,7 @@ pub(crate) async fn receive_imf_inner(
     // but uses display name of the user whose action generated the notification
     // as the display name.
     let fingerprint = mime_parser.signature.as_ref().map(|(fp, _)| fp);
-    let (from_id, _from_id_blocked, incoming_origin) = match from_field_to_contact_id(
+    let (from_id, _from_id_blocked, _incoming_origin) = match from_field_to_contact_id(
         context,
         &mime_parser.from,
         fingerprint,
@@ -278,16 +278,10 @@ pub(crate) async fn receive_imf_inner(
     )
     .await?;
 
-    let mut chat_assignment =
-        decide_chat_assignment(context, &mime_parser, &parent_message, rfc724_mid, from_id).await?;
-    let (to_ids, past_ids) = get_to_and_past_contact_ids(
-        context,
-        &mime_parser,
-        &mut chat_assignment,
-        &parent_message,
-        incoming_origin,
-    )
-    .await?;
+    let chat_assignment = decide_chat_assignment(context, &mime_parser, rfc724_mid).await?;
+    let (to_ids, past_ids) =
+        get_to_and_past_contact_ids(context, &mime_parser, &chat_assignment, &parent_message)
+            .await?;
 
     let received_msg;
     if let Some(_step) = get_secure_join_step(&mime_parser) {
@@ -348,19 +342,12 @@ pub(crate) async fn receive_imf_inner(
             !mime_parser.parts.iter().all(|part| part.is_reaction)
         };
 
-        let to_id = if mime_parser.incoming {
-            ContactId::SELF
-        } else {
-            to_ids.first().copied().flatten().unwrap_or(ContactId::SELF)
-        };
-
         let (chat_id, chat_id_blocked, is_created) = do_chat_assignment(
             context,
             &chat_assignment,
             from_id,
             &to_ids,
             &past_ids,
-            to_id,
             allow_creation,
             &mut mime_parser,
             parent_message,

@@ -6,7 +6,7 @@ use anyhow::{Result, ensure};
 use deltachat_contact_tools::{ContactAddress, addr_normalize, may_be_valid_addr};
 use mailparse::SingleInfo;
 
-use crate::chat::{self, Chat, ChatId};
+use crate::chat::{self, ChatId};
 use crate::constants::{Blocked, Chattype};
 use crate::contact::{Contact, ContactId, Origin};
 use crate::context::Context;
@@ -23,9 +23,8 @@ use super::assign::ChatAssignment;
 pub(super) async fn get_to_and_past_contact_ids(
     context: &Context,
     mime_parser: &MimeMessage,
-    chat_assignment: &mut ChatAssignment,
+    chat_assignment: &ChatAssignment,
     parent_message: &Option<Message>,
-    incoming_origin: Origin,
 ) -> Result<(Vec<Option<ContactId>>, Vec<Option<ContactId>>)> {
     // `None` means that the chat is encrypted,
     // but we were not able to convert the address
@@ -56,14 +55,6 @@ pub(super) async fn get_to_and_past_contact_ids(
                 None
             }
         }
-        ChatAssignment::AdHocGroup => {
-            // If we are going to assign a message to ad hoc group,
-            // we can just convert the email addresses
-            // to e-mail address contacts and don't need a `ChatId`
-            // to lookup key-contacts.
-            None
-        }
-        ChatAssignment::ExistingChat { chat_id, .. } => Some(*chat_id),
         ChatAssignment::MailingListOrBroadcast => None,
         ChatAssignment::SingleChat => {
             if !mime_parser.incoming {
@@ -131,67 +122,6 @@ pub(super) async fn get_to_and_past_contact_ids(
             to_ids = Vec::new();
             past_ids = Vec::new();
         }
-        ChatAssignment::ExistingChat { chat_id, .. } => {
-            let chat = Chat::load_from_db(context, *chat_id).await?;
-            if chat.is_encrypted(context).await? {
-                to_ids = add_or_lookup_key_contacts(
-                    context,
-                    &mime_parser.recipients,
-                    &mime_parser.gossiped_keys,
-                    to_member_fingerprints,
-                    Origin::Hidden,
-                )
-                .await?;
-                past_ids = lookup_key_contacts_fallback_to_chat(
-                    context,
-                    &mime_parser.past_members,
-                    past_member_fingerprints,
-                    Some(*chat_id),
-                )
-                .await?;
-            } else {
-                to_ids = add_or_lookup_contacts_by_address_list(
-                    context,
-                    &mime_parser.recipients,
-                    if !mime_parser.incoming {
-                        Origin::OutgoingTo
-                    } else if incoming_origin.is_known() {
-                        Origin::IncomingTo
-                    } else {
-                        Origin::IncomingUnknownTo
-                    },
-                )
-                .await?;
-
-                past_ids = add_or_lookup_contacts_by_address_list(
-                    context,
-                    &mime_parser.past_members,
-                    Origin::Hidden,
-                )
-                .await?;
-            }
-        }
-        ChatAssignment::AdHocGroup => {
-            to_ids = add_or_lookup_contacts_by_address_list(
-                context,
-                &mime_parser.recipients,
-                if !mime_parser.incoming {
-                    Origin::OutgoingTo
-                } else if incoming_origin.is_known() {
-                    Origin::IncomingTo
-                } else {
-                    Origin::IncomingUnknownTo
-                },
-            )
-            .await?;
-
-            past_ids = add_or_lookup_contacts_by_address_list(
-                context,
-                &mime_parser.past_members,
-                Origin::Hidden,
-            )
-            .await?;
-        }
         // Sometimes, messages are sent just to a single recipient
         // in a broadcast (e.g. securejoin messages).
         // In this case, we need to look them up like in a single chat:
@@ -213,71 +143,38 @@ pub(super) async fn get_to_and_past_contact_ids(
                 // This is an encrypted single chat.
                 to_ids = pgp_to_ids
             } else {
-                let ids = if mime_parser.was_encrypted() {
-                    let mut recipient_fps = mime_parser
-                        .signature
-                        .as_ref()
-                        .map(|(_, recipient_fps)| recipient_fps.iter().cloned().collect::<Vec<_>>())
-                        .unwrap_or_default();
-                    // If there are extra recipient fingerprints, it may be a non-chat "implicit
-                    // Bcc" message. Fall back to in-chat lookup if so.
-                    if !recipient_fps.is_empty() && recipient_fps.len() <= 2 {
-                        let self_fp: Fingerprint =
-                            crate::key::self_fingerprint(context).await?.parse()?;
-                        recipient_fps.retain(|fp| *fp != self_fp);
-                        if recipient_fps.is_empty() {
-                            vec![Some(ContactId::SELF)]
-                        } else {
-                            add_or_lookup_key_contacts(
-                                context,
-                                &mime_parser.recipients,
-                                &mime_parser.gossiped_keys,
-                                &recipient_fps,
-                                Origin::Hidden,
-                            )
-                            .await?
-                        }
+                let mut recipient_fps = mime_parser
+                    .signature
+                    .as_ref()
+                    .map(|(_, recipient_fps)| recipient_fps.iter().cloned().collect::<Vec<_>>())
+                    .unwrap_or_default();
+                // If there are extra recipient fingerprints, it may be a non-chat "implicit
+                // Bcc" message. Fall back to in-chat lookup if so.
+                to_ids = if !recipient_fps.is_empty() && recipient_fps.len() <= 2 {
+                    let self_fp: Fingerprint =
+                        crate::key::self_fingerprint(context).await?.parse()?;
+                    recipient_fps.retain(|fp| *fp != self_fp);
+                    if recipient_fps.is_empty() {
+                        vec![Some(ContactId::SELF)]
                     } else {
-                        lookup_key_contacts_fallback_to_chat(
+                        add_or_lookup_key_contacts(
                             context,
                             &mime_parser.recipients,
-                            to_member_fingerprints,
-                            chat_id,
+                            &mime_parser.gossiped_keys,
+                            &recipient_fps,
+                            Origin::Hidden,
                         )
                         .await?
                     }
                 } else {
-                    vec![]
-                };
-                if mime_parser.was_encrypted() && !ids.contains(&None)
-                // Prefer creating PGP chats if there are any key-contacts. At least this prevents
-                // from replying unencrypted. Otherwise downgrade to a non-replyable ad-hoc group.
-                || ids
-                    .iter()
-                    .any(|&c| c.is_some() && c != Some(ContactId::SELF))
-                {
-                    to_ids = ids;
-                } else {
-                    if mime_parser.was_encrypted() {
-                        warn!(
-                            context,
-                            "No key-contact looked up. Downgrading to AdHocGroup."
-                        );
-                        *chat_assignment = ChatAssignment::AdHocGroup;
-                    }
-                    to_ids = add_or_lookup_contacts_by_address_list(
+                    lookup_key_contacts_fallback_to_chat(
                         context,
                         &mime_parser.recipients,
-                        if !mime_parser.incoming {
-                            Origin::OutgoingTo
-                        } else if incoming_origin.is_known() {
-                            Origin::IncomingTo
-                        } else {
-                            Origin::IncomingUnknownTo
-                        },
+                        to_member_fingerprints,
+                        chat_id,
                     )
-                    .await?;
-                }
+                    .await?
+                };
             }
 
             past_ids = add_or_lookup_contacts_by_address_list(
