@@ -375,7 +375,11 @@ dcp_status_t dcp_rpc_handle_line(dcp_rpc_server_t *srv, const char *json_line, d
 
     /* ---- 1. System & Event Queue (no state_mu needed) ---- */
     if (strcmp(method, "get_system_info") == 0) {
+#ifdef _SC_NPROCESSORS_ONLN
         long ncpu = sysconf(_SC_NPROCESSORS_ONLN);
+#else
+        long ncpu = 4;
+#endif
         if (ncpu < 1) ncpu = 1;
         dcp_buf_append_printf(&res,
             "{\"arch\":\"%zu\",\"debug_assertions\":\"Off\",\"deltachat_core_version\":\"%s\","
