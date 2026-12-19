@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { withBase } from '$lib/localizeSiteLinks.js';
 import { MD_REDIRECTS, mdRedirectTarget } from '$lib/mdRedirects.js';
 import { match as isShortLink } from '../../../params/mdalias.js';
 
@@ -13,6 +14,6 @@ export function entries() {
 /** @type {import('./$types').PageLoad} */
 export function load({ params }) {
 	const target = mdRedirectTarget(params.file);
-	if (target) redirect(301, target);
+	if (target) redirect(301, withBase(target));
 	error(404, 'Not found');
 }

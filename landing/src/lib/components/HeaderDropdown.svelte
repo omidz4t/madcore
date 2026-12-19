@@ -1,5 +1,6 @@
 <script>
 	import { carryAirmail } from '$lib/homeTemplate.js';
+	import { withBase } from '$lib/localizeSiteLinks.js';
 	import { useSiteLanguage } from '$lib/siteLanguage.svelte.js';
 	const { t, setSiteLanguage, localize } = useSiteLanguage();
 	import { goto } from '$app/navigation';
@@ -24,7 +25,7 @@
 		if (item.current) return;
 		await Promise.allSettled(menu.getAnimations().map((animation) => animation.finished));
 		if (menu.matches(':popover-open')) return;
-		await goto(carryAirmail(item.lang ? item.href : localize(item.href), new URL(window.location.href)));
+		await goto(withBase(carryAirmail(item.lang ? item.href : localize(item.href), new URL(window.location.href))));
 	}
 </script>
 

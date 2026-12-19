@@ -6,8 +6,8 @@
     "remote_name": "upstream",
     "default_branch": "main",
     "baseline_commit": "b1db343944b36692fb0cb3b54a4d9d4731f5bab6",
-    "last_synced_commit": "469597576662f6d2ced46c6bca9226c979115384",
-    "last_synced_date": "2026-12-11",
+    "last_synced_commit": "e253175fe3fed056885e8a40de51ac84605ad480",
+    "last_synced_date": "2026-12-19",
     "sync_history": [
       {
         "commit": "b1db343944b36692fb0cb3b54a4d9d4731f5bab6",
@@ -18,6 +18,11 @@
         "commit": "469597576662f6d2ced46c6bca9226c979115384",
         "date": "2026-12-11",
         "note": "Synced chatmail/core b1db343944..4695975766 (serde 1.0.230, removal of unencrypted mail, NDN handling, and ad-hoc groups, plus Madcore migration v173)."
+      },
+      {
+        "commit": "e253175fe3fed056885e8a40de51ac84605ad480",
+        "date": "2026-12-19",
+        "note": "Synced chatmail/core commits 4695975766..e253175fe3."
       }
     ]
   },

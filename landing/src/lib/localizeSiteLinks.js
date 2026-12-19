@@ -2,7 +2,7 @@ import { base } from '$app/paths';
 import { carryAirmail } from './homeTemplate.js';
 
 /** @param {string} href */
-function stripBase(href) {
+export function stripBase(href) {
 	if (base && (href === base || href.startsWith(`${base}/`) || href.startsWith(`${base}?`) || href.startsWith(`${base}#`))) {
 		return href.slice(base.length) || '/';
 	}
@@ -10,7 +10,7 @@ function stripBase(href) {
 }
 
 /** @param {string} href */
-function withBase(href) {
+export function withBase(href) {
 	if (!base || !href.startsWith('/') || href.startsWith('//')) return href;
 	if (href === base || href.startsWith(`${base}/`) || href.startsWith(`${base}?`) || href.startsWith(`${base}#`)) {
 		return href;
