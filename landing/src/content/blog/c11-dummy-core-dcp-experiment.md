@@ -114,3 +114,35 @@ Verified results:
 - **`make test-rpc` (normal + ASan/UBSan):** `7/7` full JSON-RPC test suites passed (DeltaGram `get_system_info` smoke test, `--version`, multi-account restart persistence, concurrent `get_next_event`, P2P/vCards/edits/reactions/drafts/search, Groups/Broadcasts/chatlist/QR SVG, WebXDC deflate ZIP + updates, transports/blobs).
 - **`test_live_rust_interop.py`:** Live end-to-end encrypted interoperability verified in **both directions** against real Rust `madcore` on `nine.testrun.org`—C joining Rust via SecureJoin v3 + sending text/edit/reaction, Rust replying with text/edit/reaction received by C's background IMAP poller, and Rust scanning C's QR code with C completing the SecureJoin v3 **inviter** handshake.
 - **`tools/scripts/specs/spec-tool.py verify`**, **`check-structure.py`**, and **`upstream-map.py verify`:** all passed with `0` errors.
+
+## Download the Latest Release
+
+The latest experimental C core build is **[`c-core-v0.1.2`](https://github.com/omidz4t/madcore/releases/tag/c-core-v0.1.2)** (pre-release, built from `experiments/c-dummy-core/`). Download the binary for your platform, mark it executable, and run it.
+
+| Platform | JSON-RPC server (for DeltaGram) | Demo CLI |
+| --- | --- | --- |
+| Linux x86_64 | [`deltachat-rpc-server-x86_64-linux`](https://github.com/omidz4t/madcore/releases/download/c-core-v0.1.2/deltachat-rpc-server-x86_64-linux) | [`dcp-dummy-cli-x86_64-linux`](https://github.com/omidz4t/madcore/releases/download/c-core-v0.1.2/dcp-dummy-cli-x86_64-linux) |
+| Linux aarch64 | [`deltachat-rpc-server-aarch64-linux`](https://github.com/omidz4t/madcore/releases/download/c-core-v0.1.2/deltachat-rpc-server-aarch64-linux) | [`dcp-dummy-cli-aarch64-linux`](https://github.com/omidz4t/madcore/releases/download/c-core-v0.1.2/dcp-dummy-cli-aarch64-linux) |
+| macOS x86_64 | [`deltachat-rpc-server-x86_64-macos`](https://github.com/omidz4t/madcore/releases/download/c-core-v0.1.2/deltachat-rpc-server-x86_64-macos) | [`dcp-dummy-cli-x86_64-macos`](https://github.com/omidz4t/madcore/releases/download/c-core-v0.1.2/dcp-dummy-cli-x86_64-macos) |
+| macOS aarch64 (Apple Silicon) | [`deltachat-rpc-server-aarch64-macos`](https://github.com/omidz4t/madcore/releases/download/c-core-v0.1.2/deltachat-rpc-server-aarch64-macos) | [`dcp-dummy-cli-aarch64-macos`](https://github.com/omidz4t/madcore/releases/download/c-core-v0.1.2/dcp-dummy-cli-aarch64-macos) |
+
+Verify and run (Linux x86_64 shown; swap the suffix for your platform):
+
+```sh
+base=https://github.com/omidz4t/madcore/releases/download/c-core-v0.1.2
+curl -LO $base/deltachat-rpc-server-x86_64-linux
+curl -LO $base/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
+chmod +x deltachat-rpc-server-x86_64-linux
+./deltachat-rpc-server-x86_64-linux --version
+```
+
+### Use it in DeltaGram
+
+In [DeltaGram](https://github.com/omidz4t/deltagram), pick this release under **Settings → Core Engine (Madcore)**, or point it at the binary yourself:
+
+```sh
+export DELTA_TEL_RPC=/path/to/deltachat-rpc-server-x86_64-linux   # then launch DeltaGram
+```
+
+> **Warning:** this is an experimental build and has **not been security audited**. Don't rely on it for sensitive conversations. Browse all builds on the [releases page](https://github.com/omidz4t/madcore/releases), and look for tags starting with `c-core-v`.
