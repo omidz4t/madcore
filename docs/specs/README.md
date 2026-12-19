@@ -7,7 +7,7 @@ Specs are sequentially numbered (`DCP-0001` .. `DCP-NNNN`), written in Markdown
 with RFC 2119 / RFC 8174 normative language, and bidirectionally verified against
 the Rust core (`src/`) and `docs/rfc/`.
 
-- **Total Specifications:** 29
+- **Total Specifications:** 30
 - **Process & Authoring Rules:** [DCP-0001](dcp-0001.md)
 - **Wire Header / Media Type / URI Registrar:** [DCP-0002](dcp-0002.md) & [registry.yml](registry.yml)
 - **Core Code Mapping:** [specs.yml](specs.yml) (mirrors [docs/rfc/rfcs.yml](../rfc/rfcs.yml))
@@ -59,6 +59,7 @@ python3 tools/scripts/specs/spec-tool.py new my-shortname "My Protocol Title" --
 | [DCP-0027](dcp-0027.md) | `webrtc-calls` | WebRTC Audio and Video Call Signaling | `extensions` | Standards Track | Experimental | `1.0.0` |
 | [DCP-0028](dcp-0028.md) | `locations` | Location Streaming and Points of Interest (KML) | `extensions` | Standards Track | Stable | `1.0.0` |
 | [DCP-0029](dcp-0029.md) | `consistent-colors` | Consistent Color Generation (OKLCh Profile) | `extensions` | Informational | Active | `1.0.0` |
+| [DCP-0030](dcp-0030.md) | `contact-freshness` | Contact Last-Seen Tracking and Freshness | `messaging` | Informational | Active | `1.0.0` |
 
 ---
 
@@ -104,6 +105,7 @@ python3 tools/scripts/specs/spec-tool.py new my-shortname "My Protocol Title" --
 | [DCP-0019](dcp-0019.md) | Pre-Messages and Deferred Attachment Downloads | Stable | `src/messaging/download/mod.rs`, `src/messaging/download/post_msg_metadata.rs`, `src/format/imf/mimefactory.rs` (+3 more) |
 | [DCP-0020](dcp-0020.md) | Rich Media Attachments, Voice Messages, Stickers and Contact vCards | Stable | `src/format/imf/mimefactory.rs`, `src/format/imf/mimeparser.rs`, `src/messaging/chat/send.rs` (+2 more) |
 | [DCP-0021](dcp-0021.md) | Pinned Messages | Draft | `src/messaging/pinned_messages.rs`, `src/format/imf/mimefactory.rs`, `src/format/imf/mimeparser.rs` (+2 more) |
+| [DCP-0030](dcp-0030.md) | Contact Last-Seen Tracking and Freshness | Active | `src/messaging/contact.rs`, `src/format/imf/receive/mod.rs`, `src/transport/scheduler/mod.rs` (+2 more) |
 
 ### Account Lifecycle & Synchronization (`account`)
 
