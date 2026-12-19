@@ -21,6 +21,7 @@ export const deltachatLinks = [
 export const resources = [
 	{ label: 'Performance', href: '/performance' },
 	{ label: 'Documentation', href: '/docs' },
+	{ label: 'Blog', href: '/blog' },
 	{ label: 'Releases', href: '/releases' },
 	{ label: 'RFC Library', href: '/docs/rfc/README' },
 	{ label: 'GitHub', href: repo },

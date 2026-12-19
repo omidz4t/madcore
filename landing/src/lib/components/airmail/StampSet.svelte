@@ -37,11 +37,11 @@
 		{
 			id: 'blog',
 			area: 'blog',
-			href: latestPost ? `/blog/${latestPost.slug}` : '/docs/wiki/Core-Specification',
-			source: '/docs',
+			href: latestPost ? `/blog/${latestPost.slug}` : '/blog',
+			source: '/blog',
 			group: 'set_group_notes',
 			tone: 'red',
-			denomination: 'Docs',
+			denomination: 'Blog',
 			extra: latestPost ? i18n.t('set_latest_post', { title: latestPost.title }) : '',
 			extraLang: latestPost?.language
 		},

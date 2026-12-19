@@ -57,3 +57,76 @@ export function parseBlogSource(filename, source) {
 export function sortPosts(posts) {
 	return [...posts].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
+
+/**
+ * Estimate reading time in whole minutes from a Markdown post body.
+ * @param {string} body
+ */
+export function estimateReadingMinutes(body) {
+	if (!body) return 1;
+	const plain = body
+		.replace(/```[^\n]*\n([\s\S]*?)```/g, ' $1 ')
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+		.replace(/[`*_~>#|]/g, ' ');
+	const words = plain.trim().split(/\s+/).filter(Boolean).length;
+	return Math.max(1, Math.ceil(words / 220));
+}
+
+/**
+ * Deduplicate translation variants, preferring the active language, then English.
+ * Preserves the incoming order of posts (newest-first when fed `sortPosts`).
+ * @template {{ slug: string, language?: string, translation?: string }} T
+ * @param {T[]} posts
+ * @param {string} language
+ * @returns {(T & { variants: T[] })[]}
+ */
+export function selectPostsForLanguage(posts, language = 'en') {
+	/** @type {Map<string, T[]>} */
+	const groups = new Map();
+	for (const post of posts) {
+		const key = post.translation ?? post.slug;
+		const list = groups.get(key);
+		if (list) list.push(post);
+		else groups.set(key, [post]);
+	}
+	/** @type {(T & { variants: T[] })[]} */
+	const result = [];
+	for (const variants of groups.values()) {
+		const chosen =
+			variants.find((post) => post.language === language) ??
+			variants.find((post) => post.language === 'en') ??
+			variants[0];
+		if (chosen) result.push({ ...chosen, variants });
+	}
+	return result;
+}
+
+const dateLocales = {
+	en: 'en-US',
+	fa: 'fa-IR',
+	es: 'es-ES',
+	ru: 'ru-RU'
+};
+
+/**
+ * Format a `YYYY-MM-DD` post date deterministically in UTC.
+ * @param {string} isoDate
+ * @param {string} [language]
+ */
+export function formatPostDate(isoDate, language = 'en') {
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate ?? '');
+	if (!match) return isoDate ?? '';
+	const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+	const locale = dateLocales[/** @type {keyof typeof dateLocales} */ (language)] ?? 'en-US';
+	try {
+		return new Intl.DateTimeFormat(locale, {
+			year: 'numeric',
+			month: 'short',
+			day: 'numeric',
+			timeZone: 'UTC'
+		}).format(date);
+	} catch {
+		return isoDate;
+	}
+}

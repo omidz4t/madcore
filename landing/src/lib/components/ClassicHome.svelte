@@ -14,10 +14,10 @@
 
 <main lang={siteLanguage.code}>
 	<Hero onDeltachat={() => (deltachatOpen = true)} />
+	<LatestBlog />
 	<About />
 	<Features />
 	<Install />
-	<LatestBlog />
 	<SiteFooter />
 </main>
 

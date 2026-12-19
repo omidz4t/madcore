@@ -216,5 +216,10 @@ export default {
 	"This page doesn't exist or was moved.": "این صفحه وجود ندارد یا جابه‌جا شده است.",
 	"An unexpected error occurred.": "خطای پیش‌بینی‌نشده‌ای رخ داد.",
 	"Back to home": "بازگشت به خانه",
-	"Copy link to": "کپی پیوند به"
+	"Copy link to": "کپی پیوند به",
+	"Weblog": "وبلاگ",
+	"Latest from the blog": "تازه‌ترین نوشته‌های وبلاگ",
+	"Notes, protocol experiments, and engineering deep dives from Madcore.": "یادداشت‌ها، آزمایش‌های پروتکل و بررسی‌های فنی از پروژهٔ Madcore.",
+	"min read": "دقیقه مطالعه",
+	"Read article": "خواندن مقاله"
 };

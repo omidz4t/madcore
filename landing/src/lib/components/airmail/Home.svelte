@@ -1,5 +1,6 @@
 <script>
 	import SiteFooter from './SiteFooter.svelte';
+	import BlogSection from './BlogSection.svelte';
 	import Envelope from './Envelope.svelte';
 	import Faq from './Faq.svelte';
 	import Install from './Install.svelte';
@@ -12,15 +13,17 @@
 
 <!--
 	Madmail's own mail, in the order a letter travels: the envelope (what Madmail is and
-	who it is for), the letter inside (what chatmail is), the sorting office (what the
-	relay does), the route (how a message moves), the customs slips (install), the rest
-	of the stamp set (app, panel, notes, releases), enquiries, and the back of the envelope.
+	who it is for), the letter inside (what chatmail is), dispatches from the blog, the
+	sorting office (what the relay does), the route (how a message moves), the customs
+	slips (install), the rest of the stamp set (app, panel, notes, releases), enquiries,
+	and the back of the envelope.
 -->
 <div class="home airmail">
 	<SiteNav />
 	<main id="main" tabindex="-1">
 		<Envelope />
 		<Letter />
+		<BlogSection />
 		<SortingOffice />
 		<Route />
 		<Install />
