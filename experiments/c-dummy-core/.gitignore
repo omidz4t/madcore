@@ -1,3 +1,4 @@
 build/
-!include/
-!include/*.h
+accounts/
+*.o
+*.a

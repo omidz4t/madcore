@@ -10,7 +10,7 @@ target/
 *.swp
 *.swo
 
-include
+/include
 .dc-history.txt
 *.db
 *.db-blobs
