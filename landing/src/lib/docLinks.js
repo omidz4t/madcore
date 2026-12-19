@@ -1,4 +1,5 @@
 import { hrefFromRoute } from './docs.js';
+import { parseProtocolScheme } from './protocolRefs.js';
 
 const REPO_BLOB = 'https://github.com/omidz4t/madcore/blob/main';
 const REPO_TREE = 'https://github.com/omidz4t/madcore/tree/main';
@@ -197,6 +198,9 @@ function resolveHeuristicHref(path, sourcePath) {
 
 /** @param {string} href @param {string} [sourcePath] */
 export function resolveHref(href, sourcePath = '') {
+	const protocol = parseProtocolScheme(href);
+	if (protocol) return protocol.href;
+
 	if (href?.startsWith(`${REPO_BLOB}/docs/`)) {
 		return stripDocExt(href.slice(REPO_BLOB.length));
 	}

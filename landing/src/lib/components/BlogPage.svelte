@@ -239,11 +239,17 @@
 		background: var(--color-surface-code);
 		border-radius: 0.5rem;
 	}
-	.notes :global(code) {
+	.notes :global(:not(pre):not(a.protocol-ref) > code) {
 		font-size: 0.85em;
 		background: var(--color-surface-code);
 		padding: 0.15em 0.3em;
 		border-radius: 0.2rem;
+	}
+	.notes :global(a.protocol-ref > code) {
+		padding: 0;
+		background: transparent;
+		font-size: inherit;
+		border-radius: 0;
 	}
 	.notes :global(pre code) {
 		padding: 0;

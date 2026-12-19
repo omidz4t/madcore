@@ -7,7 +7,11 @@ import { rehypeDocLinks } from './src/lib/rehypeDocLinks.js';
 import { rehypeDocToc } from './src/lib/rehypeDocToc.js';
 import { rehypeHeadingIds } from './src/lib/rehypeHeadingIds.js';
 import { highlightMdsvex } from './src/lib/mdsvexHighlight.js';
-import { remarkLandingLinks, remarkPlainPowershell } from './src/lib/remarkLandingLinks.js';
+import {
+	remarkLandingLinks,
+	remarkPlainPowershell,
+	remarkProtocolRefs
+} from './src/lib/remarkLandingLinks.js';
 import { Features } from 'lightningcss';
 import { defineConfig } from 'vite';
 
@@ -107,7 +111,7 @@ export default defineConfig({
 				mdsvex({
 					extensions: ['.svx', '.md'],
 					highlight: { highlighter: highlightMdsvex },
-					remarkPlugins: [remarkPlainPowershell, remarkLandingLinks],
+					remarkPlugins: [remarkPlainPowershell, remarkLandingLinks, remarkProtocolRefs],
 					rehypePlugins: [rehypeHeadingIds, rehypeDocToc, rehypeDocLinks]
 				})
 			],

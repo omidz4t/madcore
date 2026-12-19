@@ -100,6 +100,8 @@
 	--color-matrix: var(--red);
 	--color-glitch-r: #d7262e;
 	--color-glitch-g: #1d3a8a;
+	--color-ref-dcp: var(--blue);
+	--color-ref-rfc: var(--red);
 	--transition-theme: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
 
 	--modal-max-width: 24rem;
@@ -564,14 +566,14 @@ html:where([data-airmail]).docs-theme .prose h4 { font-size: 1.1875rem; }
 html:where([data-airmail]).docs-theme .prose :lang(fa) :is(h1, h2), html:where([data-airmail]).docs-theme .prose:lang(fa) :is(h1, h2) { line-height: 1.35; letter-spacing: 0; }
 html:where([data-airmail]).docs-theme .prose :is(strong, em) { color: inherit; }
 html:where([data-airmail]).docs-theme .prose strong { font-weight: 700; }
-html:where([data-airmail]).docs-theme .prose a[href] { color: var(--docs-link); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
-html:where([data-airmail]).docs-theme .prose a[href]:hover { color: var(--docs-link-hover); }
+html:where([data-airmail]).docs-theme .prose a[href]:not(.protocol-ref) { color: var(--docs-link); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+html:where([data-airmail]).docs-theme .prose a[href]:not(.protocol-ref):hover { color: var(--docs-link-hover); }
 html:where([data-airmail]).docs-theme .prose a[href] :is(strong, em, code) { color: inherit; }
 html:where([data-airmail]).docs-theme :focus-visible { outline: 3px solid var(--docs-focus); outline-offset: 3px; }
 html:where([data-airmail]).docs-theme .prose blockquote { color: var(--docs-text); font-size: inherit; font-style: normal; border-left-color: var(--red); }
 html:where([data-airmail]).docs-theme .prose :is(td, th) { color: var(--docs-text); }
 html:where([data-airmail]).docs-theme .prose th { color: var(--docs-heading); font-weight: 700; }
-html:where([data-airmail]).docs-theme .prose code { color: var(--color-code-text); background: var(--color-surface-code); }
+html:where([data-airmail]).docs-theme .prose :not(a.protocol-ref) > code { color: var(--color-code-text); background: var(--color-surface-code); }
 html:where([data-airmail]).docs-theme .token { color: var(--color-code-text); }
 html:where([data-airmail]).docs-theme .token.comment { color: var(--ink-2); }
 html:where([data-airmail]).docs-theme .token.keyword { color: var(--red); }
@@ -641,3 +643,58 @@ html:where([data-airmail])[dir="rtl"] .folder-row, html:where([data-airmail])[di
 :where(html[data-airmail]) .prose .postgres-choices button[aria-pressed="true"] { background: var(--color-btn-primary-bg); color: var(--color-btn-primary-fg); }
 :where(html[data-airmail]) .prose .postgres-choices button:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
 :where(html[data-airmail]) .prose [data-pg-method][hidden], :where(html[data-airmail]) .prose [data-pg-os][hidden] { display: none; }
+
+/* Inline DCP & RFC protocol reference chips in Airmail theme. */
+html:where([data-airmail]) a.protocol-ref[href] {
+	--ref-accent: var(--color-ref-dcp);
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-style: dotted;
+	text-decoration-color: var(--ref-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.22em;
+	transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+html:where([data-airmail]) a.protocol-ref--rfc[href] {
+	--ref-accent: var(--color-ref-rfc);
+}
+
+html:where([data-airmail]) a.protocol-ref[href]:hover {
+	color: var(--ref-accent);
+	text-decoration-style: solid;
+}
+
+html:where([data-airmail]) a.protocol-ref--badge[href] {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.18em;
+	padding: 0.04em 0.42em;
+	border: 1px solid color-mix(in oklab, var(--ref-accent) 42%, transparent);
+	border-radius: 0;
+	background: color-mix(in oklab, var(--ref-accent) 10%, transparent);
+	color: var(--ref-accent);
+	font-family: var(--font-code);
+	font-size: 0.85em;
+	font-weight: 700;
+	line-height: 1.4;
+	text-decoration: none;
+	vertical-align: baseline;
+	white-space: nowrap;
+}
+
+html:where([data-airmail]) a.protocol-ref--badge[href]:hover,
+html:where([data-airmail]) a.protocol-ref--badge[href]:focus-visible {
+	border-color: var(--ref-accent);
+	background: color-mix(in oklab, var(--ref-accent) 18%, transparent);
+	color: var(--ink);
+	text-decoration: none;
+}
+
+html:where([data-airmail]) a.protocol-ref[href] > code {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: inherit;
+}

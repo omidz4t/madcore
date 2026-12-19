@@ -44,6 +44,8 @@
 	--color-matrix: #4ade80;
 	--color-glitch-r: #f87171;
 	--color-glitch-g: #34d399;
+	--color-ref-dcp: #7da2ff;
+	--color-ref-rfc: #34d399;
 	--transition-theme: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease;
 }
 
@@ -93,6 +95,8 @@ html:where(:not([data-airmail])).doc-tree-docked main.doc {
 	--color-matrix: #166534;
 	--color-glitch-r: #f87171;
 	--color-glitch-g: #34d399;
+	--color-ref-dcp: #2b4fd6;
+	--color-ref-rfc: #0f766e;
 }
 
 :root:where(:not([data-airmail]))[data-mad] {
@@ -139,6 +143,8 @@ html:where(:not([data-airmail])).doc-tree-docked main.doc {
 	--color-matrix: #ff6b6b;
 	--color-glitch-r: #ff4757;
 	--color-glitch-g: #e63946;
+	--color-ref-dcp: #ff6b77;
+	--color-ref-rfc: #f59e0b;
 }
 
 @keyframes code-block-flash {
@@ -454,16 +460,16 @@ html:where(:not([data-airmail])).docs-theme .prose h3 { font-size: 1.4rem; }
 html:where(:not([data-airmail])).docs-theme .prose h4 { font-size: 1.2rem; }
 html:where(:not([data-airmail])).docs-theme .prose :is(strong, em) { color: inherit; }
 html:where(:not([data-airmail])).docs-theme .prose strong { font-weight: 700; }
-html:where(:not([data-airmail])).docs-theme .prose a[href] { color: var(--docs-link); text-decoration: underline; text-underline-offset: 0.18em; }
-html:where(:not([data-airmail])).docs-theme .prose a[href]:visited { color: var(--docs-link-visited); }
-html:where(:not([data-airmail])).docs-theme .prose a[href]:hover { color: var(--docs-link-hover); }
+html:where(:not([data-airmail])).docs-theme .prose a[href]:not(.protocol-ref) { color: var(--docs-link); text-decoration: underline; text-underline-offset: 0.18em; }
+html:where(:not([data-airmail])).docs-theme .prose a[href]:not(.protocol-ref):visited { color: var(--docs-link-visited); }
+html:where(:not([data-airmail])).docs-theme .prose a[href]:not(.protocol-ref):hover { color: var(--docs-link-hover); }
 html:where(:not([data-airmail])).docs-theme .prose a[href] :is(strong, em, code) { color: inherit; }
 html:where(:not([data-airmail])).docs-theme :focus-visible { outline: 3px solid var(--docs-focus); outline-offset: 3px; }
 html:where(:not([data-airmail])).docs-theme ::selection { background: var(--docs-selection); color: #f3f4f6; }
 html:where(:not([data-airmail])).docs-theme .prose blockquote { color: var(--docs-text); font-size: inherit; font-style: normal; border-left-color: var(--color-border-strong); }
 html:where(:not([data-airmail])).docs-theme .prose :is(td, th) { color: var(--docs-text); }
 html:where(:not([data-airmail])).docs-theme .prose th { color: var(--docs-heading); font-weight: 600; }
-html:where(:not([data-airmail])).docs-theme .prose code { color: var(--color-code-text); background: var(--color-surface-code); }
+html:where(:not([data-airmail])).docs-theme .prose :not(a.protocol-ref) > code { color: var(--color-code-text); background: var(--color-surface-code); }
 html:where(:not([data-airmail])).docs-theme .token { color: var(--color-code-text); }
 html:where(:not([data-airmail])).docs-theme .token.comment { color: var(--color-text-muted); }
 html:where(:not([data-airmail])).docs-theme:not([data-light]) .token.keyword { color: #c4b5fd; }
@@ -518,3 +524,57 @@ html:where(:not([data-airmail]))[dir="rtl"] .folder-row, html:where(:not([data-a
 :where(html:not([data-airmail])) .prose .postgres-choices button[aria-pressed="true"] { background: var(--color-btn-primary-bg); color: var(--color-btn-primary-fg); }
 :where(html:not([data-airmail])) .prose .postgres-choices button:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
 :where(html:not([data-airmail])) .prose [data-pg-method][hidden], :where(html:not([data-airmail])) .prose [data-pg-os][hidden] { display: none; }
+
+/* Inline DCP & RFC protocol reference chips and hoverable prose links. */
+html:where(:not([data-airmail])) a.protocol-ref[href] {
+	--ref-accent: var(--color-ref-dcp);
+	color: var(--ref-accent);
+	text-decoration: underline;
+	text-decoration-style: dotted;
+	text-decoration-color: color-mix(in srgb, var(--ref-accent) 60%, transparent);
+	text-underline-offset: 0.2em;
+	transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+html:where(:not([data-airmail])) a.protocol-ref--rfc[href] {
+	--ref-accent: var(--color-ref-rfc);
+}
+
+html:where(:not([data-airmail])) a.protocol-ref[href]:hover {
+	text-decoration-style: solid;
+	text-decoration-color: var(--ref-accent);
+}
+
+html:where(:not([data-airmail])) a.protocol-ref--badge[href] {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.18em;
+	padding: 0.04em 0.4em;
+	border: 1px solid color-mix(in srgb, var(--ref-accent) 30%, transparent);
+	border-radius: 0.34rem;
+	background: color-mix(in srgb, var(--ref-accent) 11%, transparent);
+	color: var(--ref-accent);
+	font-family: var(--font-mono);
+	font-size: 0.86em;
+	font-weight: 550;
+	line-height: 1.4;
+	text-decoration: none;
+	vertical-align: baseline;
+	white-space: nowrap;
+}
+
+html:where(:not([data-airmail])) a.protocol-ref--badge[href]:hover,
+html:where(:not([data-airmail])) a.protocol-ref--badge[href]:focus-visible {
+	border-color: color-mix(in srgb, var(--ref-accent) 72%, transparent);
+	background: color-mix(in srgb, var(--ref-accent) 19%, transparent);
+	color: var(--color-text);
+	text-decoration: none;
+}
+
+html:where(:not([data-airmail])) a.protocol-ref[href] > code {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: inherit;
+}

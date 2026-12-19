@@ -8,6 +8,7 @@
 	import { languageFromPath, stripLanguagePrefix } from '$lib/localization.js';
 	import CommandPalette from '$lib/components/CommandPalette.svelte';
 	import DocTreeModal from '$lib/components/DocTreeModal.svelte';
+	import ProtocolRefPopover from '$lib/components/ProtocolRefPopover.svelte';
 	import SiteMeta from '$lib/components/SiteMeta.svelte';
 	import { docTreeModal } from '$lib/docTreeModal.svelte.js';
 	import { homePath, langDir } from '$lib/i18n/index.js';
@@ -190,6 +191,7 @@
 	{@render children()}
 {/key}
 <CommandPalette />
+<ProtocolRefPopover />
 {#if !browser || page.url.searchParams.get('focus') !== 'true'}
 	<DocTreeModal currentHref={pathname} />
 {/if}

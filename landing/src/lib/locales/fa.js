@@ -221,5 +221,15 @@ export default {
 	"Latest from the blog": "تازه‌ترین نوشته‌های وبلاگ",
 	"Notes, protocol experiments, and engineering deep dives from Madcore.": "یادداشت‌ها، آزمایش‌های پروتکل و بررسی‌های فنی از پروژهٔ Madcore.",
 	"min read": "دقیقه مطالعه",
-	"Read article": "خواندن مقاله"
+	"Read article": "خواندن مقاله",
+	"Open specification": "باز کردن مشخصات",
+	"Read offline RFC": "خواندن RFC آفلاین",
+	"Open on IETF Datatracker": "باز کردن در IETF Datatracker",
+	"Offline RFC": "RFC آفلاین",
+	"IETF RFC": "IETF RFC",
+	"Stable": "پایدار",
+	"Active": "فعال",
+	"Draft": "پیش‌نویس",
+	"Experimental": "آزمایشی",
+	"files": "فایل"
 };

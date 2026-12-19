@@ -8,6 +8,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const DOCS_ROOT = join(__dirname, '../../docs');
 const OUT_FILE = join(__dirname, '../src/lib/assets/documentation.json');
 const SEARCH_OUT_FILE = join(__dirname, '../src/lib/assets/search-index.json');
+const PROTOCOL_REFS_OUT_FILE = join(__dirname, '../src/lib/assets/protocolRefs.generated.js');
 
 /** @type {Record<string, string>} */
 const DIR_LABELS = {
@@ -196,6 +197,264 @@ async function buildTree(dir, groups = []) {
 	return nodes;
 }
 
+/** @param {string} raw */
+function unquoteYaml(raw) {
+	const value = raw.trim();
+	if (
+		(value.startsWith('"') && value.endsWith('"')) ||
+		(value.startsWith("'") && value.endsWith("'"))
+	) {
+		try {
+			return value.startsWith('"') ? JSON.parse(value) : value.slice(1, -1);
+		} catch {
+			return value.slice(1, -1);
+		}
+	}
+	return value;
+}
+
+/** @param {string} markdown */
+function extractDcpAbstract(markdown) {
+	const body = stripFrontmatter(markdown);
+	const lines = body.split(/\r?\n/);
+	/** @type {string[]} */
+	const collected = [];
+	let capturing = false;
+	for (const line of lines) {
+		if (!capturing) {
+			const match = line.match(/^>\s*\*\*Abstract:\*\*\s*(.*)$/i);
+			if (match) {
+				capturing = true;
+				if (match[1].trim()) collected.push(match[1].trim());
+			}
+			continue;
+		}
+		if (!line.startsWith('>')) break;
+		const inner = line.replace(/^>\s?/, '').trim();
+		if (!inner) break;
+		collected.push(inner);
+	}
+	return collected
+		.join(' ')
+		.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+		.replace(/`([^`]+)`/g, '$1')
+		.replace(/\*\*([^*]+)\*\*/g, '$1')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+/**
+ * Parse docs/specs/specs.yml and attach abstracts from docs/specs/dcp-*.md.
+ * @returns {Promise<Record<string, { id: string, shortname: string, title: string, category: string, type: string, status: string, version: string, href: string, headers: string[], abstract: string }>>}
+ */
+async function buildDcpSpecRegistry() {
+	const yamlPath = join(DOCS_ROOT, 'specs/specs.yml');
+	const raw = await readFile(yamlPath, 'utf8');
+	/** @type {Record<string, any>} */
+	const registry = {};
+	/** @type {any} */
+	let current = null;
+	/** @type {string | null} */
+	let listKey = null;
+
+	for (const line of raw.split(/\r?\n/)) {
+		const itemStart = line.match(/^  - id:\s*(.+)$/);
+		if (itemStart) {
+			current = {
+				id: unquoteYaml(itemStart[1]),
+				shortname: '',
+				title: '',
+				category: '',
+				type: '',
+				status: '',
+				version: '',
+				file: '',
+				headers: []
+			};
+			registry[current.id] = current;
+			listKey = null;
+			continue;
+		}
+		if (!current) continue;
+
+		const field = line.match(/^    ([a-z_]+):\s*(.*)$/);
+		if (field) {
+			const [, key, value] = field;
+			if (key === 'headers') {
+				listKey = value.trim() === '[]' ? null : 'headers';
+			} else if (['shortname', 'title', 'category', 'type', 'status', 'version', 'file'].includes(key)) {
+				current[key] = unquoteYaml(value);
+				listKey = null;
+			} else {
+				listKey = null;
+			}
+			continue;
+		}
+
+		if (listKey === 'headers') {
+			const listItem = line.match(/^      -\s+(.+)$/);
+			if (listItem) current.headers.push(unquoteYaml(listItem[1]));
+		}
+	}
+
+	/** @type {Record<string, any>} */
+	const out = {};
+	for (const id of Object.keys(registry).sort()) {
+		const spec = registry[id];
+		const relFromDocs = spec.file.replace(/^docs\//, '');
+		const route = routeFromFile(relFromDocs);
+		let abstract = '';
+		try {
+			const md = await readFile(join(DOCS_ROOT, relFromDocs), 'utf8');
+			abstract = extractDcpAbstract(md);
+		} catch {
+			abstract = '';
+		}
+		out[id] = {
+			id: spec.id,
+			shortname: spec.shortname,
+			title: spec.title,
+			category: spec.category,
+			type: spec.type,
+			status: spec.status,
+			version: spec.version,
+			href: hrefFromRoute(route),
+			headers: spec.headers,
+			abstract
+		};
+	}
+	return out;
+}
+
+/**
+ * Extract the real title and first abstract paragraph from an IETF RFC plain-text file.
+ * Fixes newer XML2RFC v3 files (RFC 8650+) where a leading BOM causes header lines to be
+ * captured instead of the centered title block right before `Abstract`.
+ * @param {string} rawText
+ * @param {string} fallbackTitle
+ */
+function extractRfcMeta(rawText, fallbackTitle) {
+	const lines = rawText.replace(/^\uFEFF/, '').split(/\r?\n/);
+	const looksLikeHeader =
+		!fallbackTitle ||
+		/^Internet Engineering Task Force/i.test(fallbackTitle) ||
+		/Request for Comments:/i.test(fallbackTitle) ||
+		fallbackTitle.length > 140;
+
+	let title = fallbackTitle;
+	const abstractIdx = lines.findIndex((line, index) => index < 100 && /^Abstract\s*$/i.test(line.trim()));
+
+	if (looksLikeHeader && abstractIdx > 0) {
+		// Walk backward from `Abstract` past blank lines to grab the centered title paragraph.
+		let end = abstractIdx - 1;
+		while (end >= 0 && !lines[end].trim()) end -= 1;
+		let start = end;
+		while (start >= 0 && lines[start].trim()) start -= 1;
+		const candidate = lines
+			.slice(start + 1, end + 1)
+			.map((l) => l.trim())
+			.join(' ')
+			.replace(/\s+/g, ' ')
+			.trim();
+		if (candidate && !/Request for Comments:|ISSN:|Category:/i.test(candidate)) {
+			title = candidate;
+		}
+	}
+
+	let abstract = '';
+	if (abstractIdx >= 0) {
+		const para = [];
+		let started = false;
+		for (let i = abstractIdx + 1; i < Math.min(lines.length, abstractIdx + 45); i += 1) {
+			const trimmed = lines[i].trim();
+			if (!trimmed) {
+				if (started) break;
+				continue;
+			}
+			if (/^(Status of This Memo|Copyright Notice|Table of Contents|1\.\s)/i.test(trimmed)) {
+				break;
+			}
+			started = true;
+			para.push(trimmed);
+		}
+		abstract = para.join(' ').replace(/\s+/g, ' ').trim();
+		if (abstract.length > 260) {
+			abstract = `${abstract.slice(0, 257).replace(/\s+\S*$/, '')}…`;
+		}
+	}
+
+	return { title, abstract };
+}
+
+/**
+ * Parse docs/rfc/rfcs.yml into a compact local offline RFC lookup map.
+ * @returns {Promise<Record<string, { number: number, id: string, title: string, abstract: string, href: string, url: string, fileCount: number }>>}
+ */
+async function buildLocalRfcRegistry() {
+	const yamlPath = join(DOCS_ROOT, 'rfc/rfcs.yml');
+	const raw = await readFile(yamlPath, 'utf8');
+	/** @type {Record<string, any>} */
+	const registry = {};
+	/** @type {any} */
+	let current = null;
+
+	for (const line of raw.split(/\r?\n/)) {
+		const itemStart = line.match(/^  - rfc:\s*(\d+)\s*$/);
+		if (itemStart) {
+			const num = Number(itemStart[1]);
+			current = {
+				number: num,
+				id: `RFC ${num}`,
+				title: '',
+				file: '',
+				url: `https://datatracker.ietf.org/doc/html/rfc${num}`,
+				fileCount: 0
+			};
+			registry[String(num)] = current;
+			continue;
+		}
+		if (!current) continue;
+
+		const field = line.match(/^    (title|file|url):\s*(.+)$/);
+		if (field) {
+			current[field[1]] = unquoteYaml(field[2]);
+			continue;
+		}
+
+		if (/^      - path:\s+/.test(line)) {
+			current.fileCount += 1;
+		}
+	}
+
+	/** @type {Record<string, any>} */
+	const out = {};
+	for (const key of Object.keys(registry).sort((a, b) => Number(a) - Number(b))) {
+		const rfc = registry[key];
+		const relFromDocs = rfc.file.replace(/^docs\//, '');
+		const route = routeFromFile(relFromDocs);
+		let title = rfc.title;
+		let abstract = '';
+		try {
+			const txt = await readFile(join(DOCS_ROOT, relFromDocs), 'utf8');
+			const meta = extractRfcMeta(txt, rfc.title);
+			title = meta.title;
+			abstract = meta.abstract;
+		} catch {
+			// Keep YAML fallback if the plain-text file cannot be read.
+		}
+		out[key] = {
+			number: rfc.number,
+			id: rfc.id,
+			title,
+			abstract,
+			href: hrefFromRoute(route),
+			url: rfc.url,
+			fileCount: rfc.fileCount
+		};
+	}
+	return out;
+}
+
 async function main() {
 	const generatedAt = new Date().toISOString();
 	const tree = await buildTree(DOCS_ROOT);
@@ -221,6 +480,16 @@ async function main() {
 
 	await writeFile(SEARCH_OUT_FILE, `${JSON.stringify(searchPayload)}\n`, 'utf8');
 	console.log(`Wrote ${SEARCH_OUT_FILE} (${searchPages.length} pages)`);
+
+	const [dcpSpecs, localRfcs] = await Promise.all([
+		buildDcpSpecRegistry(),
+		buildLocalRfcRegistry()
+	]);
+	const protocolModule = `// Auto-generated by landing/scripts/generate-documentation-tree.mjs. Do not edit manually.\nexport const dcpSpecs = ${JSON.stringify(dcpSpecs, null, '\t')};\nexport const localRfcs = ${JSON.stringify(localRfcs, null, '\t')};\n`;
+	await writeFile(PROTOCOL_REFS_OUT_FILE, protocolModule, 'utf8');
+	console.log(
+		`Wrote ${PROTOCOL_REFS_OUT_FILE} (${Object.keys(dcpSpecs).length} DCP specs, ${Object.keys(localRfcs).length} offline RFCs)`
+	);
 }
 
 main().catch((error) => {

@@ -235,13 +235,13 @@
 		color: var(--color-text);
 	}
 
-	.prose :global(a) {
+	.prose :global(a:not(.protocol-ref)) {
 		color: var(--color-text);
 		text-decoration-color: var(--color-border-strong);
 		text-underline-offset: 0.2em;
 	}
 
-	.prose :global(a:not(.heading-link):not(.doc-toc__list a)) {
+	.prose :global(a:not(.heading-link):not(.doc-toc__list a):not(.protocol-ref)) {
 		display: inline-block;
 		max-width: 100%;
 		overflow: hidden;
@@ -302,7 +302,7 @@
 		font-size: 0.88em;
 	}
 
-	.prose :global(:not(pre) > code) {
+	.prose :global(:not(pre):not(a.protocol-ref) > code) {
 		padding: 0.12rem 0.35rem;
 		border-radius: 0.25rem;
 		background: var(--color-surface-code);

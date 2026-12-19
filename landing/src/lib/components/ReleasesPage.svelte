@@ -90,7 +90,7 @@
 				{#if index === 0 && !selectedRelease}<p class="latest">{t("Latest release")}</p>{/if}
 				<h2><a class="release-title" href={`/releases/${encodeURIComponent(release.tag_name)}`}>{release.name || release.tag_name}</a></h2>
 				<p class="date">{release.tag_name} · <time datetime={release.published_at}>{release.published_at.slice(0, 10)}</time></p>
-				{#if release.body}<div class="notes" lang="en" dir="ltr">{@html renderReleaseMarkdown(release.body)}</div>{/if}
+				{#if release.body}<div class="notes" lang="en" dir="ltr">{@html renderReleaseMarkdown(release.body, { siteProtocolLinks: true })}</div>{/if}
 				{#if release.assets.length}
 					<details class="assets" open>
 						<summary>{t("Assets")} <span>{release.assets.length}</span></summary>
