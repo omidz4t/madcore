@@ -1,16 +1,16 @@
 ---
-title: "Testing 30 Protocol Specs by Writing a Zero-Dependency C11 Dummy Core"
+title: "Testing 30 Protocol Specs by Building an Experimental C11 Core (and Running It in DeltaGram)"
 date: 2026-12-19
 author: madcore Contributors
 language: en
-description: "How building a strict ISO C11 standard-library-only dummy core against DCP-0001 through DCP-0030 uncovered real specification gaps and verified wire compatibility."
+description: "How building a zero-dependency ISO C11 DCP core—and extending it into a real OpenPGP RFC 9580 + TLS IMAPS/SMTPS JSON-RPC server—uncovered 18 spec gaps and achieved live end-to-end messaging interoperable with Rust madcore and DeltaGram."
 ---
 
-Formal protocol specs often read cleanly until someone tries to implement them from scratch in a different language with zero libraries to hide behind. To stress-test `madcore`'s 30 Delta Chat Protocol specifications (`DCP-0001` through `DCP-0030`), we ran an experiment: build a clean, standalone **ISO C11 standard-library-only** dummy core inside `experiments/c-dummy-core/`, fix every gap or ambiguity we hit in `docs/specs/`, and verify everything end-to-end.
+Formal protocol specs often read cleanly until someone tries to implement them from scratch in a different language with zero libraries to hide behind. To stress-test `madcore`'s 30 Delta Chat Protocol specifications (`DCP-0001` through `DCP-0030`), we ran an experiment inside `experiments/c-dummy-core/`: first build a strict **ISO C11 standard-library-only** core covering every spec, fix every gap we hit in `docs/specs/`, and then extend it with real OpenPGP RFC 9580, TLS IMAPS/SMTPS, and a persistent multi-threaded JSON-RPC 2.0 server you can plug straight into [DeltaGram](https://github.com/omidz4t/deltagram).
 
 ## The Prompt (and Why Each Constraint Matters)
 
-Here is the exact prompt that drove the experiment:
+Here is the original prompt that launched the experiment:
 
 ```text
 /goal create a dummy core on the experiments folder
@@ -27,23 +27,23 @@ Every line of that prompt served a specific engineering purpose:
 - **`/goal`** — signals an autonomous, thorough run that audits all 30 specs, implements every domain, runs full verification, and stops only when tests and checks pass.
 - **`create a dummy core on the experiments folder with c lang`** — keeps the experiment isolated from the production Rust workspace (`src/`) while switching to a completely different language ecosystem so no Rust idioms, crates, or assumptions carry over silently.
 - **`it must be fully compatible with all docs/specs`** — treats the full `DCP-0001`..`DCP-0030` suite (headers, media types, URI schemes, ABNF grammars, JSON/XML/KML/USTAR/ZIP schemas, state machines, and math formulas) as the contract.
-- **`do not using anything rather than the standard libs`** — enforces strict ISO C11 (`-std=c11`, linking only `-lm`, zero POSIX sockets, zero SQLite, zero external crypto or JSON libraries). This forces every codec (SHA-1, SHA-256, Base64, Base32, RFC 2047 B-encoding, JSON, POSIX USTAR tar, stored ZIP, KML 2.2, OKLCh color math) to be written explicitly, making every hidden spec assumption impossible to ignore.
+- **`do not using anything rather than the standard libs`** — enforces strict ISO C11 (`-std=c11`, linking only `-lm`, zero POSIX sockets, zero SQLite, zero external crypto or JSON libraries) for the core library and CLI. This forces every codec (SHA-1, SHA-256, Base64, Base32, RFC 2047 B-encoding, JSON, ISO/IEC 18004 QR Code SVG, POSIX USTAR tar, stored ZIP, KML 2.2, OKLCh color math) to be written explicitly, making every hidden spec assumption impossible to ignore.
 - **`you can learn from the rust based one too`** — lets us cross-check exact wire behavior against `madcore`'s Rust implementation in `src/` and its Cargo dependencies instead of guessing.
 - **`if the specs lack something please add it`** — turns implementation friction directly into better specifications rather than silently patching around ambiguities in C.
 - **`clean code`** — enforces modular headers, consistent `dcp_status_t` error handling, explicit memory ownership, strict compiler warnings treated as errors, and zero-leak AddressSanitizer/UBSan verification.
 
-## What the Experiment Built (`experiments/c-dummy-core/`)
+## Part 1: The Pure ISO C11 Core (`dcp_dummy_cli` & `dcp_tests`)
 
-The resulting C11 dummy core compiles with:
+The pure C11 library compiles with:
 
 ```text
 -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -Wshadow
 -Wconversion -Wsign-conversion -Wstrict-prototypes
 ```
 
-It includes **only** 10 ISO C11 standard headers (`<ctype.h>`, `<inttypes.h>`, `<math.h>`, `<stdarg.h>`, `<stdbool.h>`, `<stddef.h>`, `<stdint.h>`, `<stdio.h>`, `<stdlib.h>`, `<string.h>`) and links only `-lm`.
+It includes **only** ISO C11 standard headers and links only `-lm`.
 
-### Layered 14-Module Architecture
+### Layered 15-Module Pure C11 Architecture
 
 | Module | Coverage |
 | :--- | :--- |
@@ -54,6 +54,7 @@ It includes **only** 10 ISO C11 standard headers (`<ctype.h>`, `<inttypes.h>`, `
 | `dcp_headers` | `DCP-0002` complete 66-entry `HeaderDef` registry, `is_hidden`, `is_protected`, `HP-Outer`, `Chat-Content` tokens |
 | `dcp_imf` | `DCP-0003`–`0005`, `DCP-0009` Autocrypt, Gossip, Protected Headers (`hcp_chat`), IMF/MIME, footer/forward/`dehtml` |
 | `dcp_qr` | `DCP-0008` ordered 14-scheme QR/URI parser, `DCP-0006` v3 invite builder, `DCP-0023` `DCBACKUP5:` formatter |
+| `dcp_qr_svg` | Pure ISO C11 ISO/IEC 18004 QR Code (ECC Level L, Versions 1–15) scannable SVG generator |
 | `dcp_securejoin` | `DCP-0006` SecureJoin v2 & v3 handshake messages, shortcut check, anti-surreptitious-forwarding gossip check |
 | `dcp_keyupdate` | `DCP-0007` `relays@chatmail.at` baseline, eligibility filtering, 200-recipient chunking, unsigned `Keyupdate` envelope |
 | `dcp_transport` | `DCP-0010` IMAP/SMTP codecs & rules, `DCP-0011` Autoconfig XML/`DCACCOUNT:`, `DCP-0012` SOCKS5/HTTP `CONNECT`/TLS/SPKI policy |
@@ -62,9 +63,27 @@ It includes **only** 10 ISO C11 standard headers (`<ctype.h>`, `<inttypes.h>`, `
 | `dcp_extensions` | `DCP-0025` WebXDC stored ZIP + manifest + updates, `DCP-0026` Peer Channels, `DCP-0027` WebRTC Calls, `DCP-0028` KML 2.2 |
 | `dcp_core` | High-level `dcp_core_t` context and in-memory relay bus (`dcp_bus_t`) |
 
-Plus a standalone demo CLI (`src/main_cli.c`) and a zero-dependency test runner with 6 suites (`20` unit and end-to-end tests in `tests/`).
+## Part 2: Extending Into a Real Experimental C JSON-RPC Core (`dcp_rpc_server`)
 
-> **Important scope note:** Because real OpenPGP cryptography, TLS 1.3, and OS sockets are outside the ISO C11 standard library, `dcp_crypto` uses deterministic dummy OpenPGP envelopes and `dcp_core` routes mail over an in-memory relay bus (`dcp_bus_t`). This preserves exact wire-level framing, `HP-Outer` header protection, `SEIPDv2` / `Salted`-S2K / single-SKESK checks, `IntendedRecipientFingerprint` enforcement, and end-to-end Alice ↔ Bob state machines—without claiming production cryptographic security.
+Once the pure C11 library passed all 20 unit and end-to-end tests under ASan/UBSan, we layered a **real experimental networking, cryptography, and JSON-RPC 2.0 server** on top of it (`dcp_openpgp.c`, `dcp_net.c`, `dcp_rpc_store.c`, `dcp_rpc_io.c`, `dcp_jsonrpc.c`, `main_rpc.c`), linking OpenSSL `libssl`/`libcrypto`, `zlib`, and `pthread`:
+
+- **Real RFC 4880 / 6637 / 9580 OpenPGP (`dcp_openpgp.c`):** v4 Ed25519Legacy + ECDH Curve25519Legacy key generation with self-cert, subkey binding, `Features: 0x09` (`MDC | SEIPDv2`), and `relays@chatmail.at` notation; v6 SKESK (Salted SHA-256) + v2 SEIPD (AES-128-OCB, 8 KiB chunks); anonymous **v6 PKESK + v2 SEIPD** (fixing strict RFC 9580 §10.3.2.1 pairing for `rPGP` interoperability) plus v3 PKESK + v1 SEIPD fallback; Ed25519 signature verification; ZLIB/ZIP compression.
+- **Real TLS 1.2/1.3 IMAPS, SMTPS, STARTTLS & HTTPS (`dcp_net.c`):** live chatmail JIT onboarding (`DCACCOUNT:nine.testrun.org` and HTTPS `/new` endpoints), encrypted mail delivery, and background IMAP inbox polling.
+- **Full Persistent Multi-Threaded JSON-RPC 2.0 Server:** atomic disk persistence in `DC_ACCOUNTS_PATH`, concurrent non-blocking `get_next_event` / `get_next_event_batch` alongside live RPC calls, **bidirectional SecureJoin v3** (both as joiner and inviter), P2P chats, groups, broadcast channels, RFC 9078 `Content-Disposition: reaction` reactions, `Chat-Edit` edits (including topquote and `✏️` prefix stripping), `Chat-Delete`, MDN read receipts, drafts, search, vCard 4.0 import/export, WebXDC deflate ZIP extraction + status updates, and scannable QR SVG generation.
+
+> **Experimental notice:** The C experimental core is **not security audited** and is intended for protocol validation, learning, and interoperability experiments—not production messaging.
+
+## Test It Live Using DeltaGram
+
+You can test the experimental C JSON-RPC core directly inside **[DeltaGram](https://github.com/omidz4t/deltagram)** (`github.com/omidz4t/deltagram`), our native Qt desktop client with a built-in Core Engine switcher:
+
+1. **One-click download inside DeltaGram (via CI Releases):**
+   Whenever `experiments/c-dummy-core/` changes on `main`, our dedicated GitHub Actions workflow builds static Linux (`x86_64`, `aarch64`) and macOS (`aarch64`, `x86_64`) binaries, runs the full test suite, and publishes a pre-release (`c-core-v0.1.*`) on `omidz4t/madcore` with DeltaGram-compatible asset names (`deltachat-rpc-server-*` + `SHA256SUMS`). Open **Settings → Core Engine** in DeltaGram, choose the `c-core-*` release under Madcore, and DeltaGram automatically verifies its SHA-256 checksum and `get_system_info` handshake before switching to it.
+2. **Run a local build directly with DeltaGram:**
+   ```sh
+   make -C experiments/c-dummy-core clean all test-all
+   DELTA_TEL_RPC="$PWD/experiments/c-dummy-core/build/dcp_rpc_server" deltagram
+   ```
 
 ## Real Specification Gaps Uncovered & Fixed (18 Specs Updated)
 
@@ -78,31 +97,20 @@ Auditing all 30 specs against `src/` while writing the C implementation surfaced
 - **`DCP-0025` (WebXDC):** Clarified uppercase hex `<self_fingerprint>` and bracketless `<instance.rfc724_mid>` in `self_addr = sha256("<self_fingerprint>-<instance.rfc724_mid>")`, exact ZIP entry matching rules, and the `get_webxdc_status_updates` JSON array schema.
 - **`DCP-0006`, `DCP-0013`–`0021`, `DCP-0027`, `DCP-0028`, `DCP-0030`:** Clarified `vc-request-pubkey`/`vc-pubkey` `non_chat_headers` and `"Secure-Join"` body, shortcut fallback and progress milestones (`400`, `1000`), unbroken single-word RFC 2047 B-encoding (`Chat-Group-Description`, `Chat-Broadcast-States`), 33-byte → 43-char `Chat-Broadcast-Secret` truncation, `<mid1 mid2>` prose in `Chat-Delete`, arrival-order overwrites for edits/reactions/pins, bare-address `Chat-Disposition-Notification-To`, raw UTF-8 JSON `Chat-Post-Message-Metadata`, unfolded vCard 4.0 and JPEG-only `PHOTO`, opaque SDP payloads and IPv6 TURN bracketing, strict 2-component KML `lon,lat` parsing and `< 19`-char `<when>` drops, and the explicit definition of `is_key_contact()`.
 
-## How to Build & Run
+## Full Test & Live Interoperability Verification
 
 ```sh
-# Build, run all 20 unit/E2E tests, and re-run under ASan + UBSan
-make -C experiments/c-dummy-core clean all test test-asan
+# Run all local suites (20 pure C11 + ASan/UBSan + 5 OpenPGP/QR + 7 full JSON-RPC suites)
+make -C experiments/c-dummy-core clean all test-all
 
-# Run the standalone Alice <-> Bob protocol demo
-./experiments/c-dummy-core/build/dcp_dummy_cli
+# Live bidirectional interoperability test against real Rust madcore over nine.testrun.org
+python3 experiments/c-dummy-core/tests/test_live_rust_interop.py
 ```
 
-Sample output from `./experiments/c-dummy-core/build/dcp_dummy_cli`:
+Verified results:
 
-```text
-=== madcore C11 Dummy Core (1.0.0-c-dummy) ===
-HeaderDef registry entries: 66 (DCP-0002)
-DCP-0029 OKLCh color("Romeo") = #c50000
-DCP-0006 v3 QR: https://i.delta.chat/#3AAA449554467C3C63B9479169A759A9A10F81BFF76983138E...
-SecureJoin verified: alice->bob=1 bob->alice=1 (DCP-0030 freshness=RecentlySeen)
-Bob msg: "Hello world!" edited=1 pinned=1
-Alice msg: reaction="👍" mdn_count=1
-All demo protocol flows completed cleanly.
-```
-
-## Verification
-
-- `make -C experiments/c-dummy-core clean all test test-asan` — `0` warnings, `20/20` tests passed, `0` ASan/UBSan errors or leaks.
-- `python3 tools/scripts/specs/spec-tool.py verify` — `30` sequential specs, `1055` citations, `66` `HeaderDef` entries verified.
-- `python3 tools/scripts/check-structure.py` and `python3 tools/upstream/upstream-map.py verify` — passed with `0` errors.
+- **`make test` & `make test-asan`:** `0` warnings under `-Werror`, `20/20` pure C11 tests passed, `0` ASan/UBSan errors or leaks.
+- **`make test-openpgp`:** `5/5` real OpenPGP + QR SVG tests passed (v4 keygen/reload, v6 SKESK + v2 SEIPD, v6 PKESK + v2 SEIPD + Ed25519 signature verification, v3 PKESK + v1 SEIPD fallback, scannable QR SVG).
+- **`make test-rpc` (normal + ASan/UBSan):** `7/7` full JSON-RPC test suites passed (DeltaGram `get_system_info` smoke test, `--version`, multi-account restart persistence, concurrent `get_next_event`, P2P/vCards/edits/reactions/drafts/search, Groups/Broadcasts/chatlist/QR SVG, WebXDC deflate ZIP + updates, transports/blobs).
+- **`test_live_rust_interop.py`:** Live end-to-end encrypted interoperability verified in **both directions** against real Rust `madcore` on `nine.testrun.org`—C joining Rust via SecureJoin v3 + sending text/edit/reaction, Rust replying with text/edit/reaction received by C's background IMAP poller, and Rust scanning C's QR code with C completing the SecureJoin v3 **inviter** handshake.
+- **`tools/scripts/specs/spec-tool.py verify`**, **`check-structure.py`**, and **`upstream-map.py verify`:** all passed with `0` errors.
