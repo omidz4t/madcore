@@ -11,9 +11,10 @@
  *   encryption subkeys).
  * - ASCII armor encode/decode with CRC-24.
  * - Symmetric v6 SKESK (Salted SHA-256) + v2 SEIPD (AES-128-OCB, 8 KiB chunks).
- * - Asymmetric v3 PKESK (ECDH Curve25519Legacy, anonymous wildcard KeyID) +
- *   v2 SEIPD (AES-128-OCB) or v1 SEIPD (AES-128-CFB + MDC) with inline Ed25519
- *   signatures (OPS + Literal Data + Signature) and optional ZLIB compression.
+ * - Asymmetric v6 PKESK (RFC 9580, anonymous) + v2 SEIPD (AES-128-OCB) or
+ *   v3 PKESK (ECDH Curve25519Legacy, anonymous) + v1 SEIPD (AES-128-CFB + MDC)
+ *   with inline Ed25519 signatures (OPS + Literal Data + Signature), signature
+ *   verification, and optional ZLIB/ZIP compression.
  */
 #ifndef DCP_OPENPGP_H
 #define DCP_OPENPGP_H
@@ -59,6 +60,7 @@ typedef struct dcp_pgp_dec_info {
     bool      seipd_v2;
     bool      compressed;
     bool      has_signature;
+    bool      sig_verified;
     uint8_t   signer_fpr[32];
     size_t    signer_fpr_len;
     char      signer_fpr_hex[65];
@@ -73,6 +75,15 @@ dcp_status_t dcp_openpgp_keygen(
     const char        *addr,
     const char        *relay_addr,
     uint32_t           now,
+    dcp_pgp_keypair_t *out);
+
+/** Restore a persisted keypair from raw Ed25519/X25519 private keys and binary TPK. */
+dcp_status_t dcp_openpgp_keypair_load(
+    const char        *uid_addr,
+    const uint8_t      primary_priv[32],
+    const uint8_t      subkey_priv[32],
+    const uint8_t     *tpk_bin,
+    size_t             tpk_len,
     dcp_pgp_keypair_t *out);
 
 /** Encode/decode ASCII armor (PGP MESSAGE / PGP PUBLIC KEY BLOCK) with CRC-24. */

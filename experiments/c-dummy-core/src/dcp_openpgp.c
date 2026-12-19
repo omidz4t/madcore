@@ -343,6 +343,18 @@ static bool ed25519_sign(const uint8_t priv[32], const uint8_t *msg, size_t msg_
     return ok;
 }
 
+static bool ed25519_verify(const uint8_t pub[32], const uint8_t *msg, size_t msg_len, const uint8_t sig[64]) {
+    EVP_PKEY *pkey = EVP_PKEY_new_raw_public_key(EVP_PKEY_ED25519, NULL, pub, 32U);
+    if (!pkey) return false;
+    EVP_MD_CTX *mctx = EVP_MD_CTX_new();
+    bool ok = (mctx &&
+               EVP_DigestVerifyInit(mctx, NULL, NULL, NULL, pkey) == 1 &&
+               EVP_DigestVerify(mctx, sig, 64U, msg, msg_len) == 1);
+    if (mctx) EVP_MD_CTX_free(mctx);
+    EVP_PKEY_free(pkey);
+    return ok;
+}
+
 static bool x25519_derive_shared(const uint8_t my_priv[32], const uint8_t peer_pub[32], uint8_t shared[32]) {
     EVP_PKEY *priv = EVP_PKEY_new_raw_private_key(EVP_PKEY_X25519, NULL, my_priv, 32U);
     EVP_PKEY *pub  = EVP_PKEY_new_raw_public_key(EVP_PKEY_X25519, NULL, peer_pub, 32U);
@@ -489,6 +501,26 @@ void dcp_pgp_dec_info_init(dcp_pgp_dec_info_t *d) {
 
 void dcp_pgp_dec_info_free(dcp_pgp_dec_info_t *d) {
     if (d) dcp_buf_free(&d->plaintext);
+}
+
+dcp_status_t dcp_openpgp_keypair_load(const char *uid_addr,
+                                      const uint8_t primary_priv[32],
+                                      const uint8_t subkey_priv[32],
+                                      const uint8_t *tpk_bin, size_t tpk_len,
+                                      dcp_pgp_keypair_t *out) {
+    if (!uid_addr || !primary_priv || !subkey_priv || !tpk_bin || tpk_len == 0U || !out) {
+        return DCP_ERR_INVALID_ARG;
+    }
+    memset(out, 0, sizeof(*out));
+    dcp_buf_init(&out->tpk_bin);
+    dcp_status_t st = dcp_openpgp_parse_pubkey(tpk_bin, tpk_len, &out->pub);
+    if (st != DCP_OK) return st;
+    memcpy(out->primary_priv, primary_priv, 32U);
+    memcpy(out->subkey_priv, subkey_priv, 32U);
+    dcp_copy_str((char *)out->uid_addr, sizeof(out->uid_addr), uid_addr);
+    st = dcp_buf_append(&out->tpk_bin, tpk_bin, tpk_len);
+    if (st != DCP_OK) dcp_pgp_keypair_free(out);
+    return st;
 }
 
 dcp_status_t dcp_openpgp_keygen(const char *addr, const char *relay_addr, uint32_t now, dcp_pgp_keypair_t *out) {
@@ -1297,7 +1329,183 @@ static bool decrypt_seipd_v2(const uint8_t sk[16], const uint8_t *b, size_t len,
     return ocb128_crypt(false, derived, fnonce, fad, 13U, NULL, 0U, NULL, ftag);
 }
 
-static bool extract_literal(const uint8_t *data, size_t len, dcp_pgp_dec_info_t *out, int depth) {
+static bool decrypt_seipd_v1(const uint8_t sk[16], const uint8_t *b, size_t len, dcp_buf_t *out_inner) {
+    if (len < 1U + 18U + 22U || b[0] != 1U) return false;
+    size_t clen = len - 1U;
+    uint8_t *pt = (uint8_t *)malloc(clen);
+    if (!pt) return false;
+    uint8_t iv0[16] = { 0 };
+    EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
+    int l1 = 0, l2 = 0;
+    bool ok = (ctx &&
+               EVP_DecryptInit_ex(ctx, EVP_aes_128_cfb128(), NULL, sk, iv0) == 1 &&
+               EVP_DecryptUpdate(ctx, pt, &l1, b + 1U, (int)clen) == 1 &&
+               EVP_DecryptFinal_ex(ctx, pt + l1, &l2) == 1);
+    if (ctx) EVP_CIPHER_CTX_free(ctx);
+    size_t plen = (size_t)(l1 + l2);
+    if (!ok || plen < 40U || pt[14] != pt[16] || pt[15] != pt[17]) {
+        free(pt);
+        return false;
+    }
+    /* Verify trailing SHA-1 MDC packet: 0xD3 0x14 <20-byte sha1> */
+    if (pt[plen - 22U] != 0xD3U || pt[plen - 21U] != 0x14U) {
+        free(pt);
+        return false;
+    }
+    uint8_t mdc[20];
+    dcp_sha1(pt, plen - 20U, mdc);
+    if (memcmp(mdc, pt + plen - 20U, 20U) != 0) {
+        free(pt);
+        return false;
+    }
+    dcp_buf_clear(out_inner);
+    dcp_buf_append(out_inner, pt + 18U, plen - 40U);
+    free(pt);
+    return true;
+}
+
+static void inspect_and_verify_sig(const uint8_t *b, size_t len,
+                                   const uint8_t *lit_data, size_t lit_len,
+                                   const dcp_pgp_pubkey_t *known_pubs, size_t known_pub_count,
+                                   dcp_pgp_dec_info_t *out) {
+    if (len < 10U) return;
+    uint8_t ver = b[0];
+    if (ver != 4U && ver != 6U) return;
+    uint8_t pk_alg = b[2];
+    uint8_t hash_alg = b[3];
+    size_t pos = 4U;
+    size_t hlen = 0;
+    if (ver == 4U) {
+        hlen = get_be16(b + pos);
+        pos += 2U;
+    } else {
+        if (len < 12U) return;
+        hlen = get_be32(b + pos);
+        pos += 4U;
+    }
+    size_t hdr_end = pos + hlen;
+    if (hdr_end > len) return;
+
+    /* Extract issuer fingerprint (subpacket 33) from hashed subpackets */
+    size_t sp = pos;
+    uint8_t issuer_fpr[32] = { 0 };
+    size_t issuer_fpr_len = 0;
+    while (sp < hdr_end) {
+        size_t slen = 0;
+        uint8_t o1 = b[sp++];
+        if (o1 < 192U) slen = o1;
+        else if (o1 < 255U && sp < hdr_end) slen = (((size_t)o1 - 192U) << 8) + b[sp++] + 192U;
+        else if (o1 == 255U && sp + 4U <= hdr_end) { slen = get_be32(b + sp); sp += 4U; }
+        else break;
+        if (slen == 0U || sp + slen > hdr_end) break;
+        uint8_t stype = (uint8_t)(b[sp] & 0x7FU);
+        if (stype == 33U && slen >= 22U) {
+            size_t fl = slen - 2U;
+            if (fl == 20U || fl == 32U) {
+                memcpy(issuer_fpr, b + sp + 2U, fl);
+                issuer_fpr_len = fl;
+                memcpy(out->signer_fpr, issuer_fpr, fl);
+                out->signer_fpr_len = fl;
+                dcp_hex_encode(issuer_fpr, fl, true, out->signer_fpr_hex);
+            }
+        }
+        sp += slen;
+    }
+
+    if (!known_pubs || known_pub_count == 0U || !lit_data) return;
+    /* Skip unhashed subpackets */
+    pos = hdr_end;
+    size_t uhlen = 0;
+    if (ver == 4U) {
+        if (pos + 2U > len) return;
+        uhlen = get_be16(b + pos);
+        pos += 2U;
+    } else {
+        if (pos + 4U > len) return;
+        uhlen = get_be32(b + pos);
+        pos += 4U;
+    }
+    if (pos + uhlen + 2U > len) return;
+    pos += uhlen;
+    const uint8_t *hash16 = b + pos;
+    pos += 2U;
+    const uint8_t *salt = NULL;
+    size_t salt_len = 0;
+    if (ver == 6U) {
+        if (pos >= len) return;
+        salt_len = b[pos++];
+        if (pos + salt_len > len) return;
+        salt = b + pos;
+        pos += salt_len;
+    }
+
+    /* Extract 64-byte Ed25519 signature */
+    uint8_t ed_sig[64] = { 0 };
+    if (pk_alg == 22U) {
+        const uint8_t *r = NULL, *s = NULL;
+        size_t rl = 0, sl = 0;
+        if (!read_mpi(b, len, &pos, &r, &rl) || !read_mpi(b, len, &pos, &s, &sl)) return;
+        if (rl > 32U || sl > 32U) return;
+        memcpy(ed_sig + (32U - rl), r, rl);
+        memcpy(ed_sig + 32U + (32U - sl), s, sl);
+    } else if (pk_alg == 27U) {
+        if (pos + 64U > len) return;
+        memcpy(ed_sig, b + pos, 64U);
+    } else {
+        return;
+    }
+
+    /* Compute signature digest */
+    const EVP_MD *md = (hash_alg == 10U) ? EVP_sha512() :
+                       (hash_alg == 9U)  ? EVP_sha384() :
+                       (hash_alg == 8U)  ? EVP_sha256() : NULL;
+    if (!md) return;
+    dcp_buf_t hin;
+    dcp_buf_init(&hin);
+    if (ver == 6U && salt && salt_len > 0U) dcp_buf_append(&hin, salt, salt_len);
+    dcp_buf_append(&hin, lit_data, lit_len);
+    dcp_buf_append(&hin, b, hdr_end);
+    if (ver == 4U) {
+        uint8_t tr[6] = {
+            4U, 0xFFU,
+            (uint8_t)(hdr_end >> 24), (uint8_t)(hdr_end >> 16),
+            (uint8_t)(hdr_end >> 8),  (uint8_t)(hdr_end & 0xffU)
+        };
+        dcp_buf_append(&hin, tr, 6U);
+    } else {
+        uint8_t tr[10] = { 6U, 0xFFU, 0, 0, 0, 0, 0, 0, 0, 0 };
+        put_be64_arr(tr + 2U, (uint64_t)hdr_end);
+        dcp_buf_append(&hin, tr, 10U);
+    }
+    uint8_t digest[64];
+    unsigned int dlen = 0;
+    if (EVP_Digest(hin.data, hin.len, digest, &dlen, md, NULL) != 1 ||
+        digest[0] != hash16[0] || digest[1] != hash16[1]) {
+        dcp_buf_free(&hin);
+        return;
+    }
+    dcp_buf_free(&hin);
+
+    for (size_t i = 0; i < known_pub_count; i++) {
+        if (known_pubs[i].primary_alg != 22U && known_pubs[i].primary_alg != 27U) continue;
+        if (issuer_fpr_len > 0U &&
+            (known_pubs[i].fpr_len != issuer_fpr_len ||
+             memcmp(known_pubs[i].fpr, issuer_fpr, issuer_fpr_len) != 0)) {
+            continue;
+        }
+        if (ed25519_verify(known_pubs[i].primary_pub, digest, dlen, ed_sig)) {
+            out->sig_verified = true;
+            memcpy(out->signer_fpr, known_pubs[i].fpr, known_pubs[i].fpr_len);
+            out->signer_fpr_len = known_pubs[i].fpr_len;
+            dcp_copy_str(out->signer_fpr_hex, sizeof(out->signer_fpr_hex), known_pubs[i].fpr_hex);
+            return;
+        }
+    }
+}
+
+static bool extract_literal(const uint8_t *data, size_t len,
+                            const dcp_pgp_pubkey_t *known_pubs, size_t known_pub_count,
+                            dcp_pgp_dec_info_t *out, int depth) {
     if (depth > 2) return false;
     size_t pos = 0;
     uint8_t tag = 0;
@@ -1329,7 +1537,7 @@ static bool extract_literal(const uint8_t *data, size_t len, dcp_pgp_dec_info_t 
                     }
                     inflateEnd(&zs);
                     out->compressed = true;
-                    got = extract_literal(dec.data, dec.len, out, depth + 1);
+                    got = extract_literal(dec.data, dec.len, known_pubs, known_pub_count, out, depth + 1);
                     dcp_buf_free(&dec);
                 }
             }
@@ -1343,6 +1551,10 @@ static bool extract_literal(const uint8_t *data, size_t len, dcp_pgp_dec_info_t 
             }
         } else if (tag == 2U) {
             out->has_signature = true;
+            if (got) {
+                inspect_and_verify_sig(body.data, body.len, out->plaintext.data, out->plaintext.len,
+                                       known_pubs, known_pub_count, out);
+            }
         }
     }
     dcp_buf_free(&body);
@@ -1353,8 +1565,6 @@ dcp_status_t dcp_openpgp_decrypt(const char *armored, const dcp_pgp_keypair_t *s
                                  const char *const *symm_passphrases, size_t symm_pass_count,
                                  const dcp_pgp_pubkey_t *known_pubs, size_t known_pub_count,
                                  dcp_pgp_dec_info_t *out) {
-    (void)known_pubs;
-    (void)known_pub_count;
     if (!armored || !out) return DCP_ERR_INVALID_ARG;
     dcp_buf_t bin, body, inner;
     dcp_buf_init(&bin);
@@ -1386,7 +1596,13 @@ dcp_status_t dcp_openpgp_decrypt(const char *armored, const dcp_pgp_keypair_t *s
                 if (decrypt_seipd_v2(sk, body.data, body.len, &inner)) {
                     out->seipd_v2 = true;
                     out->was_encrypted = true;
-                    if (extract_literal(inner.data, inner.len, out, 0)) st = DCP_OK;
+                    if (extract_literal(inner.data, inner.len, known_pubs, known_pub_count, out, 0)) st = DCP_OK;
+                }
+            } else if (body.len > 1U && body.data[0] == 1U) {
+                if (decrypt_seipd_v1(sk, body.data, body.len, &inner)) {
+                    out->seipd_v2 = false;
+                    out->was_encrypted = true;
+                    if (extract_literal(inner.data, inner.len, known_pubs, known_pub_count, out, 0)) st = DCP_OK;
                 }
             }
         }

@@ -1,33 +1,35 @@
 /**
  * @file main_rpc.c
- * @brief Newline-delimited JSON-RPC 2.0 stdio server for the experimental C core.
+ * @brief Entry point for the real experimental C JSON-RPC 2.0 server
+ *        (deltachat-rpc-server / dcp_rpc_server compatible with DeltaGram).
  */
 #define _POSIX_C_SOURCE 200809L
 
 #include "dcp_jsonrpc.h"
 
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-int main(void) {
-    dcp_rpc_state_t st;
-    dcp_rpc_init(&st);
-
-    char *line = NULL;
-    size_t cap = 0;
-    ssize_t len;
-    dcp_buf_t resp;
-    dcp_buf_init(&resp);
-
-    while ((len = getline(&line, &cap, stdin)) >= 0) {
-        if (len == 0 || (len == 1 && line[0] == '\n')) continue;
-        dcp_rpc_handle_line(&st, line, &resp);
-        fprintf(stdout, "%s\n", dcp_buf_cstr(&resp));
-        fflush(stdout);
+int main(int argc, char **argv) {
+    if (argc >= 2 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-V") == 0)) {
+        fprintf(stdout, "%s\n", DCP_RPC_VERSION_STR);
+        return 0;
     }
 
-    dcp_buf_free(&resp);
-    free(line);
-    dcp_rpc_free(&st);
-    return 0;
+    signal(SIGPIPE, SIG_IGN);
+    const char *accounts_dir = getenv("DC_ACCOUNTS_PATH");
+    if (!accounts_dir || !accounts_dir[0]) accounts_dir = "accounts";
+
+    dcp_rpc_server_t *srv = (dcp_rpc_server_t *)calloc(1U, sizeof(dcp_rpc_server_t));
+    if (!srv) {
+        fprintf(stderr, "[rpc] out of memory\n");
+        return 1;
+    }
+    dcp_rpc_server_init(srv, accounts_dir);
+    int rc = dcp_rpc_server_run_stdio(srv);
+    dcp_rpc_server_free(srv);
+    free(srv);
+    return rc;
 }
