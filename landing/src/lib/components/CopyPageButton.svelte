@@ -2,6 +2,7 @@
 	import { useSiteLanguage } from '$lib/siteLanguage.svelte.js';
 	const { t } = useSiteLanguage();
 	import { browser } from '$app/environment';
+	import { withBase } from '$lib/localizeSiteLinks.js';
 	import { loadRawDoc } from '$lib/rawDocModules.js';
 	import { routeFromHref } from '$lib/docs.js';
 	import chevronDown from '$lib/icons/chevron-down.svg?raw';
@@ -21,7 +22,7 @@
 	let statusTimer;
 
 	const route = $derived(routeFromHref(currentHref));
-	const pageUrl = $derived(browser ? `${window.location.origin}${currentHref}` : currentHref);
+	const pageUrl = $derived(browser ? `${window.location.origin}${withBase(currentHref)}` : withBase(currentHref));
 	const githubUrl = $derived(`${VIEW_BASE}/${route}.md`);
 
 	/** @param {string} message */

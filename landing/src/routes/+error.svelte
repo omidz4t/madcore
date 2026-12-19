@@ -1,6 +1,7 @@
 <script>
 	import { getContext } from 'svelte';
 	import { airmailContext, carryAirmail } from '$lib/homeTemplate.js';
+	import { withBase } from '$lib/localizeSiteLinks.js';
 	import { useSiteLanguage } from '$lib/siteLanguage.svelte.js';
 	const { t } = useSiteLanguage();
 	import { browser } from '$app/environment';
@@ -28,7 +29,7 @@
 		if (history.length > 1) {
 			history.back();
 		} else {
-			window.location.href = carryAirmail('/', new URL(window.location.href));
+			window.location.href = withBase(carryAirmail('/', new URL(window.location.href)));
 		}
 	}
 </script>

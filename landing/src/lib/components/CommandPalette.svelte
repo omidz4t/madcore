@@ -1,5 +1,6 @@
 <script>
 	import { carryAirmail } from '$lib/homeTemplate.js';
+	import { withBase } from '$lib/localizeSiteLinks.js';
 	import { useSiteLanguage } from '$lib/siteLanguage.svelte.js';
 	const { t, localize } = useSiteLanguage();
 	import { browser } from '$app/environment';
@@ -128,7 +129,7 @@
 	/** @param {string} href */
 	function navigate(href) {
 		close();
-		goto(carryAirmail(localize(href), new URL(window.location.href)));
+		goto(withBase(carryAirmail(localize(href), new URL(window.location.href))));
 	}
 </script>
 

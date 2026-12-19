@@ -17,10 +17,9 @@
 	import { theme, watchSystemTheme } from '$lib/theme.svelte.js';
 	import '$lib/styles/global.css';
 	import { airmailContext, restoreAirmailUrl, wantsAirmail } from '$lib/homeTemplate.js';
-	import { localizeSiteLinks } from '$lib/localizeSiteLinks.js';
+	import { localizeSiteLinks, stripBase } from '$lib/localizeSiteLinks.js';
 
 	let { children } = $props();
-	const stripBase = (p) => (base && (p === base || p.startsWith(`${base}/`)) ? p.slice(base.length) || '/' : p);
 	const scope = createSiteLanguage(languageFromPath(stripBase(page.url.pathname)));
 	setContext(languageContext, scope);
 	const { siteLanguage, setSiteLanguage, localize, t } = scope;
@@ -70,7 +69,7 @@
 		document.documentElement.lang = lang;
 		document.documentElement.dir = langDir(lang);
 		/* Opening a home edition is a language choice: docs and releases chrome follow it. */
-		if (page.data?.lang && page.url.pathname === homePath(page.data.lang)) {
+		if (page.data?.lang && stripBase(page.url.pathname) === homePath(page.data.lang)) {
 			untrack(() => savePreference(page.data.lang));
 		}
 	});
@@ -106,8 +105,8 @@
 			if (!document.startViewTransition) return;
 			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-			const fromDocs = stripLanguagePrefix(navigation.from?.url.pathname ?? '').startsWith('/docs');
-			const toDocs = stripLanguagePrefix(navigation.to?.url.pathname ?? '').startsWith('/docs');
+			const fromDocs = stripLanguagePrefix(stripBase(navigation.from?.url.pathname ?? '')).startsWith('/docs');
+			const toDocs = stripLanguagePrefix(stripBase(navigation.to?.url.pathname ?? '')).startsWith('/docs');
 			if (fromDocs && toDocs) return;
 
 			return new Promise((resolve) => {
