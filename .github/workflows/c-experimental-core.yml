@@ -1,0 +1,192 @@
+# GitHub Actions workflow to build, test, and release the experimental C core
+# (`experiments/c-dummy-core`) ONLY when that folder changes.
+#
+# Publishes DeltaGram-compatible `deltachat-rpc-server-*` binaries + SHA256SUMS
+# so users can test the C core directly from DeltaGram (github.com/omidz4t/deltagram).
+
+name: Experimental C Core
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/c-dummy-core/**'
+      - '.github/workflows/c-experimental-core.yml'
+  pull_request:
+    paths:
+      - 'experiments/c-dummy-core/**'
+      - '.github/workflows/c-experimental-core.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build_linux:
+    name: Linux (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          show-progress: false
+          persist-credentials: false
+
+      - name: Install host test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc make libssl-dev zlib1g-dev python3
+
+      - name: Run full test suite (incl. ASan/UBSan, OpenPGP, and JSON-RPC)
+        run: |
+          make -C experiments/c-dummy-core clean all test-all
+
+      - name: Build 100% static musl binaries via Alpine
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work alpine:3.21 sh -euxc '
+            apk add --no-cache build-base file openssl-dev openssl-libs-static zlib-dev zlib-static python3
+            make -C experiments/c-dummy-core clean
+            make -C experiments/c-dummy-core cli LDFLAGS="-static -lm"
+            make -C experiments/c-dummy-core rpc EXTRA_LDFLAGS="-static" REAL_LDFLAGS="-pthread -lssl -lcrypto -lz -lm"
+            file experiments/c-dummy-core/build/dcp_rpc_server
+            file experiments/c-dummy-core/build/dcp_dummy_cli
+          '
+
+      - name: Verify static binary on host (no LD_LIBRARY_PATH)
+        run: |
+          ./experiments/c-dummy-core/build/dcp_dummy_cli
+          ./experiments/c-dummy-core/build/dcp_rpc_server --version
+          DCP_RPC_BIN="$PWD/experiments/c-dummy-core/build/dcp_rpc_server" \
+            python3 experiments/c-dummy-core/tests/test_rpc_full.py
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: c-core-${{ matrix.arch }}-linux
+          path: |
+            experiments/c-dummy-core/build/dcp_rpc_server
+            experiments/c-dummy-core/build/dcp_dummy_cli
+          if-no-files-found: error
+
+  build_macos:
+    name: macOS (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            runner: macos-15
+          - arch: x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          show-progress: false
+          persist-credentials: false
+
+      - name: Ensure OpenSSL 3 is installed
+        run: brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
+
+      - name: Build self-contained macOS binaries and run full test suite
+        run: |
+          OPENSSL_PREFIX="$(brew --prefix openssl@3)"
+          make -C experiments/c-dummy-core clean all test test-openpgp test-rpc \
+            EXTRA_CFLAGS="-I${OPENSSL_PREFIX}/include" \
+            REAL_LDFLAGS="-pthread ${OPENSSL_PREFIX}/lib/libssl.a ${OPENSSL_PREFIX}/lib/libcrypto.a -lz -lm"
+          otool -L experiments/c-dummy-core/build/dcp_rpc_server
+          ./experiments/c-dummy-core/build/dcp_dummy_cli
+          ./experiments/c-dummy-core/build/dcp_rpc_server --version
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: c-core-${{ matrix.arch }}-macos
+          path: |
+            experiments/c-dummy-core/build/dcp_rpc_server
+            experiments/c-dummy-core/build/dcp_dummy_cli
+          if-no-files-found: error
+
+  release:
+    name: Publish Experimental C Core Release
+    needs: [build_linux, build_macos]
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download Linux x86_64 binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: c-core-x86_64-linux
+          path: bin/x86_64-linux
+
+      - name: Download Linux aarch64 binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: c-core-aarch64-linux
+          path: bin/aarch64-linux
+
+      - name: Download macOS aarch64 binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: c-core-aarch64-macos
+          path: bin/aarch64-macos
+
+      - name: Download macOS x86_64 binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: c-core-x86_64-macos
+          path: bin/x86_64-macos
+
+      - name: Stage DeltaGram-compatible release assets and SHA256SUMS
+        run: |
+          mkdir -p release-assets
+          cp bin/x86_64-linux/dcp_rpc_server  release-assets/deltachat-rpc-server-x86_64-linux
+          cp bin/aarch64-linux/dcp_rpc_server release-assets/deltachat-rpc-server-aarch64-linux
+          cp bin/aarch64-macos/dcp_rpc_server release-assets/deltachat-rpc-server-aarch64-macos
+          cp bin/x86_64-macos/dcp_rpc_server  release-assets/deltachat-rpc-server-x86_64-macos
+          cp bin/x86_64-linux/dcp_dummy_cli   release-assets/dcp-dummy-cli-x86_64-linux
+          cp bin/aarch64-linux/dcp_dummy_cli  release-assets/dcp-dummy-cli-aarch64-linux
+          cp bin/aarch64-macos/dcp_dummy_cli  release-assets/dcp-dummy-cli-aarch64-macos
+          cp bin/x86_64-macos/dcp_dummy_cli   release-assets/dcp-dummy-cli-x86_64-macos
+          chmod +x release-assets/deltachat-rpc-server-* release-assets/dcp-dummy-cli-*
+          (cd release-assets && sha256sum deltachat-rpc-server-* dcp-dummy-cli-* > SHA256SUMS)
+          ls -lh release-assets/
+          cat release-assets/SHA256SUMS
+
+      - name: Create GitHub Pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: c-core-v0.1.${{ github.run_number }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA::9}"
+          cat > release-notes.md <<EOF
+          Experimental C11 Delta Chat Core build (\`${SHORT_SHA}\`) from \`experiments/c-dummy-core/\`.
+
+          - **Real OpenPGP RFC 4880/6637/9580** (Ed25519 + Curve25519, v6 SKESK/PKESK + v2 SEIPD AES-128-OCB, v1 SEIPD fallback)
+          - **Real TLS 1.2/1.3 IMAPS/SMTPS/HTTPS** + persistent multi-account JSON-RPC 2.0 server
+          - **Test with [DeltaGram](https://github.com/omidz4t/deltagram):** select this release in Settings -> Core Engine (Madcore) or launch with \`DELTA_TEL_RPC=/path/to/deltachat-rpc-server-*\`.
+
+          > Experimental build — not security audited.
+          EOF
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --target "${{ github.sha }}" \
+              --title "Madcore C Experimental Core ($TAG)" \
+              --notes-file release-notes.md \
+              --prerelease
+          fi
+          gh release upload "$TAG" release-assets/* --clobber
