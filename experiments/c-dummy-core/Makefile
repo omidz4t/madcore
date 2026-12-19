@@ -34,11 +34,17 @@ TEST_SRCS := \
 	tests/test_e2e.c
 
 LIB_OBJS  := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(LIB_SRCS))
-CLI_BIN   := $(BUILD_DIR)/dcp_dummy_cli
-TEST_BIN  := $(BUILD_DIR)/dcp_tests
-ASAN_BIN  := $(BUILD_DIR)/dcp_tests_asan
+CLI_BIN      := $(BUILD_DIR)/dcp_dummy_cli
+TEST_BIN     := $(BUILD_DIR)/dcp_tests
+ASAN_BIN     := $(BUILD_DIR)/dcp_tests_asan
+RPC_BIN      := $(BUILD_DIR)/dcp_rpc_server
+PGP_TEST_BIN := $(BUILD_DIR)/dcp_openpgp_tests
 
-.PHONY: all cli test test-asan clean
+REAL_CFLAGS  := -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -Wshadow -Iinclude
+REAL_LDFLAGS := -lssl -lcrypto -lz -lm
+REAL_SRCS    := src/dcp_openpgp.c src/dcp_net.c src/dcp_jsonrpc.c
+
+.PHONY: all cli test test-asan rpc test-openpgp clean
 
 all: $(CLI_BIN) $(TEST_BIN)
 
@@ -54,7 +60,18 @@ $(CLI_BIN): $(LIB_OBJS) src/main_cli.c | $(BUILD_DIR)
 $(TEST_BIN): $(LIB_OBJS) $(TEST_SRCS) tests/test_framework.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -Itests $(LIB_OBJS) $(TEST_SRCS) -o $@ $(LDFLAGS)
 
+$(RPC_BIN): $(LIB_OBJS) $(REAL_SRCS) src/main_rpc.c | $(BUILD_DIR)
+	$(CC) $(REAL_CFLAGS) $(LIB_OBJS) $(REAL_SRCS) src/main_rpc.c -o $@ $(REAL_LDFLAGS)
+
+$(PGP_TEST_BIN): $(LIB_OBJS) src/dcp_openpgp.c tests/test_openpgp.c tests/test_framework.h | $(BUILD_DIR)
+	$(CC) $(REAL_CFLAGS) -Itests $(LIB_OBJS) src/dcp_openpgp.c tests/test_openpgp.c -o $@ $(REAL_LDFLAGS)
+
 cli: $(CLI_BIN)
+
+rpc: $(RPC_BIN)
+
+test-openpgp: $(PGP_TEST_BIN)
+	./$(PGP_TEST_BIN)
 
 test: $(TEST_BIN)
 	./$(TEST_BIN)
