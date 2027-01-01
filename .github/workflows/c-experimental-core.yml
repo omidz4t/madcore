@@ -71,7 +71,7 @@ jobs:
             python3 experiments/c-dummy-core/tests/test_rpc_full.py
 
       - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: c-core-${{ matrix.arch }}-linux
           path: |
@@ -110,7 +110,7 @@ jobs:
           ./experiments/c-dummy-core/build/dcp_rpc_server --version
 
       - name: Upload macOS artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: c-core-${{ matrix.arch }}-macos
           path: |
