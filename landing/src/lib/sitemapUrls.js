@@ -13,7 +13,7 @@ import { siteOrigin } from '$lib/siteMeta.js';
  * @returns {string[]}
  */
 export function getSitemapPathnames() {
-	const paths = new Set(['/', ...prefixedLangs.map((lang) => `/${lang}`), '/performance', '/docs', '/docs/quick-setup', '/blog', '/releases']);
+	const paths = new Set(['/', ...prefixedLangs.map((lang) => `/${lang}`), '/jsonrpc', '/performance', '/docs', '/docs/quick-setup', '/blog', '/releases']);
 	for (const post of posts) {
 		paths.add(`/blog/${post.slug}`);
 	}

@@ -96,7 +96,7 @@
 
 	$effect(() => {
 		if (!browser) return;
-		document.documentElement.classList.toggle('docs-theme', /^\/(docs|releases|blog|performance)(\/|$)/.test(pathname));
+		document.documentElement.classList.toggle('docs-theme', /^\/(docs|jsonrpc|releases|blog|performance)(\/|$)/.test(pathname));
 	});
 
 	let activeTransition;
@@ -106,9 +106,10 @@
 			if (!document.startViewTransition) return;
 			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-			const fromDocs = stripLanguagePrefix(stripBase(navigation.from?.url.pathname ?? '')).startsWith('/docs');
-			const toDocs = stripLanguagePrefix(stripBase(navigation.to?.url.pathname ?? '')).startsWith('/docs');
-			if (fromDocs && toDocs) return;
+			const fromPath = stripLanguagePrefix(stripBase(navigation.from?.url.pathname ?? ''));
+			const toPath = stripLanguagePrefix(stripBase(navigation.to?.url.pathname ?? ''));
+			if (fromPath.startsWith('/docs') && toPath.startsWith('/docs')) return;
+			if (fromPath.startsWith('/jsonrpc') && toPath.startsWith('/jsonrpc')) return;
 
 			return new Promise((resolve) => {
 				activeTransition = document.startViewTransition(async () => {
