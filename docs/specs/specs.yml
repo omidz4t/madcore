@@ -84,7 +84,7 @@ specs:
       - path: docs/specs/dcp-0030.md
         lines: [14, 69, 363, 379]
       - path: docs/specs/dcp-x001.md
-        lines: [14, 61, 232]
+        lines: [14, 66, 819]
       - path: src/lib.rs
         lines: [6, 11]
       - path: tools/scripts/specs/spec-tool.py
@@ -697,7 +697,7 @@ specs:
       - path: docs/specs/dcp-0030.md
         lines: [79]
       - path: docs/specs/dcp-x001.md
-        lines: [15, 61, 71, 232]
+        lines: [15, 66, 76, 819]
       - path: src/lib.rs
         lines: [20]
       - path: src/transport/email/mod.rs
