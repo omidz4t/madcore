@@ -128,6 +128,29 @@ pub(crate) async fn request_https(
     body: Bytes,
     strict_tls: bool,
 ) -> Result<(hyper::StatusCode, Bytes)> {
+    tokio::time::timeout(std::time::Duration::from_secs(40), async {
+        let response = open_https(context, url, method, headers, body, strict_tls).await?;
+        let status = response.status();
+        let body = http_body_util::Limited::new(response.into_body(), 128 * 1024 * 1024)
+            .collect()
+            .await
+            .map_err(anyhow::Error::from_boxed)?
+            .to_bytes();
+        Ok((status, body))
+    })
+    .await
+    .context("HTTPS request timed out")?
+}
+
+/// Opens an origin-scoped response without redirects. The caller bounds read time and size.
+pub(crate) async fn open_https(
+    context: &Context,
+    url: &url::Url,
+    method: hyper::Method,
+    headers: hyper::HeaderMap,
+    body: Bytes,
+    strict_tls: bool,
+) -> Result<hyper::Response<hyper::body::Incoming>> {
     let uri: hyper::Uri = url.as_str().parse().context("Invalid HTTPS URI")?;
     anyhow::ensure!(uri.scheme_str() == Some("https"), "HTTPS is required");
     let authority = uri.authority().context("HTTPS URI has no authority")?;
@@ -140,19 +163,8 @@ pub(crate) async fn request_https(
         .headers_mut()
         .insert(hyper::header::HOST, authority.as_str().parse()?);
 
-    tokio::time::timeout(std::time::Duration::from_secs(40), async {
-        let mut sender = get_http_sender(context, uri, strict_tls).await?;
-        let response = sender.send_request(request).await?;
-        let status = response.status();
-        let body = http_body_util::Limited::new(response.into_body(), 128 * 1024 * 1024)
-            .collect()
-            .await
-            .map_err(anyhow::Error::from_boxed)?
-            .to_bytes();
-        Ok((status, body))
-    })
-    .await
-    .context("HTTPS request timed out")?
+    let mut sender = get_http_sender(context, uri, strict_tls).await?;
+    Ok(sender.send_request(request).await?)
 }
 
 /// Converts the URL to expiration and stale timestamps.

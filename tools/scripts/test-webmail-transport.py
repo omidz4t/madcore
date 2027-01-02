@@ -93,7 +93,61 @@ def port():
         return listener.getsockname()[1]
 
 
-async def test(core_binary, madmail_binary, work):
+async def simulate_network(mode, cert, key, relay_port, observed):
+    """Interrupt only long polls and optionally withhold the stream on loopback."""
+    server_tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    server_tls.load_cert_chain(cert, key)
+    client_tls = ssl.create_default_context(cafile=str(cert))
+
+    async def proxy(reader, writer):
+        upstream = None
+        try:
+            headers = await reader.readuntil(b"\r\n\r\n")
+            request = headers.split(b"\r\n", 1)[0]
+            if b"/webimap/messages?" in request and b"wait=25 " in request:
+                observed.add("long-poll")
+                writer.write(b"HTTP/1.1 504 Gateway Timeout\r\nContent-Length: 0\r\n\r\n")
+                await writer.drain()
+                return
+            streaming = request.startswith(b"GET /webimap/stream?")
+            if streaming:
+                observed.add("stream")
+                if mode == "interrupted":
+                    writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n"
+                                 b"Content-Length: 3\r\n\r\n\n1")
+                    await writer.drain()
+                    return
+                if mode == "buffered":
+                    await asyncio.wait_for(reader.read(1), 20)
+                    return
+            if b"/webimap/messages?" in request and b"wait=0 " in request and "stream" in observed:
+                observed.add("resync")
+            incoming, upstream = await asyncio.open_connection("127.0.0.1", relay_port, ssl=client_tls)
+            upstream.write(headers[:-2] + b"Connection: close\r\n\r\n")
+            for line in headers.split(b"\r\n"):
+                if line.lower().startswith(b"content-length:"):
+                    upstream.write(await reader.readexactly(int(line.split(b":", 1)[1])))
+            await upstream.drain()
+            previous = b""
+            while data := await incoming.read(65536):
+                if streaming and b"1\n" in previous + data:
+                    observed.add("hint")
+                previous = data[-1:]
+                writer.write(data)
+                await writer.drain()
+                if writer.is_closing():
+                    break
+        except (ConnectionError, asyncio.IncompleteReadError, TimeoutError):
+            pass
+        finally:
+            writer.close()
+            if upstream:
+                upstream.close()
+
+    return await asyncio.start_server(proxy, "127.0.0.1", 0, ssl=server_tls)
+
+
+async def test(core_binary, madmail_binary, work, network=None):
     https_port, smtp_port, imap_port = port(), port(), port()
     cert, key = work / "relay.crt", work / "relay.key"
     subprocess.run(
@@ -119,8 +173,10 @@ async def test(core_binary, madmail_binary, work):
     log = (work / "madmail.log").open("wb")
     relay = subprocess.Popen([*command, "run"], stdout=log, stderr=log)
     core = Core()
+    proxy = None
+    observed = set()
     try:
-        for _ in range(50):
+        for _ in range(200):
             try:
                 with socket.create_connection(("127.0.0.1", https_port), timeout=0.1):
                     break
@@ -152,7 +208,7 @@ async def test(core_binary, madmail_binary, work):
             with opener.open(request, timeout=5) as response:
                 return json.load(response)
 
-        for _ in range(50):
+        for _ in range(200):
             try:
                 relay_mail("alice")
                 break
@@ -161,12 +217,16 @@ async def test(core_binary, madmail_binary, work):
         else:
             raise RuntimeError("Madmail did not authenticate the test account")
 
+        imap_port = https_port
+        if network:
+            proxy = await simulate_network(network, cert, key, https_port, observed)
+            imap_port = proxy.sockets[0].getsockname()[1]
         await core.start(core_binary, work)
 
         def params(name):
             return dict(
                 addr=f"{name}@mail.localdomain", password=credentials[name],
-                imapServer="127.0.0.1", imapPort=https_port, imapSecurity="web",
+                imapServer="127.0.0.1", imapPort=imap_port, imapSecurity="web",
                 smtpServer="127.0.0.1", smtpPort=https_port, smtpSecurity="web",
                 certificateChecks="acceptInvalidCertificates",
             )
@@ -230,11 +290,19 @@ async def test(core_binary, madmail_binary, work):
         else:
             raise AssertionError("Madcore did not delete the message from the relay")
         print("Verified deletion through WebIMAP", flush=True)
+        if network:
+            assert {"long-poll", "stream", "resync"} <= observed, observed
+            if network == "stream":
+                assert "hint" in observed, observed
+            print(f"Verified {network} fallback", flush=True)
     finally:
         try:
             if hasattr(core, "process"):
                 await core.close()
         finally:
+            if proxy:
+                proxy.close()
+                await proxy.wait_closed()
             relay.terminate()
             relay.wait(timeout=10)
             log.close()
@@ -244,10 +312,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("madmail", type=Path)
     parser.add_argument("madcore_rpc", type=Path)
+    parser.add_argument("--network", choices=["stream", "buffered", "interrupted", "legacy"],
+                        help="simulate failed long polls and select the stream response")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="madcore-webmail-") as directory:
         asyncio.run(asyncio.wait_for(
-            test(args.madcore_rpc.resolve(), args.madmail.resolve(), Path(directory)), 220,
+            test(args.madcore_rpc.resolve(), args.madmail.resolve(), Path(directory), args.network), 220,
         ))
 
 

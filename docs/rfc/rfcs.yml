@@ -51,7 +51,7 @@ rfcs:
       - path: src/transport/email/imap/session.rs
         lines: [21]
       - path: src/transport/email/web/imap.rs
-        lines: [273]
+        lines: [393]
   - rfc: 1341
     title: "MIME (Multipurpose Internet Mail Extensions): Mechanisms for Specifying and Describing the Format of Internet Message Bodies"
     file: docs/rfc/drafts/rfc1341.txt
@@ -219,7 +219,7 @@ rfcs:
       - path: docs/specs/dcp-0030.md
         lines: [19, 57, 101, 350, 367, 368]
       - path: docs/specs/dcp-x001.md
-        lines: [17, 52, 76, 195, 211, 212]
+        lines: [17, 61, 86, 232, 248, 249]
       - path: docs/specs/template.md
         lines: [16, 45, 65, 138, 154, 155]
       - path: tools/scripts/specs/spec-tool.py
@@ -578,7 +578,7 @@ rfcs:
       - path: docs/specs/dcp-0030.md
         lines: [135]
       - path: docs/specs/dcp-x001.md
-        lines: [68, 115, 166]
+        lines: [78, 140, 198]
       - path: docs/wiki/Core-Specification.md
         lines: [45, 46]
       - path: docs/wiki/Standards.md
@@ -809,7 +809,7 @@ rfcs:
       - path: docs/specs/dcp-0030.md
         lines: [20, 57, 102, 350, 368]
       - path: docs/specs/dcp-x001.md
-        lines: [18, 52, 76, 195, 212]
+        lines: [18, 61, 86, 232, 249]
       - path: docs/specs/template.md
         lines: [17, 45, 66, 138, 155]
       - path: tools/scripts/specs/spec-tool.py
@@ -868,7 +868,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc9110
     files:
       - path: docs/specs/dcp-x001.md
-        lines: [16, 52, 195, 213]
+        lines: [16, 61, 232, 250]
   - rfc: 9143
     title: "Internet Engineering Task Force (IETF) C. Holmberg Request for Comments: 9143 Ericsson Obsoletes: 8843 H. Alvestrand Updates: 3264, 5888, 7941 Google Category: Standards Track C. Jennings ISSN: 2070-1721 Cisco February 2022"
     file: docs/rfc/drafts/rfc9143.txt

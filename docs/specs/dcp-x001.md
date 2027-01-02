@@ -5,7 +5,7 @@ title: WebIMAP and WebSMTP Transport
 category: wire-transport
 type: Standards Track
 status: Experimental
-version: 0.1.0
+version: 0.2.0
 created: 2027-01-02
 updated: 2027-01-02
 authors:
@@ -47,7 +47,7 @@ jsonrpc_types:
 > with explicit envelope recipients.
 
 > [!NOTE]
-> **Status: Experimental (Standards Track) — Version 0.1.0**
+> **Status: Experimental (Standards Track) — Version 0.2.0**
 > This experimental draft uses a provisional identifier outside the numbered
 > DCP series.
 
@@ -57,7 +57,7 @@ jsonrpc_types:
 | **Short Name** | `https-webmail` |
 | **Category** | `wire-transport` |
 | **Type / Status** | Standards Track / Experimental |
-| **Version / Updated** | `0.1.0` / `2027-01-02` |
+| **Version / Updated** | `0.2.0` / `2027-01-02` |
 | **Dependencies** | DCP-0001, DCP-0010, RFC 2119, RFC 8174, RFC 9110 |
 | **Core Modules** | `src/transport/email/web/` |
 | **JSON-RPC API** | [`add_or_update_transport`](/jsonrpc/method/add_or_update_transport), [`add_transport`](/jsonrpc/method/add_transport), [`list_transports`](/jsonrpc/method/list_transports), [`delete_transport`](/jsonrpc/method/delete_transport), [`Socket`](/jsonrpc/type/Socket), [`EnteredLoginParam`](/jsonrpc/type/EnteredLoginParam), [`EnteredCertificateChecks`](/jsonrpc/type/EnteredCertificateChecks) |
@@ -95,8 +95,7 @@ A *submission* combines the already encoded email with its SMTP envelope.
 
 The client sends the full account address in `X-Email` and the account
 password in `X-Password`. Credentials MUST NOT appear in a URL. Requests with
-JSON bodies use `Content-Type: application/json`. Responses below carry UTF-8
-JSON. Diagnostic error bodies MAY include an `error` string.
+JSON bodies use `Content-Type: application/json`. Responses carry UTF-8 JSON except for the optional notification stream. Diagnostic error bodies MAY include an `error` string.
 
 ### 4.2 WebIMAP
 
@@ -113,6 +112,22 @@ message with UID greater than `since_uid`. Madmail caps `wait` at 120 seconds.
 A timeout returns the successful empty array. A client MUST handle concurrent
 deletion between listing and fetching. Maildir implementations can acknowledge
 flag changes without storing them durably.
+
+#### Optional INBOX notification stream
+
+A relay MAY serve `GET /webimap/stream?mailbox=INBOX&since_uid=42` with
+the same authentication headers and exclusive cursor as message listing.
+On success it returns HTTP 200, `Content-Type: text/plain; charset=utf-8`
+and `Cache-Control: no-store, no-transform`. Intermediaries should disable
+response buffering. HTTP/1.1 chunked transfer and HTTP/2 are both suitable.
+
+Subscribe before checking for pending messages. If a newer UID exists, send
+`1\n` immediately. Otherwise flush a blank line (`\n`) immediately and every
+20 seconds. On delivery, subscription loss or expiry (five minutes), send
+`1\n` and close. Each `\n` denotes a single LF byte. HTTP frame boundaries
+have no significance. A hint MAY be spurious. Clients MUST re-list from
+their last handled UID and MUST NOT advance the cursor from a hint alone.
+A relay without this extension can return 404 or 405.
 
 ### 4.3 WebSMTP
 
@@ -158,7 +173,14 @@ transport sync item. Configure HTTPS separately on each supporting device.
 Madcore implements the INBOX REST profile. It uses authenticated mailbox
 listing and an empty-recipient submission probe before persisting a relay.
 The latter expects HTTP 400 with `{"error":"missing recipients"}` and never
-submits an email. WebIMAP uses bounded long polling. Madcore verifies the
+submits an email. WebIMAP normally long polls for 25 seconds. On a network failure, HTTP
+408/502/504 or a premature empty reply, it tries the optional stream at the
+same HTTPS origin. It allows 12 seconds for the first line and 35 seconds
+between heartbeats. If unsupported, interrupted or buffered beyond those
+limits, it re-lists immediately and uses 10-second polling for five minutes
+before retrying long polling. Authentication errors and throttling remain
+subject to normal account error handling. These choices do not affect WebSMTP.
+Madcore verifies the
 message identity before deleting a message by UID. Quota, server metadata,
 and relay push registration require capabilities outside this REST profile.
 
@@ -185,6 +207,11 @@ service independently or configuring incorrect credentials must reject that
 transport during setup. The repeatable integration test is
 `tools/scripts/test-webmail-transport.py MADMAIL MADCORE_RPC`.
 
+To simulate HTTP 504 on long polls, run the same test with `--network stream`
+against a streaming relay, `--network buffered` to withhold the response,
+`--network interrupted` to drop a partial hint, or `--network legacy` against
+a relay without the endpoint.
+
 ---
 
 ## Appendices
@@ -199,7 +226,7 @@ transport during setup. The repeatable integration test is
 | **Publisher** | `madcore` Specification Library |
 | **Type** | Standards Track |
 | **Status** | Experimental |
-| **Version** | `0.1.0` |
+| **Version** | `0.2.0` |
 | **Created** | `2027-01-02` |
 | **Last Updated** | `2027-01-02` |
 | **Dependencies** | DCP-0001, DCP-0010, RFC 2119, RFC 8174, RFC 9110 |
@@ -230,3 +257,4 @@ open-source terms as the repository (MPL-2.0).
 | Version | Date | Author | Summary |
 | :--- | :--- | :--- | :--- |
 | `0.1.0` | `2027-01-02` | madcore Contributors | Initial specification. |
+| `0.2.0` | `2027-01-02` | madcore Contributors | Add optional streaming inbox notifications and fallback behavior. |
