@@ -7,6 +7,7 @@ export const docPages = [
 
 export const heroNav = [
 	...docPages,
+	{ label: 'JSON-RPC API', href: '/jsonrpc' },
 	{ label: 'Blog', href: '/blog' },
 	{ label: 'RFC Library', href: '/docs/rfc/README' },
 	{ label: 'Releases', href: '/releases' }

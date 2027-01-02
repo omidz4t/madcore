@@ -29,6 +29,15 @@ core_modules:
   - src/transport/email/web/imap.rs
   - src/transport/email/imap/client.rs
   - src/transport/email/smtp/send.rs
+jsonrpc_methods:
+  - add_or_update_transport
+  - add_transport
+  - list_transports
+  - delete_transport
+jsonrpc_types:
+  - Socket
+  - EnteredLoginParam
+  - EnteredCertificateChecks
 ---
 
 # DCP-X001: WebIMAP and WebSMTP Transport
@@ -51,6 +60,7 @@ core_modules:
 | **Version / Updated** | `0.1.0` / `2027-01-02` |
 | **Dependencies** | DCP-0001, DCP-0010, RFC 2119, RFC 8174, RFC 9110 |
 | **Core Modules** | `src/transport/email/web/` |
+| **JSON-RPC API** | [`add_or_update_transport`](/jsonrpc/method/add_or_update_transport), [`add_transport`](/jsonrpc/method/add_transport), [`list_transports`](/jsonrpc/method/list_transports), [`delete_transport`](/jsonrpc/method/delete_transport), [`Socket`](/jsonrpc/type/Socket), [`EnteredLoginParam`](/jsonrpc/type/EnteredLoginParam), [`EnteredCertificateChecks`](/jsonrpc/type/EnteredCertificateChecks) |
 
 ---
 

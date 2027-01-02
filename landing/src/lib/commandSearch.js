@@ -15,6 +15,12 @@ export const sitePages = [
 		text: 'madcore landing home chatmail core delta chat rust sdk webxdc rfc features about'
 	},
 	{
+		label: 'JSON-RPC API',
+		href: '/jsonrpc',
+		group: 'Site',
+		text: 'json-rpc jsonrpc api methods types playground deltachat-rpc-server webimap websmtp'
+	},
+	{
 		label: 'Performance: Madcore vs Delta Chat Core',
 		href: '/performance',
 		group: 'Site',
@@ -35,8 +41,44 @@ let cachedPages = null;
 export async function loadSearchPages() {
 	if (cachedPages) return cachedPages;
 
-	const { default: index } = await import('$lib/assets/search-index.json');
-	cachedPages = [...new Map([...index.pages, ...sitePages].map((page) => [page.href, page])).values()];
+	const [{ default: index }, { default: rpcApi }] = await Promise.all([
+		import('$lib/assets/search-index.json'),
+		import('$lib/assets/jsonrpc-api.json')
+	]);
+
+	/** @type {SearchPage[]} */
+	const rpcPages = [
+		...(rpcApi.functions ?? []).map((fn) => ({
+			label: fn.name,
+			href: `/jsonrpc/method/${encodeURIComponent(fn.name)}`,
+			group: `JSON-RPC · ${fn.section ?? 'Methods'}`,
+			headings: (fn.dcps ?? []).map((dcp) => `${dcp.id}: ${dcp.title}`),
+			text: [
+				'json-rpc method',
+				fn.doc.join(' '),
+				fn.inputs.map((input) => `${input.name} ${input.type}`).join(' '),
+				fn.output ?? '',
+				(fn.dcps ?? []).map((dcp) => `${dcp.id} ${dcp.title}`).join(' ')
+			].join(' ')
+		})),
+		...(rpcApi.types ?? []).map((type) => ({
+			label: type.name,
+			href: `/jsonrpc/type/${encodeURIComponent(type.name)}`,
+			group: `JSON-RPC Type · ${type.module}`,
+			headings: (type.dcps ?? []).map((dcp) => `${dcp.id}: ${dcp.title}`),
+			text: [
+				'json-rpc type',
+				type.kind,
+				type.doc.join(' '),
+				type.fields.map((field) => `${field.name} ${field.type}`).join(' '),
+				(type.dcps ?? []).map((dcp) => `${dcp.id} ${dcp.title}`).join(' ')
+			].join(' ')
+		}))
+	];
+
+	cachedPages = [
+		...new Map([...index.pages, ...sitePages, ...rpcPages].map((page) => [page.href, page])).values()
+	];
 	return cachedPages;
 }
 
