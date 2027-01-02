@@ -25,14 +25,16 @@ use crate::net::session::SessionBufStream;
 use crate::scheduler::connectivity::ConnectivityStore;
 use crate::smtp::queue::QueuedMail;
 use crate::tools::{self, time_elapsed};
+use crate::transport::email::web::{SubmitError, WebMail};
 use crate::transport::{
-    ConfiguredLoginParam, ConfiguredServerLoginParam, prioritize_server_login_params,
+    ConfiguredLoginParam, ConfiguredServerLoginParam, ConnectionSecurity,
+    prioritize_server_login_params,
 };
 
 /// SMTP connection with information about it.
 #[derive(Debug)]
 struct Connection {
-    transport: SmtpTransport<Box<dyn SessionBufStream>>,
+    transport: Submission,
 
     /// Email address that should be put into the From field when sending over this connection.
     from: EmailAddress,
@@ -43,6 +45,12 @@ struct Connection {
     /// Timestamp of last successful send/receive network interaction
     /// (eg connect or send succeeded).
     last_success: tools::Time,
+}
+
+#[derive(Debug)]
+enum Submission {
+    Smtp(SmtpTransport<Box<dyn SessionBufStream>>),
+    Web(WebMail),
 }
 
 #[derive(Default)]
@@ -127,11 +135,15 @@ impl Smtp {
 
     /// Disconnect the SMTP transport and drop it entirely.
     pub fn disconnect(&mut self) {
-        if let Some(mut connection) = self.connection.take() {
+        if let Some(Connection {
+            transport: Submission::Smtp(mut transport),
+            ..
+        }) = self.connection.take()
+        {
             // Closing connection with a QUIT command may take some time, especially if it's a
             // stale connection and an attempt to send the command times out. Send a command in a
             // separate task to avoid waiting for reply or timeout.
-            task::spawn(async move { connection.transport.quit().await });
+            task::spawn(async move { transport.quit().await });
         }
     }
 
@@ -212,14 +224,25 @@ impl Smtp {
         let mut first_error = None;
         for lp in login_params {
             info!(context, "SMTP trying to connect to {}.", &lp.connection);
-            let transport = match connect::connect_and_auth(
-                context,
-                proxy_config,
-                strict_tls,
-                lp.connection.clone(),
-                &lp.user,
-                password,
-            )
+            let transport = match async {
+                if lp.connection.security == ConnectionSecurity::Web {
+                    let api =
+                        WebMail::new(context, &lp.connection, &lp.user, password, strict_tls)?;
+                    api.probe_submission(addr).await?;
+                    Ok(Submission::Web(api))
+                } else {
+                    connect::connect_and_auth(
+                        context,
+                        proxy_config,
+                        strict_tls,
+                        lp.connection.clone(),
+                        &lp.user,
+                        password,
+                    )
+                    .await
+                    .map(Submission::Smtp)
+                }
+            }
             .await
             {
                 Ok(transport) => transport,
@@ -384,6 +407,19 @@ async fn smtp_send(
             smtp.disconnect();
 
             res
+        }
+        Err(send::Error::Web(SubmitError::Rejected(status))) => {
+            record_failure(context, transport_id)
+                .await
+                .log_err(context)
+                .ok();
+            smtp.disconnect();
+            SendResult::Failure(format_err!("WebSMTP rejected submission (HTTP {status})"))
+        }
+        Err(send::Error::Web(SubmitError::Retry(err))) => {
+            warn!(context, "WebSMTP delivery will be retried: {err:#}.");
+            smtp.disconnect();
+            SendResult::Retry
         }
         Err(send::Error::Other(err)) => {
             // Local error, job is invalid, do not retry.

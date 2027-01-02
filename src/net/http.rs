@@ -119,6 +119,42 @@ where
     Ok(sender)
 }
 
+/// Sends one origin-scoped HTTPS request without cache, redirects, or automatic retries.
+pub(crate) async fn request_https(
+    context: &Context,
+    url: &url::Url,
+    method: hyper::Method,
+    headers: hyper::HeaderMap,
+    body: Bytes,
+    strict_tls: bool,
+) -> Result<(hyper::StatusCode, Bytes)> {
+    let uri: hyper::Uri = url.as_str().parse().context("Invalid HTTPS URI")?;
+    anyhow::ensure!(uri.scheme_str() == Some("https"), "HTTPS is required");
+    let authority = uri.authority().context("HTTPS URI has no authority")?;
+    let mut request = hyper::Request::builder()
+        .method(method)
+        .uri(origin_form(&uri))
+        .body(http_body_util::Full::new(body))?;
+    *request.headers_mut() = headers;
+    request
+        .headers_mut()
+        .insert(hyper::header::HOST, authority.as_str().parse()?);
+
+    tokio::time::timeout(std::time::Duration::from_secs(40), async {
+        let mut sender = get_http_sender(context, uri, strict_tls).await?;
+        let response = sender.send_request(request).await?;
+        let status = response.status();
+        let body = http_body_util::Limited::new(response.into_body(), 128 * 1024 * 1024)
+            .collect()
+            .await
+            .map_err(anyhow::Error::from_boxed)?
+            .to_bytes();
+        Ok((status, body))
+    })
+    .await
+    .context("HTTPS request timed out")?
+}
+
 /// Converts the URL to expiration and stale timestamps.
 fn http_url_cache_timestamps(url: &str, mimetype: Option<&str>) -> (i64, i64) {
     let now = time();

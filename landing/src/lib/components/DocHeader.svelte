@@ -8,6 +8,7 @@
 	import MadmailLogo from '$lib/components/MadmailLogo.svelte';
 	import { openCommandPalette } from '$lib/commandPalette.svelte.js';
 	import { docTreeModal, openDocTree } from '$lib/docTreeModal.svelte.js';
+	import { toggleJsonRpcSidebar } from '$lib/jsonrpc/sidebar.svelte.js';
 	import shareIcon from '$lib/icons/share.svg?raw';
 	import github from '$lib/icons/github.svg?raw';
 	import magnifyingGlass from '$lib/icons/magnifying-glass.svg?raw';
@@ -15,6 +16,7 @@
 	import chevronDown from '$lib/icons/chevron-down.svg?raw';
 	import languageIcon from '$lib/icons/language.svg?raw';
 	import bookOpen from '$lib/icons/book-open.svg?raw';
+	import commandLine from '$lib/icons/command-line.svg?raw';
 	import tagIcon from '$lib/icons/tag.svg?raw';
 	import newspaper from '$lib/icons/newspaper.svg?raw';
 	import { useI18n } from '$lib/i18n/use.svelte.js';
@@ -39,8 +41,8 @@
 		};
 	}));
 	/** @type {Record<string, string>} */
-	const sectionKeys = { Docs: 'chrome_docs', Performance: 'Performance', Releases: 'chrome_releases', Blog: 'chrome_blog' };
-	const sectionLabel = $derived(section === 'Performance' ? 'Performance' : i18n.t(sectionKeys[section] ?? 'chrome_docs'));
+	const sectionKeys = { Docs: 'chrome_docs', 'JSON-RPC': 'JSON-RPC', Performance: 'Performance', Releases: 'chrome_releases', Blog: 'chrome_blog' };
+	const sectionLabel = $derived(section === 'Performance' || section === 'JSON-RPC' ? section : i18n.t(sectionKeys[section] ?? 'chrome_docs'));
 	const blogHref = $derived(blogLanguage === 'en' ? '/blog' : `/blog?lang=${encodeURIComponent(blogLanguage)}`);
 
 	let shareOpen = $state(false);
@@ -61,10 +63,11 @@
 			<div class="docs-label">
 				<a href={homePath(i18n.lang)} lang="en">Madcore</a>
 				<span aria-hidden="true"> / </span>
-				<a href={section === 'Blog' ? blogHref : section === 'Releases' ? '/releases' : section === 'Performance' ? '/performance' : '/docs'} lang={i18n.lang}>{sectionLabel}</a>
+				<a href={section === 'Blog' ? blogHref : section === 'Releases' ? '/releases' : section === 'Performance' ? '/performance' : section === 'JSON-RPC' ? '/jsonrpc' : '/docs'} lang={i18n.lang}>{sectionLabel}</a>
 			</div>
 			<HeaderDropdown id="section-navigation" label={i18n.t('chrome_switch_section')} menuLabel={i18n.t('chrome_sections')} icon={chevronDown} items={[
 				{ label: i18n.t('chrome_docs'), href: '/docs', current: section === 'Docs', icon: bookOpen },
+				{ label: 'JSON-RPC', href: '/jsonrpc', current: section === 'JSON-RPC', icon: commandLine },
 				{ label: 'Performance', href: '/performance', current: section === 'Performance', icon: tagIcon },
 				{ label: i18n.t('chrome_releases'), href: '/releases', current: section === 'Releases', icon: tagIcon },
 				{ label: i18n.t('chrome_blog'), href: blogHref, current: section === 'Blog', icon: newspaper }
@@ -75,6 +78,15 @@
 				class="docs-tree"
 				aria-label={i18n.t('chrome_tree')}
 				onclick={openDocTree}
+			>
+				<span class="icon" aria-hidden="true">{@html queueList}</span>
+			</button>
+			{:else if section === 'JSON-RPC'}
+			<button
+				type="button"
+				class="docs-tree rpc-tree-mobile"
+				aria-label="JSON-RPC API index"
+				onclick={toggleJsonRpcSidebar}
 			>
 				<span class="icon" aria-hidden="true">{@html queueList}</span>
 			</button>
@@ -202,6 +214,12 @@
 	.search:hover {
 		background: var(--color-hover);
 		color: var(--color-text);
+	}
+
+	@media (min-width: 960px) {
+		.rpc-tree-mobile {
+			display: none;
+		}
 	}
 
 	.github {

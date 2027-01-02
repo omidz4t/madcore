@@ -336,12 +336,28 @@ impl Imap {
         'candidate: for lp in login_params {
             info!(context, "IMAP trying to connect to {}.", lp.connection);
             let connection_candidate = lp.connection.clone();
-            let client = match Client::connect(
-                context,
-                self.proxy_config.clone(),
-                self.strict_tls,
-                &connection_candidate,
-            )
+            let webimap =
+                connection_candidate.security == crate::transport::ConnectionSecurity::Web;
+            let client = match async {
+                if webimap {
+                    let api = crate::transport::email::web::WebMail::new(
+                        context,
+                        &connection_candidate,
+                        &lp.user,
+                        &self.password,
+                        self.strict_tls,
+                    )?;
+                    Client::connect_web(api, self.transport_id).await
+                } else {
+                    Client::connect(
+                        context,
+                        self.proxy_config.clone(),
+                        self.strict_tls,
+                        &connection_candidate,
+                    )
+                    .await
+                }
+            }
             .await
             .with_context(|| format!("IMAP failed to connect to {connection_candidate}"))
             {
@@ -382,7 +398,7 @@ impl Imap {
                     };
                     let resync_request_sender = self.resync_request_sender.clone();
 
-                    let session = if capabilities.can_compress {
+                    let mut session = if capabilities.can_compress {
                         info!(context, "Enabling IMAP compression.");
                         let compressed_session = match session
                             .compress(|s| {
@@ -411,6 +427,8 @@ impl Imap {
                             self.transport_id,
                         )
                     };
+
+                    session.webimap = webimap;
 
                     // Store server ID in the context to display in account info.
                     let mut lock = context.server_id.write().await;

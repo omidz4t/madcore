@@ -40,6 +40,9 @@ pub(crate) enum ConnectionSecurity {
 
     /// Plaintext.
     Plain,
+
+    /// WebIMAP or WebSMTP over HTTPS.
+    Web,
 }
 
 impl fmt::Display for ConnectionSecurity {
@@ -48,6 +51,7 @@ impl fmt::Display for ConnectionSecurity {
             Self::Tls => write!(f, "tls")?,
             Self::Starttls => write!(f, "starttls")?,
             Self::Plain => write!(f, "plain")?,
+            Self::Web => write!(f, "web")?,
         }
         Ok(())
     }
@@ -62,6 +66,7 @@ impl TryFrom<Socket> for ConnectionSecurity {
             Socket::Ssl => Ok(Self::Tls),
             Socket::Starttls => Ok(Self::Starttls),
             Socket::Plain => Ok(Self::Plain),
+            Socket::Web => Ok(Self::Web),
         }
     }
 }
@@ -531,7 +536,7 @@ pub(crate) async fn send_sync_transports(context: &Context) -> Result<()> {
     // If transport ID 1 is reconfigured,
     // likely because the password has changed,
     // user has to reconfigure it manually on all devices.
-    let transports = context
+    let mut transports = context
         .sql
         .query_map_vec(
             "SELECT entered_param, configured_param, add_timestamp
@@ -552,6 +557,16 @@ pub(crate) async fn send_sync_transports(context: &Context) -> Result<()> {
             },
         )
         .await?;
+    // Older clients cannot decode the Web security variant in this sync item.
+    // Keep Web credentials local and continue syncing compatible relay changes.
+    transports.retain(|transport| {
+        !transport
+            .configured
+            .imap
+            .iter()
+            .chain(&transport.configured.smtp)
+            .any(|candidate| candidate.connection.security == ConnectionSecurity::Web)
+    });
     let removed_transports = context
         .sql
         .query_map_vec(
