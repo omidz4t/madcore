@@ -3,17 +3,20 @@
 use anyhow::Context as _;
 use async_smtp::{EmailAddress, Envelope, SendableEmail};
 
-use super::Connection;
+use super::{Connection, Submission};
 use crate::config::Config;
 use crate::context::Context;
 use crate::tools;
+use crate::transport::email::web::SubmitError;
 
-pub type Result<T> = std::result::Result<T, Error>;
+type Result<T> = std::result::Result<T, Error>;
 
 #[derive(Debug, thiserror::Error)]
-pub enum Error {
+pub(super) enum Error {
     #[error("Send error: {}", _0)]
     SmtpSend(async_smtp::error::Error),
+    #[error(transparent)]
+    Web(#[from] SubmitError),
     #[error("{:#}", _0)]
     Other(#[from] anyhow::Error),
 }
@@ -34,11 +37,19 @@ impl Connection {
             context.ratelimit.write().await.send();
         }
 
-        let envelope = Envelope::new(Some(self.from.clone()), recipients.to_vec())
-            .context("Envelope error")?;
-        let mail = SendableEmail::new(envelope, message);
-
-        self.transport.send(mail).await.map_err(Error::SmtpSend)?;
+        match &mut self.transport {
+            Submission::Smtp(transport) => {
+                let envelope = Envelope::new(Some(self.from.clone()), recipients.to_vec())
+                    .context("Envelope error")?;
+                let mail = SendableEmail::new(envelope, message);
+                transport.send(mail).await.map_err(Error::SmtpSend)?;
+            }
+            Submission::Web(api) => {
+                let mime = std::str::from_utf8(message).context("WebSMTP requires UTF-8 mail")?;
+                let recipients = recipients.iter().map(ToString::to_string).collect();
+                api.submit(self.from.as_ref(), recipients, mime).await?;
+            }
+        }
 
         self.last_success = tools::Time::now();
         Ok(())

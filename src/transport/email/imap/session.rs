@@ -32,6 +32,7 @@ const PREFETCH_FLAGS: &str = "(UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (\
 
 #[derive(Debug)]
 pub(crate) struct Session {
+    pub(crate) webimap: bool,
     transport_id: u32,
 
     pub(super) inner: ImapSession<Box<dyn SessionStream>>,
@@ -82,6 +83,7 @@ impl Session {
         Self {
             transport_id,
             inner,
+            webimap: false,
             capabilities,
             selected_folder: None,
             selected_mailbox: None,
