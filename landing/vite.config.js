@@ -33,12 +33,15 @@ if (githubToken) githubHeaders.Authorization = `Bearer ${githubToken}`;
 async function fetchReleases(repo) {
 	try {
 		const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`, { headers: githubHeaders });
-		if (!response.ok) {
-			console.warn(`Unable to fetch ${repo} releases (HTTP ${response.status}); using empty list.`);
-			return [];
+		if (!response.ok) throw new Error(`HTTP ${response.status}`);
+		const published = (await response.json()).filter((release) => !release.draft);
+		if (!published.length && process.env.REQUIRE_RELEASES === 'true') {
+			throw new Error('No published releases returned');
 		}
-		return (await response.json()).filter((release) => !release.draft);
+		return published;
 	} catch (error) {
+		// Preserve the last working Pages deployment if GitHub is unavailable.
+		if (process.env.REQUIRE_RELEASES === 'true') throw error;
 		console.warn(`Unable to fetch ${repo} releases (${error.message}); using empty list.`);
 		return [];
 	}
