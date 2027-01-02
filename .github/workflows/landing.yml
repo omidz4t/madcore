@@ -6,12 +6,16 @@ on:
     paths:
       - 'landing/**'
       - 'docs/**'
+      - 'crates/deltachat-jsonrpc/src/api.rs'
+      - 'crates/deltachat-jsonrpc/src/api/types/**'
       - 'tools/scripts/specs/**'
       - '.github/workflows/landing.yml'
   pull_request:
     paths:
       - 'landing/**'
       - 'docs/**'
+      - 'crates/deltachat-jsonrpc/src/api.rs'
+      - 'crates/deltachat-jsonrpc/src/api/types/**'
       - 'tools/scripts/specs/**'
       - '.github/workflows/landing.yml'
   workflow_dispatch:

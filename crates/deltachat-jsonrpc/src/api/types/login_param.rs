@@ -123,6 +123,9 @@ pub enum Socket {
 
     /// No TLS, plaintext connection.
     Plain,
+
+    /// WebIMAP or WebSMTP over HTTPS, depending on the server settings.
+    Web,
 }
 
 impl From<dc::Socket> for Socket {
@@ -132,6 +135,7 @@ impl From<dc::Socket> for Socket {
             dc::Socket::Ssl => Self::Ssl,
             dc::Socket::Starttls => Self::Starttls,
             dc::Socket::Plain => Self::Plain,
+            dc::Socket::Web => Self::Web,
         }
     }
 }
@@ -143,6 +147,7 @@ impl From<Socket> for dc::Socket {
             Socket::Ssl => Self::Ssl,
             Socket::Starttls => Self::Starttls,
             Socket::Plain => Self::Plain,
+            Socket::Web => Self::Web,
         }
     }
 }
