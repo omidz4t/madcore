@@ -55,3 +55,6 @@ result
 .envrc
 .direnv
 .aider*
+
+# local reference context
+context/

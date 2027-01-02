@@ -89,7 +89,7 @@
 			<article id={release.tag_name}>
 				{#if index === 0 && !selectedRelease}<p class="latest">{t("Latest release")}</p>{/if}
 				<h2><a class="release-title" href={`/releases/${encodeURIComponent(release.tag_name)}`}>{release.name || release.tag_name}</a></h2>
-				<p class="date">{release.tag_name} · <time datetime={release.published_at}>{release.published_at.slice(0, 10)}</time></p>
+				<p class="date">{release.tag_name} · <time datetime={release.published_at}>{release.published_at.slice(0, 10)}</time>{#if release.prerelease} · <span class="prerelease-badge">Pre-release</span>{/if}</p>
 				{#if release.body}<div class="notes" lang="en" dir="ltr">{@html renderReleaseMarkdown(release.body, { siteProtocolLinks: true })}</div>{/if}
 				{#if release.assets.length}
 					<details class="assets" open>
@@ -166,6 +166,7 @@
 	h2 { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 	a { color: var(--color-text); }
 	.latest, .date { color: var(--color-text-muted); font-size: 0.85rem; }
+	.prerelease-badge { display: inline-block; padding: 0.08rem 0.45rem; border: 1px solid var(--color-border-strong); border-radius: 2rem; background: var(--color-surface); font-size: 0.72rem; color: var(--color-text); }
 	.latest { display: inline-block; color: #3fb950; background: rgb(63 185 80 / 0.1); border: 1px solid rgb(63 185 80 / 0.5); padding: 0.25rem 0.6rem; border-radius: 2rem; margin: 0 0 1rem; }
 	.notes { overflow-wrap: anywhere; line-height: 1.75; margin: 2rem 0; }
 	.notes :global(h1), .notes :global(h2), .notes :global(h3), .notes :global(h4) { margin: 2rem 0 0.75rem; line-height: 1.3; font-size: 1.25rem; }

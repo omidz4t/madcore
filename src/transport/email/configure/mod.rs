@@ -368,6 +368,12 @@ async fn get_configured_param(
     ensure!(!param.imap.password.is_empty(), "Missing (IMAP) password.");
 
     // SMTP password is an "advanced" setting. If unset, use the same password as for IMAP.
+    ensure!(
+        param.imap.security != Socket::Web
+            || param.imap.folder.is_empty()
+            || param.imap.folder.eq_ignore_ascii_case("INBOX"),
+        "WebIMAP requires the INBOX folder"
+    );
     let smtp_password = if param.smtp.password.is_empty() {
         param.imap.password.clone()
     } else {
@@ -455,7 +461,8 @@ async fn get_configured_param(
             .collect(),
         imap_user: param.imap.user.clone(),
         imap_password: param.imap.password.clone(),
-        imap_folder: Some(param.imap.folder.clone()).filter(|folder| !folder.is_empty()),
+        imap_folder: Some(param.imap.folder.clone())
+            .filter(|folder| !folder.is_empty() && param.imap.security != Socket::Web),
         smtp: servers
             .iter()
             .filter_map(|params| {

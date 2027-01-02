@@ -50,6 +50,8 @@ rfcs:
         lines: [73]
       - path: src/transport/email/imap/session.rs
         lines: [21]
+      - path: src/transport/email/web/imap.rs
+        lines: [273]
   - rfc: 1341
     title: "MIME (Multipurpose Internet Mail Extensions): Mechanisms for Specifying and Describing the Format of Internet Message Bodies"
     file: docs/rfc/drafts/rfc1341.txt
@@ -93,7 +95,7 @@ rfcs:
       - path: docs/specs/dcp-0009.md
         lines: [17, 60, 77, 85, 93, 302, 320]
       - path: docs/specs/dcp-0020.md
-        lines: [18, 63, 70, 247, 263]
+        lines: [18, 63, 70, 249, 265]
       - path: docs/wiki/Standards.md
         lines: [7, 35]
       - path: src/format/imf/headerdef.rs
@@ -108,7 +110,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2046
     files:
       - path: docs/specs/dcp-0009.md
-        lines: [18]
+        lines: [18, 77, 302]
       - path: docs/wiki/Standards.md
         lines: [7, 36]
       - path: src/format/imf/mimeparser.rs
@@ -123,13 +125,15 @@ rfcs:
       - path: docs/specs/dcp-0002.md
         lines: [115, 131, 142, 143, 144]
       - path: docs/specs/dcp-0009.md
-        lines: [19]
+        lines: [19, 77, 302]
       - path: docs/specs/dcp-0013.md
-        lines: [19, 75, 130, 295, 311]
+        lines: [19, 75, 130, 306, 322, 333]
       - path: docs/specs/dcp-0016.md
-        lines: [19, 44, 60, 218, 246, 262]
+        lines: [19, 44, 60, 144, 219, 247, 263, 273]
+      - path: docs/specs/dcp-0019.md
+        lines: [118]
       - path: docs/specs/dcp-0027.md
-        lines: [18, 61, 118, 208, 261, 280]
+        lines: [18, 61, 118, 210, 263, 282]
       - path: docs/wiki/Standards.md
         lines: [10, 37]
       - path: src/format/imf/headerdef.rs
@@ -165,53 +169,57 @@ rfcs:
       - path: docs/specs/dcp-0005.md
         lines: [16, 53, 86, 256, 273]
       - path: docs/specs/dcp-0006.md
-        lines: [19, 64, 95, 288, 308]
+        lines: [19, 64, 95, 293, 313]
       - path: docs/specs/dcp-0007.md
         lines: [19, 59, 95, 269, 289]
       - path: docs/specs/dcp-0008.md
         lines: [19, 67, 96, 247, 267]
       - path: docs/specs/dcp-0009.md
-        lines: [20, 105, 321]
+        lines: [20, 77, 105, 302, 321]
       - path: docs/specs/dcp-0010.md
-        lines: [19, 100, 280]
+        lines: [19, 71, 100, 264, 280]
       - path: docs/specs/dcp-0011.md
         lines: [18, 61, 88, 215, 231]
       - path: docs/specs/dcp-0012.md
-        lines: [17, 96, 247]
+        lines: [17, 67, 96, 231, 247]
       - path: docs/specs/dcp-0013.md
-        lines: [20, 105, 311]
+        lines: [20, 75, 105, 306, 322]
       - path: docs/specs/dcp-0014.md
-        lines: [21, 65, 96, 260, 276]
+        lines: [21, 65, 96, 262, 278]
       - path: docs/specs/dcp-0015.md
-        lines: [18, 57, 85, 246, 262]
+        lines: [18, 57, 85, 248, 264]
       - path: docs/specs/dcp-0016.md
-        lines: [20, 90, 262]
+        lines: [20, 60, 90, 247, 263]
       - path: docs/specs/dcp-0017.md
-        lines: [20, 65, 94, 246, 262]
+        lines: [20, 65, 94, 248, 264]
       - path: docs/specs/dcp-0018.md
         lines: [18, 53, 81, 220, 236]
       - path: docs/specs/dcp-0019.md
         lines: [19, 62, 92, 253, 269]
       - path: docs/specs/dcp-0020.md
-        lines: [19, 89, 263]
+        lines: [19, 63, 89, 249, 265]
       - path: docs/specs/dcp-0021.md
-        lines: [19, 55, 83, 207, 223]
+        lines: [19, 55, 83, 210, 226]
       - path: docs/specs/dcp-0022.md
-        lines: [18, 56, 91, 288, 307]
+        lines: [18, 56, 91, 302, 321]
       - path: docs/specs/dcp-0023.md
-        lines: [17, 54, 86, 258, 276]
+        lines: [17, 54, 86, 260, 278]
       - path: docs/specs/dcp-0024.md
-        lines: [17, 59, 89, 275, 293]
+        lines: [17, 59, 89, 281, 299]
       - path: docs/specs/dcp-0025.md
-        lines: [16, 56, 86, 282, 299]
+        lines: [16, 56, 86, 285, 302]
       - path: docs/specs/dcp-0026.md
-        lines: [19, 58, 89, 256, 276]
+        lines: [19, 58, 89, 259, 279]
       - path: docs/specs/dcp-0027.md
-        lines: [19, 61, 90, 261, 281]
+        lines: [19, 61, 90, 263, 283]
       - path: docs/specs/dcp-0028.md
-        lines: [17, 54, 83, 235, 253]
+        lines: [17, 54, 83, 239, 257]
       - path: docs/specs/dcp-0029.md
-        lines: [15, 50, 77, 172, 188]
+        lines: [15, 50, 77, 203, 219]
+      - path: docs/specs/dcp-0030.md
+        lines: [19, 57, 101, 350, 367, 368]
+      - path: docs/specs/dcp-x001.md
+        lines: [17, 52, 76, 195, 211, 212]
       - path: docs/specs/template.md
         lines: [16, 45, 65, 138, 154, 155]
       - path: tools/scripts/specs/spec-tool.py
@@ -222,7 +230,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2177
     files:
       - path: docs/specs/dcp-0010.md
-        lines: [20, 118, 280]
+        lines: [20, 71, 118, 264, 280]
       - path: docs/wiki/Standards.md
         lines: [12, 39]
       - path: src/transport/email/imap/capabilities.rs
@@ -233,24 +241,24 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2183
     files:
       - path: docs/specs/dcp-0009.md
-        lines: [21]
+        lines: [21, 77, 302]
       - path: docs/specs/dcp-0020.md
-        lines: [20, 70, 263]
+        lines: [20, 63, 70, 249, 265]
       - path: docs/wiki/Changelog.md
         lines: [8601]
       - path: docs/wiki/Standards.md
         lines: [7, 40]
       - path: src/format/imf/mimefactory.rs
-        lines: [2186]
+        lines: [2189]
   - rfc: 2231
     title: "MIME Parameter Value and Encoded Word Extensions: Character Sets, Languages, and Continuations"
     file: docs/rfc/drafts/rfc2231.txt
     url: https://datatracker.ietf.org/doc/html/rfc2231
     files:
       - path: docs/specs/dcp-0009.md
-        lines: [22]
+        lines: [22, 77, 302]
       - path: docs/specs/dcp-0020.md
-        lines: [21, 70, 263]
+        lines: [21, 63, 70, 249, 265]
       - path: docs/wiki/Changelog.md
         lines: [7826]
       - path: docs/wiki/Standards.md
@@ -265,7 +273,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2369
     files:
       - path: docs/specs/dcp-0014.md
-        lines: [22, 177, 276]
+        lines: [22, 65, 179, 262, 278]
       - path: src/format/imf/headerdef.rs
         lines: [51, 56]
       - path: tools/scripts/specs/spec-tool.py
@@ -276,7 +284,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2387
     files:
       - path: docs/specs/dcp-0009.md
-        lines: [23]
+        lines: [23, 77, 302]
       - path: docs/wiki/Standards.md
         lines: [7, 42]
   - rfc: 2397
@@ -285,9 +293,9 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2397
     files:
       - path: docs/specs/dcp-0009.md
-        lines: [24, 205]
+        lines: [24, 77, 205, 302]
       - path: docs/specs/dcp-0020.md
-        lines: [22, 154, 263]
+        lines: [22, 63, 155, 249, 265]
       - path: src/format/text/html.rs
         lines: [293]
   - rfc: 2646
@@ -298,7 +306,7 @@ rfcs:
       - path: crates/format-flowed/src/lib.rs
         lines: [6, 65]
       - path: docs/specs/dcp-0009.md
-        lines: [25, 198, 322]
+        lines: [25, 77, 198, 302, 322]
       - path: src/format/text/plaintext.rs
         lines: [59]
   - rfc: 2683
@@ -307,9 +315,9 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2683
     files:
       - path: docs/specs/dcp-0010.md
-        lines: [21, 151, 240, 280]
+        lines: [21, 71, 151, 240, 264, 280]
       - path: src/transport/email/imap/mod.rs
-        lines: [1754]
+        lines: [1772]
   - rfc: 2821
     title: "Simple Mail Transfer Protocol"
     file: docs/rfc/drafts/rfc2821.txt
@@ -330,7 +338,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2919
     files:
       - path: docs/specs/dcp-0014.md
-        lines: [23, 172, 211, 276]
+        lines: [23, 65, 174, 213, 262, 278]
       - path: docs/wiki/Standards.md
         lines: [21, 43]
       - path: src/format/imf/headerdef.rs
@@ -343,7 +351,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc2971
     files:
       - path: docs/specs/dcp-0010.md
-        lines: [22, 117, 280]
+        lines: [22, 71, 117, 264, 280]
       - path: docs/wiki/Standards.md
         lines: [14, 44]
       - path: src/account/context.rs
@@ -369,7 +377,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc3264
     files:
       - path: docs/specs/dcp-0027.md
-        lines: [20, 61, 69, 261, 282]
+        lines: [20, 61, 69, 263, 284]
       - path: sdk/python-rpc/tests/test_calls.py
         lines: [42]
       - path: src/features/calls.spec.rs
@@ -387,9 +395,9 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc3463
     files:
       - path: docs/specs/dcp-0010.md
-        lines: [23, 57, 181, 280]
+        lines: [23, 57, 71, 181, 264, 280]
       - path: src/transport/email/smtp/mod.rs
-        lines: [316, 357]
+        lines: [339, 380]
   - rfc: 3501
     title: "INTERNET MESSAGE ACCESS PROTOCOL - VERSION 4rev1"
     file: docs/rfc/drafts/rfc3501.txt
@@ -400,11 +408,11 @@ rfcs:
       - path: docs/specs/dcp-0002.md
         lines: [60]
       - path: docs/specs/dcp-0010.md
-        lines: [24, 61, 86, 280]
+        lines: [24, 61, 71, 86, 264, 280]
       - path: docs/wiki/Standards.md
         lines: [5, 45]
       - path: src/transport/email/imap/mod.rs
-        lines: [1444, 1690, 1710]
+        lines: [1462, 1708, 1728]
       - path: src/transport/email/imap/select_folder.rs
         lines: [36, 72, 149]
   - rfc: 3503
@@ -413,7 +421,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc3503
     files:
       - path: docs/specs/dcp-0017.md
-        lines: [21, 47, 262]
+        lines: [21, 47, 65, 248, 264]
       - path: docs/wiki/Changelog.md
         lines: [1939]
       - path: docs/wiki/Core-Specification.md
@@ -428,7 +436,7 @@ rfcs:
       - path: docs/guides/project-structure.md
         lines: [25]
       - path: docs/specs/dcp-0009.md
-        lines: [26, 155]
+        lines: [26, 77, 155, 302]
       - path: docs/wiki/Standards.md
         lines: [8, 46]
       - path: src/format/text/plaintext.rs
@@ -441,19 +449,19 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc3834
     files:
       - path: docs/specs/dcp-0009.md
-        lines: [27, 138, 323]
+        lines: [27, 77, 138, 302, 323]
       - path: docs/specs/dcp-0014.md
-        lines: [24, 175, 276]
+        lines: [24, 65, 177, 262, 278]
       - path: docs/specs/dcp-0017.md
-        lines: [22, 126, 262]
+        lines: [22, 65, 127, 248, 264]
       - path: docs/specs/dcp-0022.md
-        lines: [121, 308]
+        lines: [121, 322]
       - path: docs/wiki/Standards.md
         lines: [21, 47]
       - path: src/format/imf/headerdef.rs
         lines: [22, 65]
       - path: src/format/imf/mimefactory.rs
-        lines: [1213, 1712, 2256, 2394]
+        lines: [1215, 1715, 2259, 2397]
       - path: tools/scripts/specs/spec-tool.py
         lines: [133, 134]
   - rfc: 4648
@@ -462,7 +470,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc4648
     files:
       - path: docs/specs/dcp-0026.md
-        lines: [108, 163]
+        lines: [108, 166]
   - rfc: 4880
     title: "OpenPGP Message Format"
     file: docs/rfc/drafts/rfc4880.txt
@@ -471,7 +479,7 @@ rfcs:
       - path: docs/specs/dcp-0003.md
         lines: [19, 50, 68, 111, 114, 319, 358, 381]
       - path: docs/specs/dcp-0023.md
-        lines: [120]
+        lines: [122]
       - path: docs/wiki/Standards.md
         lines: [15, 48]
       - path: src/security/key.rs
@@ -482,7 +490,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc4978
     files:
       - path: docs/specs/dcp-0010.md
-        lines: [25, 116, 280]
+        lines: [25, 71, 116, 264, 280]
       - path: src/transport/email/imap/capabilities.rs
         lines: [21]
   - rfc: 5077
@@ -491,7 +499,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc5077
     files:
       - path: docs/specs/dcp-0012.md
-        lines: [18, 140, 247]
+        lines: [18, 67, 140, 231, 247]
       - path: src/net/tls/mod.rs
         lines: [142]
   - rfc: 5092
@@ -513,21 +521,21 @@ rfcs:
       - path: docs/specs/dcp-0004.md
         lines: [18, 54, 162, 250, 270]
       - path: docs/specs/dcp-0006.md
-        lines: [20, 64, 205, 288, 309]
+        lines: [20, 64, 205, 293, 314]
       - path: docs/specs/dcp-0008.md
         lines: [20, 67, 247, 268]
       - path: docs/specs/dcp-0013.md
-        lines: [21, 197, 311]
+        lines: [21, 75, 198, 306, 322]
       - path: docs/specs/dcp-0014.md
-        lines: [25, 276]
+        lines: [25, 65, 262, 278]
       - path: docs/specs/dcp-0015.md
-        lines: [19, 57, 180, 246, 262]
+        lines: [19, 57, 180, 248, 264]
       - path: docs/specs/dcp-0018.md
         lines: [19, 53, 134, 220, 236]
       - path: docs/specs/dcp-0023.md
-        lines: [18, 54, 161, 258, 277]
+        lines: [18, 54, 163, 260, 279]
       - path: docs/specs/dcp-0026.md
-        lines: [20, 58, 159, 256, 277]
+        lines: [20, 58, 162, 259, 280]
       - path: docs/specs/template.md
         lines: [89]
   - rfc: 5246
@@ -536,7 +544,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc5246
     files:
       - path: docs/specs/dcp-0012.md
-        lines: [19, 120, 247]
+        lines: [19, 67, 120, 231, 247]
       - path: src/net/tls/mod.rs
         lines: [141]
   - rfc: 5321
@@ -545,7 +553,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc5321
     files:
       - path: docs/specs/dcp-0010.md
-        lines: [26, 61, 280]
+        lines: [26, 61, 71, 264, 280]
       - path: docs/wiki/Standards.md
         lines: [5, 49]
   - rfc: 5322
@@ -564,9 +572,13 @@ rfcs:
       - path: docs/specs/dcp-0005.md
         lines: [17, 53, 90, 106, 256, 274]
       - path: docs/specs/dcp-0009.md
-        lines: [28, 59, 85, 92, 324]
+        lines: [28, 59, 77, 85, 92, 302, 324]
       - path: docs/specs/dcp-0013.md
-        lines: [168]
+        lines: [169]
+      - path: docs/specs/dcp-0030.md
+        lines: [135]
+      - path: docs/specs/dcp-x001.md
+        lines: [68, 115, 166]
       - path: docs/wiki/Core-Specification.md
         lines: [45, 46]
       - path: docs/wiki/Standards.md
@@ -578,7 +590,7 @@ rfcs:
       - path: src/format/imf/headerdef.rs
         lines: [12, 14, 16, 18, 20, 25, 58, 61, 180, 185]
       - path: src/format/imf/mimefactory.rs
-        lines: [1196]
+        lines: [1198]
       - path: src/format/imf/mod.rs
         lines: [1]
       - path: src/format/imf/receive/README.md
@@ -597,15 +609,15 @@ rfcs:
       - path: docs/specs/dcp-0002.md
         lines: [17, 52, 60, 225, 243]
       - path: docs/specs/dcp-0010.md
-        lines: [27, 119, 280]
+        lines: [27, 71, 119, 264, 280]
       - path: docs/specs/dcp-0024.md
-        lines: [18, 44, 50, 59, 71, 81, 130, 234, 275, 294]
+        lines: [18, 44, 50, 59, 71, 81, 134, 240, 281, 300]
       - path: docs/specs/dcp-0027.md
-        lines: [21, 61, 156, 261, 283]
+        lines: [21, 61, 157, 263, 285]
       - path: src/transport/email/imap/capabilities.rs
         lines: [17]
       - path: src/transport/email/imap/mod.rs
-        lines: [132, 136, 1225, 1226]
+        lines: [132, 136, 1243, 1244]
   - rfc: 5891
     title: "Internationalized Domain Names in Applications (IDNA): Protocol"
     file: docs/rfc/drafts/rfc5891.txt
@@ -639,7 +651,7 @@ rfcs:
       - path: docs/specs/dcp-0008.md
         lines: [21, 67, 118, 247, 269]
       - path: docs/specs/dcp-0020.md
-        lines: [23, 48, 83, 141, 159, 184, 199, 220, 228, 263]
+        lines: [23, 48, 63, 83, 141, 146, 160, 185, 201, 222, 230, 249, 265]
       - path: docs/wiki/Core-Specification.md
         lines: [566]
       - path: docs/wiki/Standards.md
@@ -652,15 +664,15 @@ rfcs:
       - path: docs/specs/dcp-0007.md
         lines: [20, 59, 124, 269, 290]
       - path: docs/specs/dcp-0017.md
-        lines: [23, 262]
+        lines: [23, 65, 248, 264]
       - path: docs/specs/dcp-0022.md
-        lines: [19, 56, 288, 309]
+        lines: [19, 56, 302, 323]
       - path: docs/specs/dcp-0025.md
-        lines: [17, 56, 282, 300]
+        lines: [17, 56, 285, 303]
       - path: docs/wiki/Standards.md
         lines: [23, 53]
       - path: src/format/imf/mimefactory.rs
-        lines: [2308, 2311, 2316, 2434]
+        lines: [2311, 2314, 2319, 2437]
       - path: src/format/imf/mimeparser.rs
         lines: [1220]
       - path: src/format/imf/mimeparser.spec.rs
@@ -685,7 +697,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc7230
     files:
       - path: docs/specs/dcp-0012.md
-        lines: [20, 110, 247]
+        lines: [20, 67, 110, 231, 247]
       - path: src/net/proxy.rs
         lines: [179, 229, 230]
   - rfc: 7231
@@ -694,7 +706,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc7231
     files:
       - path: docs/specs/dcp-0012.md
-        lines: [21]
+        lines: [21, 67, 231]
       - path: src/net/proxy.rs
         lines: [239]
   - rfc: 7469
@@ -703,7 +715,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc7469
     files:
       - path: docs/specs/dcp-0012.md
-        lines: [22, 52, 100, 143, 247]
+        lines: [22, 52, 67, 100, 143, 231, 247]
       - path: src/net/tls/spki.rs
         lines: [20]
   - rfc: 8098
@@ -716,7 +728,7 @@ rfcs:
       - path: docs/specs/dcp-0007.md
         lines: [21, 59, 124, 269, 291]
       - path: docs/specs/dcp-0017.md
-        lines: [24, 47, 73, 98, 262]
+        lines: [24, 47, 65, 73, 98, 248, 264]
       - path: docs/wiki/Core-Specification.md
         lines: [602]
       - path: docs/wiki/Standards.md
@@ -724,7 +736,7 @@ rfcs:
       - path: src/format/imf/headerdef.rs
         lines: [27, 30]
       - path: src/format/imf/mimefactory.rs
-        lines: [2319]
+        lines: [2322]
       - path: src/format/imf/mimeparser.rs
         lines: [1949, 1954]
       - path: tools/scripts/specs/spec-tool.py
@@ -747,53 +759,57 @@ rfcs:
       - path: docs/specs/dcp-0005.md
         lines: [18, 53, 87, 256, 273]
       - path: docs/specs/dcp-0006.md
-        lines: [21, 64, 96, 288, 308]
+        lines: [21, 64, 96, 293, 313]
       - path: docs/specs/dcp-0007.md
         lines: [22, 59, 96, 269, 289]
       - path: docs/specs/dcp-0008.md
         lines: [22, 67, 97, 247, 267]
       - path: docs/specs/dcp-0009.md
-        lines: [29, 106, 321]
+        lines: [29, 77, 106, 302, 321]
       - path: docs/specs/dcp-0010.md
-        lines: [28, 101, 280]
+        lines: [28, 71, 101, 264, 280]
       - path: docs/specs/dcp-0011.md
         lines: [19, 61, 89, 215, 231]
       - path: docs/specs/dcp-0012.md
-        lines: [23, 97, 247]
+        lines: [23, 67, 97, 231, 247]
       - path: docs/specs/dcp-0013.md
-        lines: [22, 106, 311]
+        lines: [22, 75, 106, 306, 322]
       - path: docs/specs/dcp-0014.md
-        lines: [26, 97, 276]
+        lines: [26, 65, 97, 262, 278]
       - path: docs/specs/dcp-0015.md
-        lines: [20, 57, 86, 246, 262]
+        lines: [20, 57, 86, 248, 264]
       - path: docs/specs/dcp-0016.md
-        lines: [21, 91, 262]
+        lines: [21, 60, 91, 247, 263]
       - path: docs/specs/dcp-0017.md
-        lines: [25, 95, 262]
+        lines: [25, 65, 95, 248, 264]
       - path: docs/specs/dcp-0018.md
         lines: [20, 53, 82, 220, 236]
       - path: docs/specs/dcp-0019.md
-        lines: [20, 93, 269]
+        lines: [20, 62, 93, 253, 269]
       - path: docs/specs/dcp-0020.md
-        lines: [24, 90, 263]
+        lines: [24, 63, 90, 249, 265]
       - path: docs/specs/dcp-0021.md
-        lines: [20, 84, 223]
+        lines: [20, 55, 84, 210, 226]
       - path: docs/specs/dcp-0022.md
-        lines: [20, 56, 92, 288, 307]
+        lines: [20, 56, 92, 302, 321]
       - path: docs/specs/dcp-0023.md
-        lines: [19, 54, 87, 258, 276]
+        lines: [19, 54, 87, 260, 278]
       - path: docs/specs/dcp-0024.md
-        lines: [19, 59, 90, 275, 293]
+        lines: [19, 59, 90, 281, 299]
       - path: docs/specs/dcp-0025.md
-        lines: [18, 56, 87, 282, 299]
+        lines: [18, 56, 87, 285, 302]
       - path: docs/specs/dcp-0026.md
-        lines: [21, 58, 90, 256, 276]
+        lines: [21, 58, 90, 259, 279]
       - path: docs/specs/dcp-0027.md
-        lines: [22, 61, 91, 261, 281]
+        lines: [22, 61, 91, 263, 283]
       - path: docs/specs/dcp-0028.md
-        lines: [18, 54, 84, 235, 253]
+        lines: [18, 54, 84, 239, 257]
       - path: docs/specs/dcp-0029.md
-        lines: [16, 50, 78, 172, 188]
+        lines: [16, 50, 78, 203, 219]
+      - path: docs/specs/dcp-0030.md
+        lines: [20, 57, 102, 350, 368]
+      - path: docs/specs/dcp-x001.md
+        lines: [18, 52, 76, 195, 212]
       - path: docs/specs/template.md
         lines: [17, 45, 66, 138, 155]
       - path: tools/scripts/specs/spec-tool.py
@@ -804,7 +820,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc8446
     files:
       - path: docs/specs/dcp-0012.md
-        lines: [24, 120, 140, 247]
+        lines: [24, 67, 120, 140, 231, 247]
       - path: src/net/tls/mod.rs
         lines: [139]
   - rfc: 8601
@@ -813,7 +829,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc8601
     files:
       - path: docs/specs/dcp-0009.md
-        lines: [30, 149, 325]
+        lines: [30, 77, 149, 302, 325]
       - path: src/format/imf/headerdef.rs
         lines: [189]
       - path: tools/scripts/specs/spec-tool.py
@@ -831,7 +847,7 @@ rfcs:
     url: https://datatracker.ietf.org/doc/html/rfc9078
     files:
       - path: docs/specs/dcp-0016.md
-        lines: [22, 42, 50, 68, 99, 106, 196, 210, 262]
+        lines: [22, 42, 50, 60, 68, 99, 106, 197, 211, 247, 263]
       - path: docs/wiki/Core-Specification.md
         lines: [554, 558]
       - path: docs/wiki/Standards.md
@@ -846,13 +862,20 @@ rfcs:
         lines: [34]
       - path: src/storage/param.rs
         lines: [79]
+  - rfc: 9110
+    title: "RFC 9110"
+    file: docs/rfc/drafts/rfc9110.txt
+    url: https://datatracker.ietf.org/doc/html/rfc9110
+    files:
+      - path: docs/specs/dcp-x001.md
+        lines: [16, 52, 195, 213]
   - rfc: 9143
     title: "Internet Engineering Task Force (IETF) C. Holmberg Request for Comments: 9143 Ericsson Obsoletes: 8843 H. Alvestrand Updates: 3264, 5888, 7941 Google Category: Standards Track C. Jennings ISSN: 2070-1721 Cisco February 2022"
     file: docs/rfc/drafts/rfc9143.txt
     url: https://datatracker.ietf.org/doc/html/rfc9143
     files:
       - path: docs/specs/dcp-0027.md
-        lines: [23, 61, 69, 261, 284]
+        lines: [23, 61, 69, 263, 286]
       - path: sdk/python-rpc/tests/test_calls.py
         lines: [39]
   - rfc: 9580
@@ -863,17 +886,17 @@ rfcs:
       - path: docs/specs/dcp-0003.md
         lines: [24, 51, 68, 77, 95, 98, 112, 114, 172, 250, 358, 385, 397]
       - path: docs/specs/dcp-0006.md
-        lines: [22, 64, 288, 310]
+        lines: [22, 64, 293, 315]
       - path: docs/specs/dcp-0007.md
         lines: [23, 59, 269, 292]
       - path: docs/specs/dcp-0009.md
         lines: [242]
       - path: docs/specs/dcp-0014.md
-        lines: [27, 125, 276]
+        lines: [27, 65, 126, 262, 278]
       - path: docs/specs/dcp-0023.md
-        lines: [120]
+        lines: [122]
       - path: docs/specs/dcp-0024.md
-        lines: [20, 59, 105, 275, 295]
+        lines: [20, 59, 105, 108, 281, 301]
       - path: src/account/push.rs
         lines: [33]
       - path: src/format/imf/mimeparser.rs
@@ -881,7 +904,7 @@ rfcs:
       - path: src/security/key.rs
         lines: [398, 399, 403, 404]
       - path: src/security/pgp.rs
-        lines: [156, 283, 449, 450]
+        lines: [174, 301, 399, 612, 613]
       - path: src/security/securejoin/mod.rs
         lines: [430]
   - rfc: 9787
@@ -892,7 +915,7 @@ rfcs:
       - path: docs/specs/dcp-0005.md
         lines: [19, 44, 53, 112, 256, 275]
       - path: src/format/imf/mimefactory.rs
-        lines: [350]
+        lines: [351]
   - rfc: 9788
     title: "Internet Engineering Task Force (IETF) D. K. Gillmor Request for Comments: 9788 American Civil Liberties Union Updates: 8551 B. Hoeneisen Category: Standards Track pEp Project ISSN: 2070-1721 A. Melnikov Isode Ltd August 2025"
     file: docs/rfc/drafts/rfc9788.txt
@@ -907,9 +930,9 @@ rfcs:
       - path: docs/specs/dcp-0013.md
         lines: [65]
       - path: docs/specs/dcp-0021.md
-        lines: [169]
+        lines: [172]
       - path: docs/specs/dcp-0026.md
-        lines: [213]
+        lines: [216]
       - path: docs/wiki/Changelog.md
         lines: [61, 1938, 1973]
       - path: docs/wiki/Core-Specification.md

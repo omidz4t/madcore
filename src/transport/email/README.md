@@ -18,3 +18,4 @@ Keeping all email-specific protocols inside `transport/email/` ensures they neve
 | `login_param.rs` | User-entered login parameters (`EnteredLoginParam`) and certificate check modes |
 | `provider.rs` | Provider metadata types (`Socket`, `Protocol`, legacy domain overrides) |
 | `quota.rs` | IMAP QUOTA extension fetching and storage-warning thresholds |
+| `web/` | WebIMAP inbox access and WebSMTP submission over HTTPS |
