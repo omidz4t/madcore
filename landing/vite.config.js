@@ -45,7 +45,8 @@ async function fetchReleases(repo) {
 }
 
 // Generate one snapshot shared by static pages and the homepage.
-const releases = (await fetchReleases('omidz4t/madcore')).filter((release) => !release.prerelease);
+// Include pre-releases (drafts are already excluded by fetchReleases).
+const releases = await fetchReleases('omidz4t/madcore');
 await writeFile(new URL('./src/lib/assets/releases.json', import.meta.url), JSON.stringify(releases));
 
 const basePath = (process.env.BASE_PATH || '').replace(/\/+$/, '');
