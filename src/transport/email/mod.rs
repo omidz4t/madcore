@@ -7,3 +7,4 @@ pub mod login_param;
 pub mod provider;
 pub mod quota;
 pub(crate) mod smtp;
+pub(crate) mod web;

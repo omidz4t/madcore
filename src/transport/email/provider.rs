@@ -45,6 +45,9 @@ pub enum Socket {
 
     /// No TLS, plaintext connection.
     Plain = 3,
+
+    /// WebIMAP or WebSMTP over HTTPS, depending on the server settings.
+    Web = 4,
 }
 
 /// Non-default settings that used to be looked up in provider.db for a few domains.
