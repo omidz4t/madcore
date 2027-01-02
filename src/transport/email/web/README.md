@@ -11,4 +11,4 @@ queue own message state, cryptography and retries.
 | Entry | Role |
 | :--- | :--- |
 | `mod.rs` | Authenticated WebIMAP and WebSMTP REST client |
-| `imap.rs` | Private stream adapter for the inbox state machine |
+| `imap.rs` | Inbox adapter with long polling, streaming hints and short polling |

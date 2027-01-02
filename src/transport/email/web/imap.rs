@@ -13,10 +13,13 @@ use tokio::io::{
 use tokio::task::JoinHandle;
 use tokio_io_timeout::TimeoutStream;
 
-use super::WebMail;
+use super::{Summary, WebMail};
 use crate::log::warn;
 use crate::net::TIMEOUT;
 use crate::net::session::SessionStream;
+use http_body_util::BodyExt;
+use hyper::{Method, StatusCode};
+use tokio::time::Instant;
 
 // WebIMAP does not expose a server UIDVALIDITY. Use a distinct local namespace
 // so switching between WebIMAP and native IMAP normally forces a resync.
@@ -119,6 +122,7 @@ async fn serve(mut io: Stream, api: &WebMail, transport_id: u32) -> Result<()> {
     )
     .await?;
     let mut inbox = Inbox::default();
+    let mut watch = Watch::LongPoll;
     let mut input = String::new();
     loop {
         input.clear();
@@ -163,7 +167,7 @@ async fn serve(mut io: Stream, api: &WebMail, transport_id: u32) -> Result<()> {
             }
             "UID" if inbox.selected => uid_command(&mut io, api, transport_id, args).await?,
             "IDLE" if inbox.selected => {
-                idle(&mut io, api, &inbox).await?;
+                idle(&mut io, api, &inbox, &mut watch).await?;
                 "OK Completed"
             }
             "CLOSE" | "UNSELECT" => {
@@ -186,14 +190,130 @@ async fn serve(mut io: Stream, api: &WebMail, transport_id: u32) -> Result<()> {
     }
 }
 
-async fn idle(io: &mut Stream, api: &WebMail, inbox: &Inbox) -> Result<()> {
+// Keep failed transports out of the hot path until the next network/session change
+// or a bounded cooldown. Only authoritative listings can advance the receive cursor.
+enum Watch {
+    LongPoll,
+    Stream,
+    ShortPoll(Instant),
+}
+
+fn watch_deadline(seconds: u64) -> Result<Instant> {
+    Instant::now()
+        .checked_add(Duration::from_secs(seconds))
+        .context("WebIMAP timer overflow")
+}
+
+impl Watch {
+    async fn wait(&mut self, api: &WebMail, since: u32) -> Result<Vec<Summary>> {
+        if let Self::ShortPoll(until) = self {
+            if Instant::now() < *until {
+                tokio::time::sleep(Duration::from_secs(10)).await;
+                return api.messages(since, 0).await;
+            }
+            *self = Self::LongPoll;
+        }
+        if matches!(self, Self::LongPoll) {
+            let start = Instant::now();
+            let cursor = since.to_string();
+            let result = api
+                .request(
+                    Method::GET,
+                    "/webimap/messages",
+                    &[("mailbox", "INBOX"), ("since_uid", &cursor), ("wait", "25")],
+                    None,
+                )
+                .await;
+            match result {
+                Ok((StatusCode::OK, body)) => {
+                    let mut messages: Vec<Summary> = serde_json::from_slice(&body)?;
+                    if !messages.is_empty() || start.elapsed() >= Duration::from_secs(20) {
+                        messages.sort_unstable_by_key(|message| message.uid);
+                        return Ok(messages);
+                    }
+                }
+                Ok((status, _)) if !matches!(status.as_u16(), 408 | 502 | 504) => {
+                    bail!("WebIMAP long poll returned HTTP {status}");
+                }
+                _ => {}
+            }
+            *self = Self::Stream;
+        }
+        if !stream_changed(api, since).await? {
+            *self = Self::ShortPoll(watch_deadline(300)?);
+        }
+        api.messages(since, 0).await
+    }
+}
+
+/// Read blank heartbeat lines and a single change hint. A proxy may split or
+/// coalesce lines, withhold the response entirely, or close it mid-line.
+async fn stream_changed(api: &WebMail, since: u32) -> Result<bool> {
+    let mut url = api.origin.clone();
+    url.set_path("/webimap/stream");
+    url.query_pairs_mut()
+        .append_pair("mailbox", "INBOX")
+        .append_pair("since_uid", &since.to_string());
+    let open = crate::net::http::open_https(
+        &api.context,
+        &url,
+        Method::GET,
+        api.headers.clone(),
+        bytes::Bytes::new(),
+        api.strict_tls,
+    );
+    let deadline = watch_deadline(12)?;
+    let Ok(Ok(response)) = tokio::time::timeout_at(deadline, open).await else {
+        return Ok(false);
+    };
+    match response.status().as_u16() {
+        200 => {}
+        404 | 405 | 408 | 501 | 502 | 504 => return Ok(false),
+        status => bail!("WebIMAP stream returned HTTP {status}"),
+    }
+    if response
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.split(';').next())
+        != Some("text/plain")
+    {
+        return Ok(false);
+    }
+    let mut body = response.into_body();
+    let mut hint = false;
+    let mut next = deadline;
+    // Bound even a peer that continuously sends heartbeats without making progress.
+    for _ in 0..40 {
+        let Ok(Some(Ok(frame))) = tokio::time::timeout_at(next, body.frame()).await else {
+            return Ok(false);
+        };
+        let Ok(data) = frame.into_data() else {
+            return Ok(false);
+        };
+        if data.len() > 64 {
+            return Ok(false);
+        }
+        for byte in data {
+            match byte {
+                b'1' if !hint => hint = true,
+                b'\n' if hint => return Ok(true),
+                b'\n' => next = watch_deadline(35)?,
+                _ => return Ok(false),
+            }
+        }
+    }
+    Ok(false)
+}
+
+async fn idle(io: &mut Stream, api: &WebMail, inbox: &Inbox, watch: &mut Watch) -> Result<()> {
     reply(io, "+ idling\r\n").await?;
     let mut done = Vec::new();
     tokio::select! {
         result = io.read_until(b'\n', &mut done) => {
             result?;
         }
-        result = api.messages(inbox.last_uid, 25) => {
+        result = watch.wait(api, inbox.last_uid) => {
             let messages = result?;
             let count = messages.last().map_or(inbox.count, |message| message.seq_num as usize);
             // Wake the inbox loop even on a timeout so it refreshes the UID snapshot.
