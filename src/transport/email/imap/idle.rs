@@ -128,6 +128,12 @@ impl Session {
             .with_context(|| format!("{folder}: IMAP IDLE failed"))?;
         session.as_mut().set_read_timeout(Some(TIMEOUT));
         self.inner = session;
+        if self.webimap {
+            // The HTTP API supplies a snapshot rather than unsolicited UIDNEXT
+            // updates. Refresh it before choosing the next batch to fetch.
+            self.selected_folder = None;
+            self.selected_mailbox = None;
+        }
 
         // Fetch mail once we exit IDLE.
         self.new_mail = true;
