@@ -83,6 +83,8 @@ specs:
         lines: [14, 50, 203, 218]
       - path: docs/specs/dcp-0030.md
         lines: [14, 57, 350, 366]
+      - path: docs/specs/dcp-x001.md
+        lines: [14, 52, 195]
       - path: src/lib.rs
         lines: [6, 11]
       - path: tools/scripts/specs/spec-tool.py
@@ -694,6 +696,8 @@ specs:
         lines: [16, 59, 141, 241, 281, 298]
       - path: docs/specs/dcp-0030.md
         lines: [66]
+      - path: docs/specs/dcp-x001.md
+        lines: [15, 52, 61, 195]
       - path: src/lib.rs
         lines: [20]
       - path: src/transport/email/mod.rs
@@ -1213,6 +1217,8 @@ specs:
         lines: [244]
       - path: docs/specs/dcp-0030.md
         lines: [18, 57, 93, 299, 301, 321, 350, 374]
+      - path: docs/specs/dcp-x003.md
+        lines: [10]
       - path: src/format/imf/headerdef.rs
         lines: [92, 120]
       - path: src/format/imf/mimefactory.rs
@@ -1553,6 +1559,8 @@ specs:
         lines: [110, 142, 143, 144, 163, 164, 165, 192]
       - path: docs/specs/dcp-0024.md
         lines: [70, 140, 241, 305]
+      - path: docs/specs/dcp-x002.md
+        lines: [10]
       - path: src/features/calls.rs
         lines: [1]
       - path: src/format/imf/headerdef.rs
