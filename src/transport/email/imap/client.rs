@@ -124,6 +124,19 @@ impl Client {
         Ok((session, capabilities))
     }
 
+    pub(crate) async fn connect_web(
+        api: crate::transport::email::web::WebMail,
+        transport_id: u32,
+    ) -> Result<Self> {
+        let stream = crate::transport::email::web::imap::connect(api, transport_id).await?;
+        let mut client = Self::new(stream);
+        client
+            .read_response()
+            .await?
+            .context("No WebIMAP greeting")?;
+        Ok(client)
+    }
+
     async fn connection_attempt(
         context: Context,
         host: String,
@@ -145,6 +158,7 @@ impl Client {
                 Client::connect_starttls(context, resolved_addr, host, strict_tls).await
             }
             ConnectionSecurity::Plain => Client::connect_insecure(context, resolved_addr).await,
+            ConnectionSecurity::Web => anyhow::bail!("Expected native IMAP security"),
         };
         match res {
             Ok(client) => {
@@ -153,7 +167,7 @@ impl Client {
 
                 let save_cache = match security {
                     ConnectionSecurity::Tls | ConnectionSecurity::Starttls => strict_tls,
-                    ConnectionSecurity::Plain => false,
+                    ConnectionSecurity::Plain | ConnectionSecurity::Web => false,
                 };
                 if save_cache {
                     update_connect_timestamp(context, host, &ip_addr).await?;
@@ -180,6 +194,10 @@ impl Client {
         let host = &candidate.host;
         let port = candidate.port;
         let security = candidate.security;
+        anyhow::ensure!(
+            security != ConnectionSecurity::Web,
+            "Expected native IMAP security"
+        );
         if let Some(proxy_config) = proxy_config {
             let client = match security {
                 ConnectionSecurity::Tls => {
@@ -193,13 +211,14 @@ impl Client {
                 ConnectionSecurity::Plain => {
                     Client::connect_insecure_proxy(context, host, port, proxy_config).await?
                 }
+                ConnectionSecurity::Web => anyhow::bail!("Expected native IMAP security"),
             };
             update_connection_history(context, "imap", host, port, host, time()).await?;
             Ok(client)
         } else {
             let load_cache = match security {
                 ConnectionSecurity::Tls | ConnectionSecurity::Starttls => strict_tls,
-                ConnectionSecurity::Plain => false,
+                ConnectionSecurity::Plain | ConnectionSecurity::Web => false,
             };
 
             let connection_futures =

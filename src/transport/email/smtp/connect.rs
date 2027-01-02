@@ -112,6 +112,7 @@ async fn connection_attempt(
             .await
         }
         ConnectionSecurity::Plain => connect_insecure(resolved_addr).await,
+        ConnectionSecurity::Web => anyhow::bail!("Expected native SMTP security"),
     };
     match res {
         Ok(stream) => {
@@ -120,7 +121,7 @@ async fn connection_attempt(
 
             let save_cache = match security {
                 ConnectionSecurity::Tls | ConnectionSecurity::Starttls => strict_tls,
-                ConnectionSecurity::Plain => false,
+                ConnectionSecurity::Plain | ConnectionSecurity::Web => false,
             };
             if save_cache {
                 update_connect_timestamp(context, host, &ip_addr).await?;
@@ -168,13 +169,14 @@ async fn connect_stream(
             ConnectionSecurity::Plain => {
                 connect_insecure_proxy(context, host, port, proxy_config.clone()).await?
             }
+            ConnectionSecurity::Web => anyhow::bail!("Expected native SMTP security"),
         };
         update_connection_history(context, "smtp", host, port, host, time()).await?;
         Ok(stream)
     } else {
         let load_cache = match security {
             ConnectionSecurity::Tls | ConnectionSecurity::Starttls => strict_tls,
-            ConnectionSecurity::Plain => false,
+            ConnectionSecurity::Plain | ConnectionSecurity::Web => false,
         };
 
         let connection_futures = lookup_host_with_cache(context, host, port, "smtp", load_cache)

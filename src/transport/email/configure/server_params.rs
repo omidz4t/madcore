@@ -37,7 +37,12 @@ impl ServerParams {
     }
 
     fn expand_hostnames(self, param_domain: &str) -> Vec<ServerParams> {
-        if self.hostname.is_empty() {
+        if self.hostname.is_empty() && self.socket == Socket::Web {
+            vec![Self {
+                hostname: param_domain.to_string(),
+                ..self
+            }]
+        } else if self.hostname.is_empty() {
             vec![
                 // Try "imap.ex.org"/"smtp.ex.org" and "mail.ex.org" first because if a server exists
                 // under this address, it's likely the correct one.
@@ -76,6 +81,7 @@ impl ServerParams {
                     Protocol::Imap => 143,
                     Protocol::Smtp => 587,
                 },
+                Socket::Web => 443,
                 Socket::Automatic => 0,
             }
         }

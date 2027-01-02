@@ -28,61 +28,63 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [14, 52, 225, 240]
       - path: docs/specs/dcp-0003.md
-        lines: [14, 68, 358, 376]
+        lines: [14, 74, 365, 383]
       - path: docs/specs/dcp-0004.md
         lines: [14, 54, 250, 266]
       - path: docs/specs/dcp-0005.md
         lines: [14, 53, 256, 271]
       - path: docs/specs/dcp-0006.md
-        lines: [14, 64, 293, 308]
+        lines: [14, 72, 302, 317]
       - path: docs/specs/dcp-0007.md
         lines: [14, 59, 269, 284]
       - path: docs/specs/dcp-0008.md
-        lines: [14, 67, 247, 262]
+        lines: [14, 74, 255, 270]
       - path: docs/specs/dcp-0009.md
-        lines: [14, 77, 302, 317]
+        lines: [14, 97, 323, 338]
       - path: docs/specs/dcp-0010.md
-        lines: [14, 71, 264, 279]
+        lines: [14, 91, 285, 300]
       - path: docs/specs/dcp-0011.md
-        lines: [14, 61, 215, 230]
+        lines: [14, 75, 230, 245]
       - path: docs/specs/dcp-0012.md
-        lines: [14, 67, 231, 246]
+        lines: [14, 82, 247, 262]
       - path: docs/specs/dcp-0013.md
-        lines: [14, 75, 306, 321]
+        lines: [14, 92, 324, 339]
       - path: docs/specs/dcp-0014.md
-        lines: [14, 65, 262, 277]
+        lines: [14, 81, 279, 294]
       - path: docs/specs/dcp-0015.md
-        lines: [14, 57, 248, 263]
+        lines: [14, 63, 255, 270]
       - path: docs/specs/dcp-0016.md
-        lines: [14, 60, 247, 262]
+        lines: [14, 68, 256, 271]
       - path: docs/specs/dcp-0017.md
-        lines: [14, 65, 248, 263]
+        lines: [14, 72, 256, 271]
       - path: docs/specs/dcp-0018.md
-        lines: [14, 53, 220, 235]
+        lines: [14, 63, 231, 246]
       - path: docs/specs/dcp-0019.md
-        lines: [14, 62, 253, 268]
+        lines: [14, 67, 259, 274]
       - path: docs/specs/dcp-0020.md
-        lines: [14, 63, 249, 264]
+        lines: [14, 80, 267, 282]
       - path: docs/specs/dcp-0021.md
-        lines: [14, 55, 210, 225]
+        lines: [14, 62, 218, 233]
       - path: docs/specs/dcp-0022.md
-        lines: [14, 56, 302, 317]
+        lines: [14, 60, 307, 322]
       - path: docs/specs/dcp-0023.md
-        lines: [14, 54, 260, 275]
+        lines: [14, 66, 273, 288]
       - path: docs/specs/dcp-0024.md
-        lines: [14, 59, 281, 296]
+        lines: [14, 69, 292, 307]
       - path: docs/specs/dcp-0025.md
-        lines: [14, 56, 285, 300]
+        lines: [14, 69, 299, 314]
       - path: docs/specs/dcp-0026.md
-        lines: [14, 58, 259, 274]
+        lines: [14, 65, 267, 282]
       - path: docs/specs/dcp-0027.md
-        lines: [14, 61, 263, 278]
+        lines: [14, 73, 276, 291]
       - path: docs/specs/dcp-0028.md
-        lines: [14, 54, 239, 254]
+        lines: [14, 65, 251, 266]
       - path: docs/specs/dcp-0029.md
-        lines: [14, 50, 203, 218]
+        lines: [14, 60, 214, 229]
       - path: docs/specs/dcp-0030.md
-        lines: [14, 57, 350, 366]
+        lines: [14, 69, 363, 379]
+      - path: docs/specs/dcp-x001.md
+        lines: [14, 61, 205]
       - path: src/lib.rs
         lines: [6, 11]
       - path: tools/scripts/specs/spec-tool.py
@@ -114,55 +116,55 @@ specs:
       - path: docs/specs/dcp-0001.md
         lines: [103, 128, 199]
       - path: docs/specs/dcp-0003.md
-        lines: [325]
+        lines: [332]
       - path: docs/specs/dcp-0004.md
         lines: [221]
       - path: docs/specs/dcp-0005.md
         lines: [226]
       - path: docs/specs/dcp-0006.md
-        lines: [262]
+        lines: [271]
       - path: docs/specs/dcp-0007.md
         lines: [238]
       - path: docs/specs/dcp-0008.md
-        lines: [216]
-      - path: docs/specs/dcp-0009.md
-        lines: [271]
-      - path: docs/specs/dcp-0010.md
-        lines: [232]
-      - path: docs/specs/dcp-0012.md
-        lines: [203]
-      - path: docs/specs/dcp-0013.md
-        lines: [270]
-      - path: docs/specs/dcp-0014.md
-        lines: [233]
-      - path: docs/specs/dcp-0015.md
-        lines: [219]
-      - path: docs/specs/dcp-0016.md
-        lines: [218]
-      - path: docs/specs/dcp-0017.md
-        lines: [218]
-      - path: docs/specs/dcp-0018.md
-        lines: [190]
-      - path: docs/specs/dcp-0019.md
         lines: [224]
-      - path: docs/specs/dcp-0020.md
-        lines: [219]
-      - path: docs/specs/dcp-0021.md
-        lines: [181]
-      - path: docs/specs/dcp-0022.md
-        lines: [270]
-      - path: docs/specs/dcp-0023.md
-        lines: [228]
-      - path: docs/specs/dcp-0024.md
-        lines: [247]
-      - path: docs/specs/dcp-0025.md
+      - path: docs/specs/dcp-0009.md
+        lines: [292]
+      - path: docs/specs/dcp-0010.md
         lines: [253]
+      - path: docs/specs/dcp-0012.md
+        lines: [219]
+      - path: docs/specs/dcp-0013.md
+        lines: [288]
+      - path: docs/specs/dcp-0014.md
+        lines: [250]
+      - path: docs/specs/dcp-0015.md
+        lines: [226]
+      - path: docs/specs/dcp-0016.md
+        lines: [227]
+      - path: docs/specs/dcp-0017.md
+        lines: [226]
+      - path: docs/specs/dcp-0018.md
+        lines: [201]
+      - path: docs/specs/dcp-0019.md
+        lines: [230]
+      - path: docs/specs/dcp-0020.md
+        lines: [237]
+      - path: docs/specs/dcp-0021.md
+        lines: [189]
+      - path: docs/specs/dcp-0022.md
+        lines: [275]
+      - path: docs/specs/dcp-0023.md
+        lines: [241]
+      - path: docs/specs/dcp-0024.md
+        lines: [258]
+      - path: docs/specs/dcp-0025.md
+        lines: [267]
       - path: docs/specs/dcp-0026.md
-        lines: [228]
+        lines: [236]
       - path: docs/specs/dcp-0027.md
-        lines: [231]
+        lines: [244]
       - path: docs/specs/dcp-0028.md
-        lines: [208]
+        lines: [220]
       - path: src/format/imf/headerdef.rs
         lines: [3, 8, 102]
       - path: src/lib.rs
@@ -215,31 +217,31 @@ specs:
       - path: docs/specs/dcp-0005.md
         lines: [15, 53, 256, 272]
       - path: docs/specs/dcp-0006.md
-        lines: [15, 64, 71, 246, 293, 309]
+        lines: [15, 72, 80, 255, 302, 318]
       - path: docs/specs/dcp-0007.md
         lines: [15, 59, 197, 269, 285]
       - path: docs/specs/dcp-0009.md
-        lines: [15, 77, 86, 251, 302, 318]
+        lines: [15, 97, 107, 272, 323, 339]
       - path: docs/specs/dcp-0010.md
-        lines: [147]
+        lines: [168]
       - path: docs/specs/dcp-0013.md
-        lines: [15, 75, 249, 306, 321]
+        lines: [15, 92, 267, 324, 339]
       - path: docs/specs/dcp-0014.md
-        lines: [15, 56, 65, 182, 262, 277]
+        lines: [15, 72, 81, 199, 279, 294]
       - path: docs/specs/dcp-0015.md
-        lines: [15, 57, 202, 208, 248, 263]
+        lines: [15, 63, 209, 215, 255, 270]
       - path: docs/specs/dcp-0017.md
-        lines: [15, 65, 248, 263]
+        lines: [15, 72, 256, 271]
       - path: docs/specs/dcp-0020.md
-        lines: [15, 63, 194, 249, 264]
+        lines: [15, 80, 212, 267, 282]
       - path: docs/specs/dcp-0022.md
-        lines: [15, 56, 119, 244, 302, 318]
+        lines: [15, 60, 124, 249, 307, 323]
       - path: docs/specs/dcp-0023.md
-        lines: [15, 54, 202, 260, 276]
+        lines: [15, 66, 215, 273, 289]
       - path: docs/specs/dcp-0024.md
-        lines: [15, 59, 281, 297]
+        lines: [15, 69, 292, 308]
       - path: docs/specs/dcp-0028.md
-        lines: [185, 194]
+        lines: [197, 206]
       - path: src/format/imf/headerdef.rs
         lines: [162]
       - path: src/format/imf/mimefactory.rs
@@ -286,15 +288,15 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [102]
       - path: docs/specs/dcp-0003.md
-        lines: [297, 388]
+        lines: [304, 395]
       - path: docs/specs/dcp-0006.md
-        lines: [16, 64, 293, 310]
+        lines: [16, 72, 302, 319]
       - path: docs/specs/dcp-0013.md
-        lines: [16, 75, 306, 321]
+        lines: [16, 92, 324, 339]
       - path: docs/specs/dcp-0017.md
-        lines: [16, 65, 184, 248, 263]
+        lines: [16, 72, 192, 256, 271]
       - path: docs/specs/dcp-0019.md
-        lines: [15, 62, 253, 268]
+        lines: [15, 67, 259, 274]
       - path: src/format/imf/headerdef.rs
         lines: [164]
       - path: src/format/imf/mimefactory.rs
@@ -335,41 +337,41 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [76, 90, 103, 137]
       - path: docs/specs/dcp-0003.md
-        lines: [15, 68, 99, 121, 312, 358, 377]
+        lines: [15, 74, 106, 128, 319, 365, 384]
       - path: docs/specs/dcp-0004.md
         lines: [16, 54, 250, 268]
       - path: docs/specs/dcp-0006.md
-        lines: [17, 64, 293, 311]
+        lines: [17, 72, 302, 320]
       - path: docs/specs/dcp-0007.md
         lines: [16, 59, 140, 269, 286]
       - path: docs/specs/dcp-0009.md
-        lines: [16, 77, 86, 259, 302, 319]
+        lines: [16, 97, 107, 280, 323, 340]
       - path: docs/specs/dcp-0013.md
-        lines: [17, 66, 75, 137, 258, 306, 321]
+        lines: [17, 83, 92, 155, 276, 324, 339]
       - path: docs/specs/dcp-0014.md
-        lines: [16, 65, 112, 262, 277]
+        lines: [16, 81, 129, 279, 294]
       - path: docs/specs/dcp-0015.md
-        lines: [16, 47, 57, 202, 248, 263]
+        lines: [16, 53, 63, 209, 255, 270]
       - path: docs/specs/dcp-0016.md
-        lines: [15, 60, 247, 262]
+        lines: [15, 68, 256, 271]
       - path: docs/specs/dcp-0017.md
-        lines: [17, 65, 105, 204, 248, 263]
+        lines: [17, 72, 113, 212, 256, 271]
       - path: docs/specs/dcp-0018.md
-        lines: [15, 53, 69, 220, 235]
+        lines: [15, 63, 80, 231, 246]
       - path: docs/specs/dcp-0019.md
-        lines: [16, 52, 62, 116, 141, 253, 268]
+        lines: [16, 57, 67, 122, 147, 259, 274]
       - path: docs/specs/dcp-0020.md
-        lines: [16, 63, 100, 249, 264]
+        lines: [16, 80, 118, 267, 282]
       - path: docs/specs/dcp-0021.md
-        lines: [15, 55, 172, 210, 225]
+        lines: [15, 62, 180, 218, 233]
       - path: docs/specs/dcp-0022.md
-        lines: [16, 56, 119, 302, 319]
+        lines: [16, 60, 124, 307, 324]
       - path: docs/specs/dcp-0026.md
-        lines: [15, 58, 105, 216, 259, 275]
+        lines: [15, 65, 113, 224, 267, 283]
       - path: docs/specs/dcp-0027.md
-        lines: [15, 61, 78, 217, 263, 279]
+        lines: [15, 73, 91, 230, 276, 292]
       - path: docs/specs/dcp-0030.md
-        lines: [136]
+        lines: [149]
       - path: src/format/imf/headerdef.rs
         lines: [18, 20, 154, 203]
       - path: src/format/imf/mimefactory.rs
@@ -419,19 +421,19 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [104, 105, 106, 107, 108]
       - path: docs/specs/dcp-0003.md
-        lines: [90, 222, 236, 309, 389]
+        lines: [97, 229, 243, 316, 396]
       - path: docs/specs/dcp-0004.md
         lines: [133, 273]
       - path: docs/specs/dcp-0008.md
-        lines: [15, 67, 75, 123, 247, 263]
+        lines: [15, 74, 83, 131, 255, 271]
       - path: docs/specs/dcp-0013.md
-        lines: [160, 325]
+        lines: [178, 343]
       - path: docs/specs/dcp-0014.md
-        lines: [17, 65, 104, 228, 262, 277]
+        lines: [17, 81, 121, 245, 279, 294]
       - path: docs/specs/dcp-0022.md
-        lines: [173]
+        lines: [178]
       - path: docs/specs/dcp-0030.md
-        lines: [162]
+        lines: [175]
       - path: src/format/imf/headerdef.rs
         lines: [166, 169, 174, 176, 178]
       - path: src/lib.rs
@@ -475,15 +477,15 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [174, 187]
       - path: docs/specs/dcp-0003.md
-        lines: [170, 222, 390]
+        lines: [177, 229, 397]
       - path: docs/specs/dcp-0009.md
-        lines: [118]
+        lines: [139]
       - path: docs/specs/dcp-0010.md
-        lines: [283]
+        lines: [304]
       - path: docs/specs/dcp-0017.md
-        lines: [168, 194, 267]
+        lines: [176, 202, 275]
       - path: docs/specs/dcp-0030.md
-        lines: [15, 57, 86, 154, 292, 293, 295, 350, 371]
+        lines: [15, 69, 99, 167, 305, 306, 308, 363, 384]
       - path: src/lib.rs
         lines: [17]
       - path: src/security/key.rs
@@ -533,13 +535,13 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [184]
       - path: docs/specs/dcp-0006.md
-        lines: [18, 64, 253, 265, 293, 312]
+        lines: [18, 72, 262, 274, 302, 321]
       - path: docs/specs/dcp-0011.md
-        lines: [15, 61, 148, 215, 230]
+        lines: [15, 75, 163, 230, 245]
       - path: docs/specs/dcp-0012.md
-        lines: [15, 67, 109, 231, 246]
+        lines: [15, 82, 125, 247, 262]
       - path: docs/specs/dcp-0023.md
-        lines: [16, 54, 260, 277]
+        lines: [16, 66, 273, 290]
       - path: src/lib.rs
         lines: [18]
       - path: src/security/qr/mod.rs
@@ -596,37 +598,37 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [109, 110, 152]
       - path: docs/specs/dcp-0010.md
-        lines: [15, 71, 264, 279]
+        lines: [15, 91, 285, 300]
       - path: docs/specs/dcp-0013.md
-        lines: [18, 75, 306, 321]
+        lines: [18, 92, 324, 339]
       - path: docs/specs/dcp-0014.md
-        lines: [18, 65, 262, 277]
+        lines: [18, 81, 279, 294]
       - path: docs/specs/dcp-0015.md
-        lines: [17, 57, 248, 263]
+        lines: [17, 63, 255, 270]
       - path: docs/specs/dcp-0016.md
-        lines: [16, 60, 247, 262]
+        lines: [16, 68, 256, 271]
       - path: docs/specs/dcp-0017.md
-        lines: [18, 65, 248, 263]
+        lines: [18, 72, 256, 271]
       - path: docs/specs/dcp-0018.md
-        lines: [16, 53, 220, 235]
+        lines: [16, 63, 231, 246]
       - path: docs/specs/dcp-0019.md
-        lines: [17, 62, 253, 268]
+        lines: [17, 67, 259, 274]
       - path: docs/specs/dcp-0020.md
-        lines: [17, 63, 249, 264]
+        lines: [17, 80, 267, 282]
       - path: docs/specs/dcp-0021.md
-        lines: [16, 55, 210, 225]
+        lines: [16, 62, 218, 233]
       - path: docs/specs/dcp-0022.md
-        lines: [17, 56, 302, 320]
+        lines: [17, 60, 307, 325]
       - path: docs/specs/dcp-0025.md
-        lines: [15, 56, 285, 301]
+        lines: [15, 69, 299, 315]
       - path: docs/specs/dcp-0026.md
-        lines: [16, 58, 259, 276]
+        lines: [16, 65, 267, 284]
       - path: docs/specs/dcp-0027.md
-        lines: [16, 61, 263, 280]
+        lines: [16, 73, 276, 293]
       - path: docs/specs/dcp-0028.md
-        lines: [15, 54, 239, 255]
+        lines: [15, 65, 251, 267]
       - path: docs/specs/dcp-0030.md
-        lines: [16, 57, 66, 350, 372]
+        lines: [16, 69, 79, 363, 385]
       - path: src/format/imf/headerdef.rs
         lines: [12, 14, 16, 22, 38, 43, 58, 61, 68, 70, 72, 102, 185, 188]
       - path: src/format/imf/mimefactory.rs
@@ -687,13 +689,15 @@ specs:
       - path: docs/specs/dcp-0007.md
         lines: [17, 59, 66, 269, 287]
       - path: docs/specs/dcp-0011.md
-        lines: [16, 61, 215, 230]
+        lines: [16, 75, 230, 245]
       - path: docs/specs/dcp-0019.md
-        lines: [18, 62, 145, 253, 268]
+        lines: [18, 67, 151, 259, 274]
       - path: docs/specs/dcp-0024.md
-        lines: [16, 59, 141, 241, 281, 298]
+        lines: [16, 69, 152, 252, 292, 309]
       - path: docs/specs/dcp-0030.md
-        lines: [66]
+        lines: [79]
+      - path: docs/specs/dcp-x001.md
+        lines: [15, 61, 71, 205]
       - path: src/lib.rs
         lines: [20]
       - path: src/transport/email/mod.rs
@@ -733,7 +737,7 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [184]
       - path: docs/specs/dcp-0008.md
-        lines: [16, 67, 76, 110, 111, 142, 207, 247, 264]
+        lines: [16, 74, 84, 118, 119, 150, 215, 255, 272]
       - path: src/lib.rs
         lines: [21]
       - path: src/transport/email/autorelay.rs
@@ -783,11 +787,11 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [184]
       - path: docs/specs/dcp-0008.md
-        lines: [17, 67, 76, 112, 113, 247, 265]
+        lines: [17, 74, 84, 120, 121, 255, 273]
       - path: docs/specs/dcp-0010.md
-        lines: [16, 71, 126, 223, 264, 279]
+        lines: [16, 91, 147, 244, 285, 300]
       - path: docs/specs/dcp-0011.md
-        lines: [17, 61, 144, 215, 230]
+        lines: [17, 75, 159, 230, 245]
       - path: src/lib.rs
         lines: [22]
       - path: src/net/proxy.rs
@@ -847,7 +851,7 @@ specs:
       - path: docs/specs/dcp-0004.md
         lines: [132, 274]
       - path: docs/specs/dcp-0009.md
-        lines: [68, 235, 328]
+        lines: [88, 256, 349]
       - path: src/format/imf/headerdef.rs
         lines: [74, 76, 78, 80, 82, 84, 86, 88, 90, 94, 96, 98, 100, 105, 111, 117]
       - path: src/format/imf/mimefactory.rs
@@ -898,19 +902,19 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [127, 128]
       - path: docs/specs/dcp-0003.md
-        lines: [237]
+        lines: [244]
       - path: docs/specs/dcp-0004.md
         lines: [126]
       - path: docs/specs/dcp-0006.md
-        lines: [319]
+        lines: [328]
       - path: docs/specs/dcp-0009.md
-        lines: [233]
+        lines: [254]
       - path: docs/specs/dcp-0016.md
-        lines: [17, 51, 60, 71, 207, 247, 262]
+        lines: [17, 59, 68, 80, 216, 256, 271]
       - path: docs/specs/dcp-0021.md
-        lines: [17, 55, 128, 210, 225]
+        lines: [17, 62, 136, 218, 233]
       - path: docs/specs/dcp-0026.md
-        lines: [198, 283]
+        lines: [206, 291]
       - path: src/format/imf/headerdef.rs
         lines: [49, 51, 53, 56, 65, 76, 139, 180]
       - path: src/format/imf/receive/mailinglist.rs
@@ -956,11 +960,11 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [129, 130]
       - path: docs/specs/dcp-0019.md
-        lines: [86, 200, 272]
+        lines: [92, 206, 278]
       - path: docs/specs/dcp-0021.md
-        lines: [146, 229]
+        lines: [154, 237]
       - path: docs/specs/dcp-0030.md
-        lines: [161]
+        lines: [174]
       - path: src/format/imf/headerdef.rs
         lines: [132, 135]
       - path: src/format/imf/receive/parts.rs
@@ -1001,11 +1005,11 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [131]
       - path: docs/specs/dcp-0014.md
-        lines: [19, 65, 144, 163, 262, 277]
+        lines: [19, 81, 161, 180, 279, 294]
       - path: docs/specs/dcp-0021.md
-        lines: [18, 55, 128, 134, 183, 210, 225]
+        lines: [18, 62, 136, 142, 191, 218, 233]
       - path: docs/specs/dcp-0030.md
-        lines: [160]
+        lines: [173]
       - path: src/format/imf/headerdef.rs
         lines: [158]
       - path: src/lib.rs
@@ -1057,9 +1061,9 @@ specs:
       - path: docs/specs/dcp-0007.md
         lines: [241]
       - path: docs/specs/dcp-0018.md
-        lines: [17, 53, 146, 220, 235]
+        lines: [17, 63, 157, 231, 246]
       - path: docs/specs/dcp-0030.md
-        lines: [17, 57, 86, 154, 161, 296, 298, 350, 373]
+        lines: [17, 69, 99, 167, 174, 309, 311, 363, 386]
       - path: src/format/imf/headerdef.rs
         lines: [27, 30, 34, 123]
       - path: src/lib.rs
@@ -1094,13 +1098,13 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [110, 134, 159]
       - path: docs/specs/dcp-0017.md
-        lines: [19, 65, 175, 248, 263]
+        lines: [19, 72, 183, 256, 271]
       - path: docs/specs/dcp-0019.md
-        lines: [273]
+        lines: [279]
       - path: docs/specs/dcp-0021.md
-        lines: [147, 230]
+        lines: [155, 238]
       - path: docs/specs/dcp-0028.md
-        lines: [16, 54, 175, 239, 256]
+        lines: [16, 65, 187, 251, 268]
       - path: src/format/imf/headerdef.rs
         lines: [183]
       - path: src/format/imf/receive/parts.rs
@@ -1149,19 +1153,19 @@ specs:
       - path: docs/specs/dcp-0005.md
         lines: [79, 111, 279]
       - path: docs/specs/dcp-0010.md
-        lines: [148, 284]
+        lines: [169, 305]
       - path: docs/specs/dcp-0013.md
-        lines: [153, 326]
+        lines: [171, 344]
       - path: docs/specs/dcp-0015.md
-        lines: [191, 267]
+        lines: [198, 274]
       - path: docs/specs/dcp-0018.md
-        lines: [161, 239]
+        lines: [172, 250]
       - path: docs/specs/dcp-0020.md
-        lines: [268]
+        lines: [286]
       - path: docs/specs/dcp-0022.md
-        lines: [85, 326]
+        lines: [90, 331]
       - path: docs/specs/dcp-0025.md
-        lines: [138]
+        lines: [152]
       - path: src/format/imf/headerdef.rs
         lines: [142, 149, 154]
       - path: src/format/imf/receive/parts.rs
@@ -1210,9 +1214,11 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [110, 138, 139, 160, 178]
       - path: docs/specs/dcp-0003.md
-        lines: [244]
+        lines: [251]
       - path: docs/specs/dcp-0030.md
-        lines: [18, 57, 93, 299, 301, 321, 350, 374]
+        lines: [18, 69, 106, 312, 314, 334, 363, 387]
+      - path: docs/specs/dcp-x003.md
+        lines: [10]
       - path: src/format/imf/headerdef.rs
         lines: [92, 120]
       - path: src/format/imf/mimefactory.rs
@@ -1252,13 +1258,13 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [110, 131, 161, 162]
       - path: docs/specs/dcp-0014.md
-        lines: [20, 65, 144, 262, 277]
+        lines: [20, 81, 161, 279, 294]
       - path: docs/specs/dcp-0015.md
-        lines: [177, 268]
+        lines: [184, 275]
       - path: docs/specs/dcp-0016.md
-        lines: [18, 60, 169, 247, 262]
+        lines: [18, 68, 178, 256, 271]
       - path: docs/specs/dcp-0018.md
-        lines: [159, 239]
+        lines: [170, 250]
       - path: src/format/imf/headerdef.rs
         lines: [158]
       - path: src/format/imf/receive/parts.rs
@@ -1301,19 +1307,19 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [175]
       - path: docs/specs/dcp-0006.md
-        lines: [89, 200, 320]
+        lines: [98, 209, 329]
       - path: docs/specs/dcp-0007.md
         lines: [18, 59, 190, 206, 269, 288]
       - path: docs/specs/dcp-0010.md
-        lines: [205, 285]
+        lines: [226, 306]
       - path: docs/specs/dcp-0014.md
-        lines: [120, 281]
+        lines: [137, 298]
       - path: docs/specs/dcp-0015.md
-        lines: [146, 269]
+        lines: [153, 276]
       - path: docs/specs/dcp-0021.md
-        lines: [46, 147]
+        lines: [53, 155]
       - path: docs/specs/dcp-0023.md
-        lines: [283]
+        lines: [296]
       - path: src/account/sync.rs
         lines: [1]
       - path: src/format/imf/mimefactory.rs
@@ -1352,13 +1358,13 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [180, 184, 189]
       - path: docs/specs/dcp-0003.md
-        lines: [299, 391]
+        lines: [306, 398]
       - path: docs/specs/dcp-0008.md
-        lines: [18, 67, 77, 114, 160, 247, 266]
+        lines: [18, 74, 85, 122, 168, 255, 274]
       - path: docs/specs/dcp-0012.md
-        lines: [58]
+        lines: [73]
       - path: docs/specs/dcp-0022.md
-        lines: [64, 327]
+        lines: [69, 332]
       - path: src/account/imex/mod.rs
         lines: [1]
       - path: src/account/imex/transfer.rs
@@ -1401,13 +1407,13 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [192]
       - path: docs/specs/dcp-0010.md
-        lines: [17, 71, 119, 234, 264, 279]
+        lines: [17, 91, 140, 255, 285, 300]
       - path: docs/specs/dcp-0026.md
-        lines: [17, 58, 118, 230, 259, 277]
+        lines: [17, 65, 126, 238, 267, 285]
       - path: docs/specs/dcp-0027.md
-        lines: [17, 61, 157, 234, 263, 281]
+        lines: [17, 73, 170, 247, 276, 294]
       - path: docs/specs/dcp-0030.md
-        lines: [302, 303, 375]
+        lines: [315, 316, 388]
       - path: src/account/appversions.rs
         lines: [1]
       - path: src/account/push.rs
@@ -1448,11 +1454,11 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [176, 177]
       - path: docs/specs/dcp-0018.md
-        lines: [158, 239]
+        lines: [169, 250]
       - path: docs/specs/dcp-0026.md
-        lines: [18, 41, 58, 65, 102, 223, 259, 278]
+        lines: [18, 48, 65, 73, 110, 231, 267, 286]
       - path: docs/specs/dcp-0028.md
-        lines: [45, 261]
+        lines: [56, 273]
       - path: src/features/webxdc/mod.rs
         lines: [1]
       - path: src/format/imf/mimefactory.rs
@@ -1495,13 +1501,13 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [140, 141, 189, 192]
       - path: docs/specs/dcp-0012.md
-        lines: [58]
+        lines: [73]
       - path: docs/specs/dcp-0014.md
-        lines: [164]
+        lines: [181]
       - path: docs/specs/dcp-0024.md
-        lines: [70, 139, 304]
+        lines: [81, 150, 315]
       - path: docs/specs/dcp-0025.md
-        lines: [68, 307]
+        lines: [82, 321]
       - path: src/features/peer_channels.rs
         lines: [1]
       - path: src/format/imf/headerdef.rs
@@ -1552,7 +1558,9 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [110, 142, 143, 144, 163, 164, 165, 192]
       - path: docs/specs/dcp-0024.md
-        lines: [70, 140, 241, 305]
+        lines: [81, 151, 252, 316]
+      - path: docs/specs/dcp-x002.md
+        lines: [10]
       - path: src/features/calls.rs
         lines: [1]
       - path: src/format/imf/headerdef.rs
@@ -1592,11 +1600,11 @@ specs:
       - path: docs/specs/dcp-0002.md
         lines: [110, 166, 179]
       - path: docs/specs/dcp-0009.md
-        lines: [68, 328]
+        lines: [88, 349]
       - path: docs/specs/dcp-0018.md
-        lines: [158, 239]
+        lines: [169, 250]
       - path: docs/specs/dcp-0025.md
-        lines: [200, 308]
+        lines: [214, 322]
       - path: src/features/location.rs
         lines: [1]
       - path: src/format/imf/mimefactory.rs
@@ -1632,7 +1640,7 @@ specs:
       - path: docs/guides/README.md
         lines: [12]
       - path: docs/specs/dcp-0008.md
-        lines: [178]
+        lines: [186]
       - path: src/common/color.rs
         lines: [1]
       - path: src/lib.rs

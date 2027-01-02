@@ -889,9 +889,11 @@
     "docs/wiki",
     "experiments/",
     "landing/",
+    "src/transport/email/web/",
     "tools/scripts/check-structure.py",
     "tools/scripts/rfc/",
     "tools/scripts/specs/",
+    "tools/scripts/test-webmail-transport.py",
     "tools/upstream/"
   ],
   "madcore_only_files": [
