@@ -8,6 +8,16 @@ status: Experimental
 version: 0.1.0
 depends_on:
   - DCP-0020
+jsonrpc_methods:
+  - send_msg
+  - send_sticker
+  - get_message
+  - get_messages
+  - save_msg_file
+jsonrpc_types:
+  - MessageViewtype
+  - MessageData
+  - MessageObject
 ---
 
 # DCP-X003: Lottie Animated Stickers
@@ -66,3 +76,7 @@ negotiation.
 
 - [Deltagram Core bridge and TGS MIME detection](https://github.com/omidz4t/deltagram/blob/db13c734/tdesktop/Telegram/SourceFiles/delta/delta_bridge.cpp)
 - [Deltagram sticker picker and animation playback](https://github.com/omidz4t/deltagram/blob/db13c734/tdesktop/Telegram/SourceFiles/delta/delta_stickers.cpp)
+
+## JSON-RPC API
+
+[`send_msg`](/jsonrpc/method/send_msg), [`send_sticker`](/jsonrpc/method/send_sticker), [`get_message`](/jsonrpc/method/get_message), [`get_messages`](/jsonrpc/method/get_messages), [`save_msg_file`](/jsonrpc/method/save_msg_file), [`MessageViewtype`](/jsonrpc/type/MessageViewtype), [`MessageData`](/jsonrpc/type/MessageData), [`MessageObject`](/jsonrpc/type/MessageObject)
